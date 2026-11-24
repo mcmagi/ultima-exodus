@@ -11,7 +11,7 @@ ifeq (${TARGET},local)
     TARGET_ARCH := ${TARGET_ARCH_LOCAL}
 
     # compilation programs
-    CC=gcc -c -I. -I${COMMON} -d TARGET_ID=0
+    CC=gcc -c -I. -I${COMMON} -D TARGET_ID=0
     AR=ar
     LD=gcc -Wl,-s
     ASM=C:/Development/fasm/fasm
