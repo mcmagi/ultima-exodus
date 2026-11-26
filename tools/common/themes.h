@@ -51,10 +51,11 @@ char * get_theme_name(IniCfg *iniCfg, char *filename);
 
 /**
  * Returns a file list matching the specified prefix.
- * @param prefix File prefix
+ * @param dirname Directory to search
+ * @param prefix Matching filename prefix
  * @return List of filenames (move)
  */
-List * filter_dirlist(const char *prefix);
+List * filter_dirlist(const char *dirname, const char *prefix);
 
 
 #endif //_THEMES_H

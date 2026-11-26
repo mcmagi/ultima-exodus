@@ -36,6 +36,11 @@ void save_cfg_data(File *file, const unsigned char *data);
 #define	MOD_INDEX               7
 #define	THEME_INDEX             8
 
+/* upgrade strings */
+#define U2UP_STR                "U2 Upgrade"
+#define U3UP_STR                "U3 Upgrade"
+#define U5UP_STR                "U5 Upgrade"
+
 /* status strings */
 #define	DISABLED_STR            "Disabled"
 #define	ENABLED_STR             "Enabled"

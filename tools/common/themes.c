@@ -23,12 +23,17 @@ List * get_theme_options(IniCfg *iniCfg, char *themePrefix)
 	List *fileList;							/* theme list (owned & free) */
 	List *optionList;						/* option list (owned & returned) */
 	Option *o = NULL;						/* option (owned & returned) */
+	char *dataPath;							/* location of data files (reference) */
 	char *themeFilename;					/* theme filename (reference) */
 	FileParts *fileparts;					/* theme filename parts (owned & free) */
 	int i;									/* loop counter */
 
+	dataPath = ini_get_value(iniCfg, "datapath");
+	if (dataPath == NULL)
+		dataPath = ".";
+
 	/* get list of matching filenames */
-	fileList = filter_dirlist(themePrefix);
+	fileList = filter_dirlist(themePrefix, dataPath);
 	optionList = list_create();
 
 	/* create default option entry */
@@ -102,7 +107,7 @@ char * get_theme_name(IniCfg *iniCfg, char *filename)
 }
 
 
-List * filter_dirlist(const char *prefix)
+List * filter_dirlist(const char *dirname, const char *prefix)
 {
 	File *dir;				/* dir file (owned & free) */
 	DirList *dirlist;		/* dir listing (owned & free) */
@@ -111,7 +116,7 @@ List * filter_dirlist(const char *prefix)
 	int i;					/* loop counter */
 	int len;				/* prefix length */
 
-	dir = stat_file(".");
+	dir = stat_file(dirname);
 	dirlist = list_dir(dir, NULL);
 	list = list_create();
 	len = strlen(prefix);

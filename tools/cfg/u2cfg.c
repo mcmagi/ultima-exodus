@@ -3,7 +3,7 @@
 
 #include <stdio.h>				/* printf, BUFSIZ */
 #include <stdlib.h>				/* NULL */
-#include <string.h>				/* strcmp */
+#include <string.h>				/* strcmp, strcpy */
 
 #include "u2cfg.h"				/* defs for u2cfg program */
 #include "gendefs.h"			/* general use defs */
@@ -34,7 +34,7 @@ int main(int argc, const char *argv[])
 		DEBUG = TRUE;
 
 	/* get ini data */
-	iniFile = stat_file("u2up.ini");
+	iniFile = stat_file(INI);
 	if (! iniFile->newfile)
 	{
 		open_file(iniFile, READONLY_MODE);
@@ -115,7 +115,7 @@ int menu(List *themeList, struct u2cfg cfg)
 	Option *o = NULL;			/* selected theme option (reference) */
 
 	/* print the menu */
-	printf("\nU2 Upgrade Configuration\n\n");
+	printf("\n%s Configuration\n\n", U2UP_STR);
 
 	printf("%d - Video:          %s\n", VIDEO_OPT,
 		 cfg.video == VIDEO_CGA ? VIDEO_CGA_STR :
@@ -142,7 +142,7 @@ int menu(List *themeList, struct u2cfg cfg)
 
 int video_menu(int video)
 {
-	printf("\nU2 Upgrade Configuration - Video Mode\n\n");
+	printf("\n%s Configuration - Video Mode\n\n", U2UP_STR);
 	printf("%d - %s %s\n", VIDEO_CGA_OPT, VIDEO_CGA_STR,
 		 video == VIDEO_CGA ? SELECTED_STR : EMPTY_STR);
 	printf("%d - %s %s\n", VIDEO_CGA_COMP_OPT, VIDEO_CGA_COMP_STR,
@@ -164,7 +164,7 @@ char * theme_menu(List *list, char *themeId)
 
 	do
 	{
-		printf("\nU2 Upgrade Configuration - Theme\n\n");
+		printf("\n%s Configuration - Theme\n\n", U2UP_STR);
 
 		/* print all entries */
 		for (i = 0; i < list->size && i < 10; i++)

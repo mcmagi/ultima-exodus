@@ -1,13 +1,18 @@
 /* u3cfg.c */
 
 
-#include	<stdio.h>				/* printf, BUFSIZ */
-#include	<string.h>				/* strcmp */
+#include <stdio.h>				/* printf, BUFSIZ */
+#include <stdlib.h>				/* NULL */
+#include <string.h>				/* strcmp, strcpy */
 
-#include	"u3cfg.h"				/* defs for u3cfg program */
-#include	"gendefs.h"				/* general use defs */
-#include	"option.h"				/* option functions */
-#include	"File.h"				/* file handling */
+#include "u3cfg.h"				/* defs for u3cfg program */
+#include "gendefs.h"			/* general use defs */
+#include "option.h"				/* option functions */
+#include "themes.h"				/* theme functions */
+#include "File.h"				/* file handling */
+#include "List.h"				/* List */
+#include "IniCfg.h"				/* IniCfg */
+#include "debug.h"
 
 
 int main(int argc, const char *argv[])
@@ -16,20 +21,40 @@ int main(int argc, const char *argv[])
 	BOOL gen_defaults = FALSE;		/* flag to generate defaults only */
 	int option;						/* option */
 	int sub_option;					/* sub menu option */
-	File *file;						/* File pointer */
+	File *file;						/* Config file pointer (owned) */
+	File *iniFile = NULL;			/* Ini file pointer (owned) */
+	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
+	char *themePrefix;				/* theme filename prefix (reference) */
+	List *themeList = NULL;			/* theme list (owned) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
+
+	if (argc >= 2 && strcmp(argv[1], OPT_VERBOSE) == MATCH)
+		DEBUG = TRUE;
+
+	/* get ini data */
+	iniFile = stat_file(INI);
+	if (! iniFile->newfile)
+	{
+		open_file(iniFile, READONLY_MODE);
+		iniCfg = ini_load(iniFile);
+	}
+	close_file(iniFile);
+
 
 	/* get file structure, then get data from it */
 	file = stat_file(CFG);
 	cfg = get_u3cfg(file, gen_defaults);
 
+	themePrefix = get_theme_prefix(cfg.video);
+	themeList = get_theme_options(iniCfg, themePrefix);
+
 	do
 	{
 		if (! gen_defaults)
 			/* get user selection */
-			option = menu(cfg);
+			option = menu(themeList, cfg);
 		else
 			option = SAVE_QUIT_OPT;
 
@@ -43,7 +68,16 @@ int main(int argc, const char *argv[])
 				while ((sub_option < VIDEO_CGA_OPT || sub_option > VIDEO_VGA_OPT) && sub_option != MAIN_MENU_OPT);
 
 				if (sub_option != MAIN_MENU_OPT)
+				{
 					cfg.video = sub_option - 1;
+					cfg.theme[0] = 0;
+					free_options(themeList);
+					themeList = get_theme_options(iniCfg, themePrefix);
+				}
+				break;
+
+			case THEME_OPT:
+				strcpy(cfg.theme, theme_menu(themeList, cfg.theme));
 				break;
 
 			case MUSIC_OPT:
@@ -94,14 +128,19 @@ int main(int argc, const char *argv[])
 	/* close the file */
 	close_file(file);
 
+	free_options(themeList);
+	ini_free(iniCfg);
+
 	return SUCCESS;
 }
 
 
-int menu(struct u3cfg cfg)
+int menu(List *themeList, struct u3cfg cfg)
 {
+	Option *o = NULL;			/* selected theme option (reference) */
+
 	/* print the menu */
-	printf("\nU3 Upgrade Configuration\n\n");
+	printf("\n%s Configuration\n\n", U3UP_STR);
 
 	printf("%d - Video:          %s\n", VIDEO_OPT,
 		 cfg.video == VIDEO_CGA ? VIDEO_CGA_STR :
@@ -109,6 +148,12 @@ int menu(struct u3cfg cfg)
 		 cfg.video == VIDEO_EGA ? VIDEO_EGA_STR :
 		 cfg.video == VIDEO_VGA ? VIDEO_VGA_STR :
 			 EMPTY_STR);
+
+	o = get_selected_option(themeList, cfg.theme);
+	if (themeList->size >= 2)
+		printf("%d - Theme:          %s\n", THEME_OPT, o == NULL ? cfg.theme : o->name);
+	else
+		printf("    Theme:          %s\n", o == NULL ? cfg.theme : o->name);
 
 	printf("%d - Music:          %s\n", MUSIC_OPT,
 		 cfg.music == MUSIC_NONE ? MUSIC_NONE_STR :
@@ -139,24 +184,62 @@ int menu(struct u3cfg cfg)
 
 int video_menu(int video)
 {
-	char input[BUFSIZ];						/* unedited input */
-	int option = 0;						/* edited option */
-	int i;
-
-
-	printf("\nU3 Upgrade Configuration - Video Mode\n\n");
-	printf("%d - CGA (4-color) %s\n", VIDEO_CGA_OPT,
+	printf("\n%s Configuration - Video Mode\n\n", U3UP_STR);
+	printf("%d - %s %s\n", VIDEO_CGA_OPT, VIDEO_CGA_STR,
 		 video == VIDEO_CGA ? SELECTED_STR : EMPTY_STR);
-	printf("%d - CGA Composite (16-color) %s\n", VIDEO_CGA_COMP_OPT,
+	printf("%d - %s %s\n", VIDEO_CGA_COMP_OPT, VIDEO_CGA_COMP_STR,
 		 video == VIDEO_CGA_COMP ? SELECTED_STR : EMPTY_STR);
-	printf("%d - EGA (16-color) %s\n", VIDEO_EGA_OPT,
+	printf("%d - %s %s\n", VIDEO_EGA_OPT, VIDEO_EGA_STR,
 		 video == VIDEO_EGA ? SELECTED_STR : EMPTY_STR);
-	printf("%d - VGA (256-color) %s\n", VIDEO_VGA_OPT,
+	printf("%d - %s %s\n", VIDEO_VGA_OPT, VIDEO_VGA_STR,
 		 video == VIDEO_VGA ? SELECTED_STR : EMPTY_STR);
 	printf("%c - Return to Main Menu\n", MAIN_MENU_OPT);
 	printf("\noption: ");
 
 	return get_option();
+}
+
+char * theme_menu(List *list, char *themeId)
+{
+	int i;							/* loop counter */
+	int option;						/* inputted option */
+	BOOL option_valid = FALSE;		/* option validation result */
+	Option *o = NULL;				/* option entry (reference) */
+
+	do
+	{
+		printf("\n%s Configuration - Theme\n\n", U3UP_STR);
+
+		/* print all entries */
+		for (i = 0; i < list->size && i < 10; i++)
+		{
+			o = (Option *) list->entries[i];
+
+			printf("%d - %s %s\n", i, o->name,
+					strcmp(o->value, themeId) == MATCH ? SELECTED_STR : EMPTY_STR);
+		}
+		printf("%c - Return to Main Menu\n", MAIN_MENU_OPT);
+		printf("\noption: ");
+
+		option = get_option();
+		option_valid = (option >= 0 && option <= list->size && option < 10) || option == MAIN_MENU_OPT;
+		if (! option_valid)
+			printf("\nInvalid option!\n");
+	}
+	while (! option_valid);
+
+	/* resolve selection to theme id */
+	if (option != MAIN_MENU_OPT)
+		themeId = ((Option *) list->entries[option])->value;
+
+	return themeId;
+}
+
+char * get_theme_prefix(int video)
+{
+	return video == VIDEO_VGA ? "VGATHEME" :
+		video == VIDEO_EGA ? "EGATHEME" :
+        "CGATHEME";
 }
 
 void set_defaults(unsigned char data[])
@@ -169,6 +252,7 @@ void set_defaults(unsigned char data[])
 	data[GAMEPLAY_FIXES_INDEX] = ON;
 	data[SFX_INDEX] = SFX_TIMED;
 	data[MOD_INDEX] = MOD_ULTIMA3;
+	data[THEME_INDEX] = '\0';
 }
 
 struct u3cfg get_u3cfg(File *file, BOOL gen_defaults)
@@ -185,6 +269,8 @@ struct u3cfg get_u3cfg(File *file, BOOL gen_defaults)
 
 	/* populate struct */
 	cfg.video = get_status(data, VIDEO_INDEX);
+	get_status_str(data, THEME_INDEX, cfg.theme, THEME_SZ);
+	cfg.theme[THEME_SZ] = '\0';
 	cfg.music = get_status(data, MUSIC_INDEX);
 	cfg.autosave = get_status_bool(data, AUTOSAVE_INDEX);
 	cfg.framelimiter = get_status_bool(data, FRAMELIMITER_INDEX);
@@ -209,6 +295,7 @@ void save_u3cfg(File *file, struct u3cfg cfg)
 	set_status(data, GAMEPLAY_FIXES_INDEX, cfg.gameplay_fixes);
 	set_status(data, SFX_INDEX, cfg.sfx);
 	set_status(data, MOD_INDEX, cfg.mod);
+	set_status_str(data, THEME_INDEX, cfg.theme, THEME_SZ);
 
 	/* overwrite file data */
 	save_cfg_data(file, data);
