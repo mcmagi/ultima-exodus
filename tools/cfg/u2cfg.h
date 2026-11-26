@@ -44,21 +44,19 @@ struct u2cfg {
     int mod;
 };
 
-typedef struct {
-	char *value;
-	char *name;
-} Option;
 
 /* function prototypes */
 int menu(List *themeList, struct u2cfg cfg);
 int video_menu(int video);
 char * theme_menu(List *list, char *themeId);
-char * get_theme_name(IniCfg *iniCfg, char *filename);
+
+/**
+ * Returns the expected theme prefix for the given video mode.
+ * @param video Video mode
+ * @return Theme prefix (reference)
+ */
 char * get_theme_prefix(int video);
-List * filter_dirlist(const char *prefix);
-List * get_theme_options(IniCfg *iniCfg, int video);
-Option * get_selected_option(List *themeList, char *selected);
-void free_options(List *list);
+
 void set_defaults(unsigned char data[]);
 struct u2cfg get_u2cfg(File *file, BOOL gen_defaults);
 void save_u2cfg(File *file, struct u2cfg cfg);

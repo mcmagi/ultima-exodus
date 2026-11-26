@@ -1,20 +1,17 @@
 /* u2cfg.c */
 
 
-#include	<stdio.h>				/* printf, BUFSIZ */
-#include	<stdlib.h>				/* NULL */
-#include	<string.h>				/* strcmp */
-#include	<strings.h>				/* strcasecmp */
+#include <stdio.h>				/* printf, BUFSIZ */
+#include <stdlib.h>				/* NULL */
+#include <string.h>				/* strcmp */
 
-#include	"u2cfg.h"				/* defs for u2cfg program */
-#include	"gendefs.h"				/* general use defs */
-#include	"option.h"				/* option functions */
-#include	"File.h"				/* file handling */
-#include	"DirList.h"				/* directory handling */
-#include	"List.h"				/* List */
-#include	"IniCfg.h"				/* IniCfg */
-#include	"stringutil.h"
-#include "filepath.h"			/* strclone */
+#include "u2cfg.h"				/* defs for u2cfg program */
+#include "gendefs.h"			/* general use defs */
+#include "option.h"				/* option functions */
+#include "themes.h"				/* theme functions */
+#include "File.h"				/* file handling */
+#include "List.h"				/* List */
+#include "IniCfg.h"				/* IniCfg */
 #include "debug.h"
 
 
@@ -27,6 +24,7 @@ int main(int argc, const char *argv[])
 	File *file = NULL;				/* Config file pointer (owned) */
 	File *iniFile = NULL;			/* Ini file pointer (owned) */
 	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
+	char *themePrefix;				/* theme filename prefix (reference) */
 	List *themeList = NULL;			/* theme list (owned) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
@@ -48,7 +46,8 @@ int main(int argc, const char *argv[])
 	file = stat_file(CFG);
 	cfg = get_u2cfg(file, gen_defaults);
 
-	themeList = get_theme_options(iniCfg, cfg.video);
+	themePrefix = get_theme_prefix(cfg.video);
+	themeList = get_theme_options(iniCfg, themePrefix);
 
 	do
 	{
@@ -72,7 +71,7 @@ int main(int argc, const char *argv[])
 					cfg.video = sub_option - 1;
 					cfg.theme[0] = 0;
 					free_options(themeList);
-					themeList = get_theme_options(iniCfg, cfg.video);
+					themeList = get_theme_options(iniCfg, themePrefix);
 				}
 				break;
 
@@ -192,123 +191,11 @@ char * theme_menu(List *list, char *themeId)
 	return themeId;
 }
 
-char * get_theme_name(IniCfg *iniCfg, char *filename)
-{
-	char *name = NULL;			/* theme name (reference) */
-
-	if (iniCfg != NULL)
-		name = ini_get_value(iniCfg, filename);
-
-	return name != NULL ? name : filename;
-}
-
 char * get_theme_prefix(int video)
 {
 	return video == VIDEO_VGA ? "VGATHEME" :
-		video == VIDEO_EGA ? "EGATHEME" : "CGATHEME";
-}
-
-List * filter_dirlist(const char *prefix)
-{
-	File *dir;				/* dir file (owned & free) */
-	DirList *dirlist;		/* dir listing (owned & free) */
-	List *list;				/* filtered filename list (owned & returned) */
-	char *filename;			/* filename (reference) */
-	int i;					/* loop counter */
-	int len;				/* prefix length */
-
-	dir = stat_file(".");
-	dirlist = list_dir(dir, NULL);
-	list = list_create();
-	len = strlen(prefix);
-
-	/* add matching filename entries */
-	for (i = 0; i < dirlist->size; i++)
-	{
-		filename = dirlist->entries[i]->filename;
-		if (strncasecmp(filename, prefix, len) == MATCH)
-			list_add(list, strclone(filename));
-	}
-
-	free_dirlist(dirlist);
-	close_file(dir);
-
-	return list;
-}
-
-List * get_theme_options(IniCfg *iniCfg, int video)
-{
-	List *fileList;							/* theme list (owned & free) */
-	List *optionList;						/* option list (owned & returned) */
-	Option *o = NULL;						/* option (owned & returned) */
-	char *themePrefix;						/* theme filename prefix (reference) */
-	char *themeFilename;					/* theme filename (reference) */
-	FileParts *fileparts;					/* theme filename parts (owned & free) */
-	int i;									/* loop counter */
-
-	/* get list of matching filenames */
-	themePrefix = get_theme_prefix(video);
-	fileList = filter_dirlist(themePrefix);
-	optionList = list_create();
-
-	/* create default option entry */
-	o = (Option *) malloc(sizeof(Option));
-	o->value = strclone("");
-	o->name = strclone(get_theme_name(iniCfg, themePrefix));
-	list_add(optionList, o);
-
-	for (i = 0; i < fileList->size; i++)
-	{
-		themeFilename = (char *) fileList->entries[i];
-		fileparts = split_filename(themeFilename);
-
-		if (fileparts->ext[0] != 0)
-		{
-			/* create option entry */
-			o = (Option *) malloc(sizeof(Option));
-			o->value = strclone(fileparts->ext);
-			o->name = strclone(get_theme_name(iniCfg, themeFilename));
-			list_add(optionList, o);
-		}
-
-		free_fileparts(fileparts);
-	}
-
-	list_free(fileList);
-
-	return optionList;
-}
-
-Option * get_selected_option(List *themeList, char *selected)
-{
-	int i;			/* loop counter */
-	Option *o;		/* option (owned & returned) */
-
-	for (i = 0; i < themeList->size; i++)
-	{
-		o = (Option *) themeList->entries[i];
-
-		if (strcmp(o->value, selected) == MATCH)
-			return o;
-	}
-
-	return NULL;
-}
-
-void free_options(List *list)
-{
-	int i;			/* loop counter */
-	Option *o;		/* option (owned & returned) */
-
-	/* free data within in each option entry */
-	for (i = 0; i < list->size; i++)
-	{
-		o = (Option *) list->entries[i];
-		free(o->name);
-		free(o->value);
-	}
-
-	list_free(list);
+		video == VIDEO_EGA ? "EGATHEME" :
+        "CGATHEME";
 }
 
 void set_defaults(unsigned char data[])
