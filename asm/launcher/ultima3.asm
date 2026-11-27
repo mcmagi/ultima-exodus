@@ -65,7 +65,7 @@ START:
     mov es,ax
 
     ; read u3.cfg into cfgdata location
-    mov cx,0x0008
+    mov cx,0x000b
     call LOAD_CFG
 
     ; set new interrupt vectors
