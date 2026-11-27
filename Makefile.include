@@ -29,6 +29,7 @@ else
    	#compile = ${CC} -fo=$(call dospath,${1}) $(foreach file,${2},$(call dospath,$file))
    	archive = ${AR} -r ${1} ${2}
    	link = ${LD} name $(call dospath,${1}) file $(foreach file,${2},$(call dospath,${file}),)
+   	arch = $(subst ${TARGET_ARCH},${1},${2})
 
     export WATCOM=C:/Development/WATCOM
 	export WLINK_LNK=${WATCOM}/binnt/wlink.lnk
@@ -41,7 +42,12 @@ else
     	AR=ar
     	LD=${WATCOM}/binnt/wlink system nt
 
-		BINSUFFIX=w
+    	# also link in dos binary as stub, so the same exe can run dos & winnt
+   	    link = ${LD} name $(call dospath,${1}) \
+   	        option stub=$(call dospath,$(call arch,${TARGET_ARCH_DOS},${1})) \
+   	        file $(foreach file,${2},$(call dospath,${file}),)
+
+		BINSUFFIX=
 	else ifeq (${TARGET},linux)
     	TARGET_ARCH := ${TARGET_ARCH_LINUX}
 
@@ -60,7 +66,7 @@ else
     	AR=ar
     	LD=${WATCOM}/binnt/wlink system dos
 	
-		BINSUFFIX=
+		BINSUFFIX=16
 	endif
 endif
 
