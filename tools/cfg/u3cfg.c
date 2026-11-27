@@ -12,6 +12,7 @@
 #include "File.h"				/* file handling */
 #include "List.h"				/* List */
 #include "IniCfg.h"				/* IniCfg */
+#include "menuutil.h"			/* clear_screen */
 #include "debug.h"
 
 
@@ -141,6 +142,7 @@ int menu(List *themeList, struct u3cfg cfg)
 	Option *o = NULL;			/* selected theme option (reference) */
 
 	/* print the menu */
+	clear_screen();
 	printf("\n%s Configuration\n\n", U3UP_STR);
 
 	printf("%d - Video:          %s\n", VIDEO_OPT,
@@ -185,17 +187,22 @@ int menu(List *themeList, struct u3cfg cfg)
 
 int video_menu(int video)
 {
+	clear_screen();
 	printf("\n%s Configuration - Video Mode\n\n", U3UP_STR);
-	printf("%d - %s %s\n", VIDEO_CGA_OPT, VIDEO_CGA_STR,
-		 video == VIDEO_CGA ? SELECTED_STR : EMPTY_STR);
-	printf("%d - %s %s\n", VIDEO_CGA_COMP_OPT, VIDEO_CGA_COMP_STR,
-		 video == VIDEO_CGA_COMP ? SELECTED_STR : EMPTY_STR);
-	printf("%d - %s %s\n", VIDEO_EGA_OPT, VIDEO_EGA_STR,
-		 video == VIDEO_EGA ? SELECTED_STR : EMPTY_STR);
-	printf("%d - %s %s\n", VIDEO_VGA_OPT, VIDEO_VGA_STR,
-		 video == VIDEO_VGA ? SELECTED_STR : EMPTY_STR);
-	printf("\n%c - Return to Main Menu\n", MAIN_MENU_OPT);
-	printf("\noption: ");
+	printf("%s %d - %s\n",
+		video == VIDEO_CGA ? SELECTED_CHAR : UNSELECTED_CHAR,
+		VIDEO_CGA_OPT, VIDEO_CGA_STR);
+	printf("%s %d - %s\n",
+		video == VIDEO_CGA_COMP ? SELECTED_CHAR : UNSELECTED_CHAR,
+		VIDEO_CGA_COMP_OPT, VIDEO_CGA_COMP_STR);
+	printf("%s %d - %s\n",
+		video == VIDEO_EGA ? SELECTED_CHAR : UNSELECTED_CHAR,
+		VIDEO_EGA_OPT, VIDEO_EGA_STR);
+	printf("%s %d - %s\n",
+		video == VIDEO_VGA ? SELECTED_CHAR : UNSELECTED_CHAR,
+		VIDEO_VGA_OPT, VIDEO_VGA_STR);
+	printf("\n  %c - Return to Main Menu\n", MAIN_MENU_OPT);
+	printf("\n  option: ");
 
 	return get_option();
 }
@@ -206,21 +213,25 @@ char * theme_menu(List *list, char *themeId)
 	int option;						/* inputted option */
 	BOOL option_valid = FALSE;		/* option validation result */
 	Option *o = NULL;				/* option entry (reference) */
+	BOOL selected;					/* option selected */
 
 	do
 	{
+		clear_screen();
 		printf("\n%s Configuration - Theme\n\n", U3UP_STR);
 
 		/* print all entries */
 		for (i = 0; i < list->size && i < 10; i++)
 		{
 			o = (Option *) list->entries[i];
+			selected = strcmp(o->value, themeId) == MATCH;
 
-			printf("%d - %s %s\n", i+1, o->name,
-					strcmp(o->value, themeId) == MATCH ? SELECTED_STR : EMPTY_STR);
+			printf("%s %d - %s\n",
+				selected ? SELECTED_CHAR : UNSELECTED_CHAR,
+				i+1, o->name);
 		}
-		printf("\n%c - Return to Main Menu\n", MAIN_MENU_OPT);
-		printf("\noption: ");
+		printf("\n  %c - Return to Main Menu\n", MAIN_MENU_OPT);
+		printf("\n  option: ");
 
 		option = get_option();
 		option_valid = (option > 0 && option <= list->size && option < 10) || option == MAIN_MENU_OPT;

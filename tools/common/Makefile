@@ -3,7 +3,8 @@ include ${ROOT}/Makefile.include
 
 compile: ${COMMON_LIB}/File.o ${COMMON_LIB}/DirList.o ${COMMON_LIB}/option.o \
 		${COMMON_LIB}/IniCfg.o ${COMMON_LIB}/stringutil.o ${COMMON_LIB}/filepath.o \
-		${COMMON_LIB}/themes.o ${COMMON_LIB}/List.o ${COMMON_LIB}/debug.o
+		${COMMON_LIB}/themes.o ${COMMON_LIB}/List.o ${COMMON_LIB}/menuutil.o \
+		${COMMON_LIB}/debug.o
 
 ${COMMON_LIB}:
 	mkdir -p ${COMMON_LIB}
@@ -32,6 +33,9 @@ ${COMMON_LIB}/themes.o: themes.c themes.h IniCfg.h DirList.h File.h List.h filep
 
 ${COMMON_LIB}/List.o: List.c List.h gendefs.h | ${COMMON_LIB}
 	$(call compile, ${COMMON_LIB}/List.o, List.c)
+
+${COMMON_LIB}/menuutil.o: menuutil.c menuutil.h | ${COMMON_LIB}
+	$(call compile, ${COMMON_LIB}/menuutil.o, menuutil.c)
 
 ${COMMON_LIB}/debug.o: debug.c debug.h gendefs.h | ${COMMON_LIB}
 	$(call compile, ${COMMON_LIB}/debug.o, debug.c)

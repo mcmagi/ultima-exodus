@@ -45,6 +45,8 @@ void save_cfg_data(File *file, const unsigned char *data);
 #define	DISABLED_STR            "Disabled"
 #define	ENABLED_STR             "Enabled"
 #define	SELECTED_STR            "[SELECTED]"
+#define	SELECTED_CHAR           ">"
+#define	UNSELECTED_CHAR         " "
 #define	MUSIC_NONE_STR          "None"
 #define	MUSIC_MIDI_STR          "MIDI Music"
 #define	VIDEO_CGA_STR           "CGA (4-color)"

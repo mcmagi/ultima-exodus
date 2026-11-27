@@ -3,10 +3,10 @@ include ${ROOT}/Makefile.include
 
 HEADERS=${COMMON}/File.h ${COMMON}/DirList.h ${COMMON}/gendefs.h ${COMMON}/option.h \
 		${COMMON}/IniCfg.h ${COMMON}/filepath.h ${COMMON}/stringutil.h ${COMMON}/debug.h \
-		${COMMON}/themes.h ${COMMON}/List.h cfg.h
+		${COMMON}/themes.h ${COMMON}/List.h ${COMMON}/menuutil.h cfg.h
 LIBS=${COMMON_LIB}/File.o ${COMMON_LIB}/DirList.o ${COMMON_LIB}/option.o ${COMMON_LIB}/IniCfg.o \
 		${COMMON_LIB}/filepath.o ${COMMON_LIB}/stringutil.o ${COMMON_LIB}/debug.o \
-		${COMMON_LIB}/themes.o ${COMMON_LIB}/List.o
+		${COMMON_LIB}/themes.o ${COMMON_LIB}/List.o ${COMMON_LIB}/menuutil.o
 
 compile: ${U2BIN}/u2cfg ${U3BIN}/u3cfg ${U5BIN}/u5cfg
 
@@ -17,7 +17,7 @@ ${CFG_LIB}:
 ${CFG_LIB}/u2cfg.o: u2cfg.c u2cfg.h ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/u2cfg.o, u2cfg.c)
 
-${CFG_LIB}/u3cfg.o: u3cfg.c u3cfg.h cfg.h ${COMMON}/gendefs.h ${COMMON}/File.h ${COMMON}/option.h | ${CFG_LIB}
+${CFG_LIB}/u3cfg.o: u3cfg.c u3cfg.h ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/u3cfg.o, u3cfg.c)
 
 ${CFG_LIB}/u5cfg.o: u5cfg.c u5cfg.h cfg.h ${COMMON}/gendefs.h ${COMMON}/File.h ${COMMON}/option.h | ${CFG_LIB}
