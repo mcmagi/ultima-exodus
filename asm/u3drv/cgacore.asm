@@ -1731,7 +1731,7 @@ LOAD_SHAPES_FILE:
 
     lea dx,[SHAPES_FILE]
     lea bx,[SHAPES_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
@@ -1744,12 +1744,12 @@ LOAD_CHARSET_FILE:
 
     lea dx,[CHARSET_FILE]
     lea bx,[CHARSET_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
     jc LOAD_CHARSET_FILE_DONE
 
     lea dx,[MOONS_FILE]
     lea bx,[MOONS_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
   LOAD_CHARSET_FILE_DONE:
     pop dx
@@ -1763,7 +1763,7 @@ LOAD_BLANK_FILE:
 
     lea dx,[BLANK_FILE]
     lea bx,[BLANK_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
@@ -1776,7 +1776,7 @@ LOAD_EXOD_FILE:
 
     lea dx,[EXOD_FILE]
     lea bx,[EXOD_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
@@ -1789,8 +1789,17 @@ LOAD_ANIMATE_FILE:
 
     lea dx,[ANIMATE_FILE]
     lea bx,[ANIMATE_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
     ret
+
+LOAD_THEME_FILE:
+	push ax
+
+	lea ax,[THEME_PREFIX]
+	call LOAD_GRAPHIC_FILE_THEME
+
+	pop ax
+	ret

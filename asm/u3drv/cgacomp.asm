@@ -22,6 +22,7 @@ EXOD_FILE               db      "EXOD.IBM",0
 ANIMATE_FILE            db      "ANIMATE.DAT",0
 PALETTE_FILE            db      "CGACOMP.PAL",0
 ENDGAME_MASK            dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
+THEME_PREFIX	        db		"CGATHEME.",0
 DRIVER_INIT             db      0
 CHARSET_ADDR            dd      0
 SHAPES_ADDR             dd      0

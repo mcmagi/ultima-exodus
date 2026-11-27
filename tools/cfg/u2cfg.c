@@ -71,6 +71,7 @@ int main(int argc, const char *argv[])
 					cfg.video = sub_option - 1;
 					cfg.theme[0] = 0;
 					free_options(themeList);
+					themePrefix = get_theme_prefix(cfg.video);
 					themeList = get_theme_options(iniCfg, themePrefix);
 				}
 				break;
@@ -133,7 +134,8 @@ int menu(List *themeList, struct u2cfg cfg)
 	printf("%d - Autosave:       %s\n", AUTOSAVE_OPT, cfg.autosave ? ENABLED_STR : DISABLED_STR);
 	printf("%d - Frame Limiter:  %s\n", FRAMELIMITER_OPT, cfg.framelimiter ? ENABLED_STR : DISABLED_STR);
 	printf("%d - Stat Boost Fix: %s\n", GAMEPLAY_FIXES_OPT, cfg.gameplay_fixes ? ENABLED_STR : DISABLED_STR);
-	printf("%c - Save & Quit\n", SAVE_QUIT_OPT);
+
+	printf("\n%c - Save & Quit\n", SAVE_QUIT_OPT);
 	printf("%c - Quit without Saving\n", QUIT_OPT);
 	printf("\noption: ");
 
@@ -149,7 +151,7 @@ int video_menu(int video)
 		 video == VIDEO_CGA_COMP ? SELECTED_STR : EMPTY_STR);
 	printf("%d - %s %s\n", VIDEO_EGA_OPT, VIDEO_EGA_STR,
 		 video == VIDEO_EGA ? SELECTED_STR : EMPTY_STR);
-	printf("%c - Return to Main Menu\n", MAIN_MENU_OPT);
+	printf("\n%c - Return to Main Menu\n", MAIN_MENU_OPT);
 	printf("\noption: ");
 
 	return get_option();
@@ -171,14 +173,14 @@ char * theme_menu(List *list, char *themeId)
 		{
 			o = (Option *) list->entries[i];
 
-			printf("%d - %s %s\n", i, o->name,
+			printf("%d - %s %s\n", i+1, o->name,
 					strcmp(o->value, themeId) == MATCH ? SELECTED_STR : EMPTY_STR);
 		}
-		printf("%c - Return to Main Menu\n", MAIN_MENU_OPT);
+		printf("\n%c - Return to Main Menu\n", MAIN_MENU_OPT);
 		printf("\noption: ");
 
 		option = get_option();
-		option_valid = (option >= 0 && option <= list->size && option < 10) || option == MAIN_MENU_OPT;
+		option_valid = (option > 0 && option <= list->size && option < 10) || option == MAIN_MENU_OPT;
 		if (! option_valid)
 			printf("\nInvalid option!\n");
 	}
@@ -186,7 +188,7 @@ char * theme_menu(List *list, char *themeId)
 
 	/* resolve selection to theme id */
 	if (option != MAIN_MENU_OPT)
-		themeId = ((Option *) list->entries[option])->value;
+		themeId = ((Option *) list->entries[option-1])->value;
 
 	return themeId;
 }
@@ -195,7 +197,7 @@ char * get_theme_prefix(int video)
 {
 	return video == VIDEO_VGA ? "VGATHEME" :
 		video == VIDEO_EGA ? "EGATHEME" :
-        "CGATHEME";
+		"CGATHEME";
 }
 
 void set_defaults(unsigned char data[])

@@ -33,7 +33,7 @@ List * get_theme_options(IniCfg *iniCfg, char *themePrefix)
 		dataPath = ".";
 
 	/* get list of matching filenames */
-	fileList = filter_dirlist(themePrefix, dataPath);
+	fileList = filter_dirlist(dataPath, themePrefix);
 	optionList = list_create();
 
 	/* create default option entry */

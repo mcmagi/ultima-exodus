@@ -18,6 +18,7 @@ EXOD_FILE       db      "EXOD.VGA",0
 ANIMATE_FILE    db      "ANIMATE.VGA",0
 PALETTE_FILE    db      "U3VGA.PAL",0
 ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
+THEME_PREFIX	db		"VGATHEME.",0
 VIDEO_SEGMENT   dw      0xa000
 DRIVER_INIT     db      0
 CHARSET_ADDR    dd      0
@@ -1890,7 +1891,7 @@ LOAD_SHAPES_FILE:
     lea dx,[SHAPES_FILE]
     lea bx,[SHAPES_ADDR]
 
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
@@ -1905,12 +1906,12 @@ LOAD_CHARSET_FILE:
 
     lea dx,[CHARSET_FILE]
     lea bx,[CHARSET_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
     jc LOAD_CHARSET_FILE_DONE
 
     lea dx,[MOONS_FILE]
     lea bx,[MOONS_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
   LOAD_CHARSET_FILE_DONE:
     pop dx
@@ -1926,7 +1927,7 @@ LOAD_BLANK_FILE:
 
     lea dx,[BLANK_FILE]
     lea bx,[BLANK_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
@@ -1939,7 +1940,7 @@ LOAD_EXOD_FILE:
 
     lea dx,[EXOD_FILE]
     lea bx,[EXOD_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
@@ -1952,11 +1953,21 @@ LOAD_ANIMATE_FILE:
 
     lea dx,[ANIMATE_FILE]
     lea bx,[ANIMATE_ADDR]
-    call LOAD_GRAPHIC_FILE
+    call LOAD_THEME_FILE
 
     pop dx
     pop bx
     ret
+
+
+LOAD_THEME_FILE:
+	push ax
+
+	lea ax,[THEME_PREFIX]
+	call LOAD_GRAPHIC_FILE_THEME
+
+	pop ax
+	ret
 
 
 ; ===== supporting libraries =====
