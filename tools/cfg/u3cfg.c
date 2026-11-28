@@ -2,7 +2,7 @@
 
 
 #include <stdio.h>				/* printf, BUFSIZ */
-#include <stdlib.h>				/* NULL */
+#include <stdlib.h>				/* NULL, exit */
 #include <string.h>				/* strcmp, strcpy */
 
 #include "u3cfg.h"				/* defs for u3cfg program */
@@ -14,6 +14,7 @@
 #include "IniCfg.h"				/* IniCfg */
 #include "menuutil.h"			/* clear_screen */
 #include "debug.h"
+#include "../common/IniCfg.h"
 
 
 int main(int argc, const char *argv[])
@@ -23,7 +24,6 @@ int main(int argc, const char *argv[])
 	int option;						/* option */
 	int sub_option;					/* sub menu option */
 	File *file;						/* Config file pointer (owned) */
-	File *iniFile = NULL;			/* Ini file pointer (owned) */
 	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
 	char *themePrefix;				/* theme filename prefix (reference) */
 	List *themeList = NULL;			/* theme list (owned) */
@@ -35,14 +35,12 @@ int main(int argc, const char *argv[])
 		DEBUG = TRUE;
 
 	/* get ini data */
-	iniFile = stat_file(INI);
-	if (! iniFile->newfile)
+	iniCfg = ini_load_file(INI);
+	if (iniCfg == NULL)
 	{
-		open_file(iniFile, READONLY_MODE);
-		iniCfg = ini_load(iniFile);
+		printf("Cannot locate required file %s\n", INI);
+		exit(EXIT_FAILURE);
 	}
-	close_file(iniFile);
-
 
 	/* get file structure, then get data from it */
 	file = stat_file(CFG);

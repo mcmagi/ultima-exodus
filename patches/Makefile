@@ -245,15 +245,16 @@ package_u2: ${U2PAT}
 
 package_u3: ${U3PAT}
 	echo "Packaging Patches for U3"
-	cp -f ${U3PAT_R1X} ${U3PKG}
-	cp -f ${U3PAT_R2} ${U3PKG}
-	cp -f ${U3PAT_R2X} ${U3PKG}
-	cp -f ${U3PAT_R3} ${U3PKG}
-	cp -f ${U3PAT_R3X} ${U3PKG}
-	cp -f ${U3PAT_T123} ${U3PKG}
-	cp -f ${U3PAT_T123X} ${U3PKG}
-	cp -f ${U3PAT_U16} ${U3PKG}
-	cp -f ${U3PAT} ${U3PKG}
+	mkdir -p ${U3PKG_PATCHES}
+	cp -f ${U3PAT_R1X} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_R2} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_R2X} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_R3} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_R3X} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_T123} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_T123X} ${U3PKG_PATCHES}
+	cp -f ${U3PAT_U16} ${U3PKG_PATCHES}
+	cp -f ${U3PAT} ${U3PKG_PATCHES}
 
 package_u5: ${U5PAT}
 	echo "Packaging Patches for U5"

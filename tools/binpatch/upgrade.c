@@ -5,9 +5,9 @@
  * Created on May 6, 2017, 11:31 AM
  */
 
-#include <stdio.h>			/* printf, NULL, BUFSIZ */
+#include <stdio.h>			/* printf, sprintf, NULL, BUFSIZ */
 #include <stdlib.h>			/* exit, malloc, free, system */
-#include <string.h>			/* strcmp, strncmp, strlen, strcpy, strcat */
+#include <string.h>			/* strcmp, strncmp, strlen, strcpy */
 #include <ctype.h>			/* toupper */
 
 #include "File.h"
@@ -22,6 +22,7 @@
 #include "patchunapply.h"
 #include "upgrade.h"
 #include "debug.h"
+#include "../common/IniCfg.h"
 
 
 /*
@@ -32,6 +33,7 @@ int main(int argc, const char ** argv)
 	PatchData *data;			/* upgrade patch data */
 	BOOL applyable = TRUE;		/* flag to indicate first patch is applyable */
 	BOOL unapply = FALSE;		/* unapply mode flag */
+	File *patchDir = NULL;		/* patch directory */
 	IniCfg *iniCfg = NULL;		/* upgrade ini cfg data */
 	char *readme;				/* readme filename */
 
@@ -48,7 +50,8 @@ int main(int argc, const char ** argv)
 	data = create_patchdata(CURRENT_DIR);
 
 	/* get latest & applied upgrade patches */
-	examine_upgrade_patches(data, args.upgrade_type);
+	examine_upgrade_patches(data, PATCH_DIR, args.upgrade_type);
+	examine_upgrade_patches(data, CURRENT_DIR, args.upgrade_type);
 
 	if (data->latest == NULL)
 	{
@@ -115,7 +118,7 @@ int main(int argc, const char ** argv)
 	return EXIT_SUCCESS;
 }
 
-void examine_upgrade_patches(PatchData *r, const char *upgrade_type)
+void examine_upgrade_patches(PatchData *r, const char *dirname, const char *upgrade_type)
 {
 	File *dir;					/* directory file */
 	DirList *dirList;			/* directory listing */
@@ -123,7 +126,7 @@ void examine_upgrade_patches(PatchData *r, const char *upgrade_type)
 	int i;						/* counter */
 
 	/* get list of patch files */
-	dir = stat_file(r->dir);
+	dir = stat_file(dirname);
 	dirList = list_dir(dir, "pat");
 	close_file(dir);
 
@@ -133,7 +136,7 @@ void examine_upgrade_patches(PatchData *r, const char *upgrade_type)
 		patch = dirList->entries[i];
 
 		/* only look at files that begin with specified upgrade type */
-		if (strncmp(patch->filename, upgrade_type, strlen(upgrade_type)) != MATCH)
+		if (strncmp(patch->basename, upgrade_type, strlen(upgrade_type)) != MATCH)
 			continue;
 
 		open_file(patch, READONLY_MODE);
@@ -179,7 +182,7 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 	/* examine patch files in reverse order */
 	for (i = releases->size - 1; i >= 0; i--)
 	{
-		patch = stat_file(releases->entries[i]);
+		patch = find_patch_file(releases->entries[i]);
 		open_file(patch, READONLY_MODE);
 
 		if (DEBUG)
@@ -193,7 +196,7 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 			appliedLevel = i;
 		}
 
-		if (strcmp(patch->filename, base) == MATCH)
+		if (strcmp(patch->basename, base) == MATCH)
 			baseLevel = i;
 
 		close_file(patch);
@@ -251,7 +254,7 @@ void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 		return;
 
 	/* examine patch file */
-	patch = stat_file(rollback);
+	patch = find_patch_file(rollback);
 	open_file(patch, READONLY_MODE);
 
 	if (DEBUG)
@@ -305,7 +308,7 @@ BOOL can_patch_be_applied(PatchData *r)
 	return applyable;
 }
 
-PatchData *create_patchdata(const char *path)
+PatchData * create_patchdata(const char *path)
 {
 	PatchData *r = NULL;			/* result structure */
 
@@ -416,20 +419,38 @@ IniCfg * load_upgrade_ini(const char *upgrade_type)
 	IniCfg *iniCfg = NULL;		/* upgrade ini cfg data */
 	char filename[BUFSIZ];		/* filename buffer */
 
-	strcpy(filename, upgrade_type);
-	strcat(filename, ".ini");
-
-	/* load ini file */
-	iniFile = stat_file(filename);
-	if (! iniFile->newfile)
+	/* look first in upgrade directory */
+	sprintf(filename, "%s.ini", upgrade_type);
+	iniFile = find_ini_file(filename);
+	if (iniFile == NULL)
 	{
-		if (DEBUG) printf("loading inifile: %s\n", filename);
-		open_file(iniFile, READONLY_MODE);
-		iniCfg = ini_load(iniFile);
+		printf("Cannot locate required file %s\n", filename);
+		exit(EXIT_FAILURE);
 	}
+
+	open_file(iniFile, READONLY_MODE);
+	iniCfg = ini_load(iniFile);
 	close_file(iniFile);
 
 	return iniCfg;
+}
+
+File * find_ini_file(const char *filename)
+{
+	const char *searchdirs[] = {UPGRADE_DIR, CURRENT_DIR};
+	File *iniFile = NULL;		/* upgrade ini file */
+
+	iniFile = find_file(filename, searchdirs, 2);
+	return iniFile;
+}
+
+File * find_patch_file(const char *filename)
+{
+	const char *searchdirs[] = {PATCH_DIR, CURRENT_DIR};
+	File *patchFile = NULL;		/* patch file */
+
+	patchFile = find_file(filename, searchdirs, 2);
+	return patchFile;
 }
 
 char * get_patch_version(const IniCfg *iniCfg, const File *patch)
@@ -438,7 +459,7 @@ char * get_patch_version(const IniCfg *iniCfg, const File *patch)
 	char *versionStr = NULL;				/* derived patch version string */
 	
 	if (patch != NULL)
-		iniKey = patch->filename;
+		iniKey = patch->basename;
 
 	if (iniCfg != NULL)
 		versionStr = ini_get_value(iniCfg, iniKey);

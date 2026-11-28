@@ -2,7 +2,7 @@
 
 #include	<stdio.h>		/* FILE, fprintf, perror, fopen, fread, fwrite,
 							 * fseek, rewind, ftell, fclose, feof, fileno,
-							 * freopen, rename */
+							 * freopen, rename, sprintf */
 #include	<unistd.h>		/* ftruncate */
 #include	<stdlib.h>		/* exit */
 #include	<sys/stat.h>	/* stat, mkdir(gnu) */
@@ -21,9 +21,10 @@
  */
 
 /* stat the File */
-File *stat_file(const char *filename)
+File * stat_file(const char *filename)
 {
 	File *file;					/* ptr to File structure */
+	const char *last_sep;
 
 
 	/* create a new File structure */
@@ -32,6 +33,14 @@ File *stat_file(const char *filename)
 	/* allocate space & copy filename */
 	file->filename = (char *) malloc(sizeof(char) * (strlen(filename) + 1));
 	strcpy(file->filename, filename);
+
+	last_sep = strrchr(file->filename, '\\');
+
+	if (last_sep == NULL) {
+		file->basename = file->filename;
+	} else {
+		file->basename = last_sep + 1;
+	}
 
 	/* initialize fp to null */
 	file->fp = NULL;
@@ -43,7 +52,7 @@ File *stat_file(const char *filename)
 	else
 	{
 		/* check file size */
-		if (file->buf.st_size == 0)
+		if (file->buf.st_size == 0 && ! S_ISDIR(file->buf.st_mode))
 			/* file is 0 bytes; good enough to be new */
 			file->newfile = TRUE;
 		else
@@ -52,6 +61,26 @@ File *stat_file(const char *filename)
 	}
 
 	return file;
+}
+
+/* finds (and stats) a File in the specified directory list */
+File * find_file(const char *filename, const char *searchdirs[], int count)
+{
+	char filepath[BUFSIZ];		/* filepath buffer */
+	File *file = NULL;			/* file (owned, moved) */
+	int i;
+
+	for (i = 0; i < count; i++)
+	{
+		sprintf(filepath, "%s\\%s", searchdirs[i], filename);
+		file = stat_file(filepath);
+		if (! file->newfile)
+		{
+			return file;
+		}
+		close_file(file);
+	}
+	return NULL;
 }
 
 /* opens a File */

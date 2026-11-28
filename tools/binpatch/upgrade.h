@@ -7,6 +7,8 @@
 #define EXIT_UNEXPECTED_VERSION 1
 #define HELPMSG			1
 #define CURRENT_DIR	"."
+#define UPGRADE_DIR	"UPGRADE"
+#define PATCH_DIR	"UPGRADE\\PATCHES"
 
 #define INI_KEY_NONE		"none"
 #define INI_KEY_RELEASES	"releases"
@@ -35,11 +37,11 @@ typedef struct {
 
 
 /* Function prototypes */
-void examine_upgrade_patches(PatchData *r, const char *upgrade_type);
+void examine_upgrade_patches(PatchData *r, const char *dirname, const char *upgrade_type);
 void examine_release_patches(PatchData *r, const IniCfg *iniCfg);
 void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg);
 BOOL can_patch_be_applied(PatchData *r);
-PatchData *create_patchdata(const char *path);
+PatchData * create_patchdata(const char *path);
 void free_patchdata(PatchData *data);
 void do_upgrade(IniCfg *iniCfg, PatchData *data);
 void do_downgrade(IniCfg *iniCfg, PatchData *data);
@@ -47,6 +49,8 @@ void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir);
 void downgrade_patch(IniCfg *iniCfg, File *patch, const char *dir);
 BOOL get_yesno();
 IniCfg * load_upgrade_ini(const char *upgrade_type);
+File * find_ini_file(const char *filename);
+File * find_patch_file(const char *filename);
 char * get_patch_version(const IniCfg *iniCfg, const File *patch);
 void print_readme(char *filename);
 void press_enter();

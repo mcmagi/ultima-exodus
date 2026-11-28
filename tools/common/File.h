@@ -14,6 +14,7 @@
 typedef struct
 {
 	char *filename;						/* filename */
+	const char *basename;				/* base filename */
 	FILE *fp;							/* file pointer */
 	BOOL newfile;						/* newfile flag */
 	struct stat buf;					/* status buffer */
@@ -21,7 +22,8 @@ typedef struct
 
 
 /* function prototypes */
-File *stat_file(const char *filename);
+File * stat_file(const char *filename);
+File * find_file(const char *filename, const char *searchdirs[], int count);
 void open_file(File *file, const char open_mode[]);
 void reopen_file(File *file, const char open_mode[]);
 void close_file(File *file);

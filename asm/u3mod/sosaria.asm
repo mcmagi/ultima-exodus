@@ -12,16 +12,16 @@ include 'modjmp.asm'
 ;
 
 ; save files
-SAVE_PARTY              db  "LOLB\PARTY.ULT",0
-SAVE_ROSTER             db  "LOLB\ROSTER.ULT",0
+SAVE_PARTY              db  "UPGRADE\SOSARIA\PARTY.ULT",0
+SAVE_ROSTER             db  "UPGRADE\SOSARIA\ROSTER.ULT",0
 
 ; world map
-MAP_WORLD               db  "LOLB\SOSARIA.ULT",0
-MAP_WORLD_BAK           db  "LOLB\SOSARIA0.ULT",0
+MAP_WORLD               db  "UPGRADE\SOSARIA\SOSARIA.ULT",0
+MAP_WORLD_BAK           db  "UPGRADE\SOSARIA\SOSARIA0.ULT",0
 MAP_WHIRLPOOL           db  "AMBROSIA.ULT",0
 
 ; poi files
-MAP_CASTLE_BRITISH      db  "LOLB\BRITISH.ULT",0
+MAP_CASTLE_BRITISH      db  "UPGRADE\SOSARIA\BRITISH.ULT",0
 MAP_CASTLE_DEATH        db  "EXODUS.ULT",0
 MAP_TOWN_BRITAIN        db  "LCB.ULT",0
 MAP_TOWN_MOON           db  "MOON.ULT",0

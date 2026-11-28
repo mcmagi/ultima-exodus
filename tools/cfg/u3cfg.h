@@ -32,7 +32,7 @@
 
 /* filename */
 #define	CFG                     "U3.CFG"
-#define	INI                     "U3UP.INI"
+#define	INI                     "UPGRADE/U3UP.INI"
 
 #define THEME_SZ                3
 

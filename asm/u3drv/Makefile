@@ -8,7 +8,7 @@ VIDDEPS=vidjmp.asm ../common/vidfile.asm vidfar.asm ../common/loadfile.asm \
     ../common/xchgs.asm ../common/memory.asm ../common/video/palette.asm ../common/video/cgacomp.asm \
 	../common/video/cga.asm ../common/video/vga.asm
 
-${U3BIN}/cga.drv: cga.asm cgacore.asm ${VIDDEPS} | ${U3BIN}
+${U3BIN}/CGA.DRV: cga.asm cgacore.asm ${VIDDEPS} | ${U3BIN}
 	${ASM} cga.asm ${U3BIN}/cga.drv
 
 ${U3BIN}/cgacomp.drv: cgacomp.asm cgacore.asm ${VIDDEPS} | ${U3BIN}
@@ -49,11 +49,11 @@ clean:
 package: package_u3
 
 package_u3:
-	cp -f ${U3BIN}/cga.drv ${U3PKG}
-	cp -f ${U3BIN}/cgacomp.drv ${U3PKG}
-	cp -f ${U3BIN}/ega.drv ${U3PKG}
-	cp -f ${U3BIN}/vga.drv ${U3PKG}
-	cp -f ${U3BIN}/nomidi.drv ${U3PKG}
-	cp -f ${U3BIN}/midpak.drv ${U3PKG}
-	cp -f ${U3BIN}/sfx.drv ${U3PKG}
-	cp -f ${U3BIN}/sfxtimed.drv ${U3PKG}
+	cp -f ${U3BIN}/cga.drv ${U3PKG_UPGRADE}/CGA.DRV
+	cp -f ${U3BIN}/cgacomp.drv ${U3PKG_UPGRADE}/CGACOMP.DRV
+	cp -f ${U3BIN}/ega.drv ${U3PKG_UPGRADE}/EGA.DRV
+	cp -f ${U3BIN}/vga.drv ${U3PKG_UPGRADE}/VGA.DRV
+	cp -f ${U3BIN}/nomidi.drv ${U3PKG_UPGRADE}/NOMIDI.DRV
+	cp -f ${U3BIN}/midpak.drv ${U3PKG_UPGRADE}/MIDPAK.DRV
+	cp -f ${U3BIN}/sfx.drv ${U3PKG_UPGRADE}/SFX.DRV
+	cp -f ${U3BIN}/sfxtimed.drv ${U3PKG_UPGRADE}/SFXTIMED.DRV

@@ -14,12 +14,12 @@ include 'vidjmp.asm'
 
 CHARSET_FILE    db      "CHARSET.ULT",0
 SHAPES_FILE     db      "SHAPES.ULT",0
-MOONS_FILE      db      "MOONS.ULT",0
+MOONS_FILE      db      "UPGRADE\MOONS.ULT",0
 BLANK_FILE      db      "BLANK.IBM",0
 EXOD_FILE       db      "EXOD.IBM",0
 ANIMATE_FILE    db      "ANIMATE.DAT",0
 ENDGAME_MASK    dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
-THEME_PREFIX	db		"CGATHEME.",0
+THEME_PREFIX	db		"UPGRADE\CGATHEME.",0
 VIDEO_SEGMENT   dw      0xb800
 DRIVER_INIT     db      0
 CHARSET_ADDR    dd      0

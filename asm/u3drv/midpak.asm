@@ -18,7 +18,7 @@ jmp PLAY_MUSIC_ONCE_FAR             ; 000f
 ; ===== data here =====
 
 DRIVER_INIT     db  0
-MIDPAK          db  "MIDPAK.COM",0  ; midpak driver
+MIDPAK          db  "UPGRADE\MIDPAK\MIDPAK.COM",0  ; midpak driver
 MIDPAK_START    db  02," 8",0x0d,0  ; midpak startup command-line options
 MIDPAK_STOP     db  02," u",0x0d,0  ; midpak shutdown command-line options
 PRM_BLOCK       db  0x16 dup 0      ; parameter black
@@ -26,16 +26,16 @@ FCB             db  0x20 dup 0      ; file control block
 SONGNUM         db  0               ; current song number playing
 ONCE_FLAG       db  0               ; set if current song is playing once
 MIDI_TBL        dw  WANDER, CASTLES, RULEBRIT, TOWNS, SHOPPING, COMBAT, DUNGEON, ALIVE, FANFARE, EXODUS
-WANDER          db  "WANDER.XMI",0
-CASTLES         db  "CASTLES.XMI",0
-RULEBRIT        db  "RULEBRIT.XMI",0
-TOWNS           db  "TOWNS.XMI",0
-SHOPPING        db  "SHOPPING.XMI",0
-COMBAT          db  "COMBAT.XMI",0
-DUNGEON         db  "DUNGEON.XMI",0
-ALIVE           db  "ALIVE.XMI",0
-FANFARE         db  "FANFARE.XMI",0
-EXODUS          db  "EXODUS.XMI",0
+WANDER          db  "UPGRADE\MUSIC\WANDER.XMI",0
+CASTLES         db  "UPGRADE\MUSIC\CASTLES.XMI",0
+RULEBRIT        db  "UPGRADE\MUSIC\RULEBRIT.XMI",0
+TOWNS           db  "UPGRADE\MUSIC\TOWNS.XMI",0
+SHOPPING        db  "UPGRADE\MUSIC\SHOPPING.XMI",0
+COMBAT          db  "UPGRADE\MUSIC\COMBAT.XMI",0
+DUNGEON         db  "UPGRADE\MUSIC\DUNGEON.XMI",0
+ALIVE           db  "UPGRADE\MUSIC\ALIVE.XMI",0
+FANFARE         db  "UPGRADE\MUSIC\FANFARE.XMI",0
+EXODUS          db  "UPGRADE\MUSIC\EXODUS.XMI",0
 
 
 ; ===== initialization/cleanup functions here =====

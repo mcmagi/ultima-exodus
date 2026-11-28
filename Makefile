@@ -73,7 +73,7 @@ ${U2PKG}:
 
 ${U3PKG}:
 	### packaging U3 Upgrade files
-	mkdir -p ${U3PKG}
+	mkdir -p ${U3PKG} ${U3PKG_UPGRADE}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
 			make -C "$$i" package_u3; \

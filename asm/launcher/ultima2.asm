@@ -23,6 +23,7 @@ SFXTIMED_DRV    db  "SFXTIMED.DRV",0
 MOD_LIST        dw  ULTIMA2_MOD,SOSARIA_MOD
 ULTIMA2_MOD     db  "ULTIMA2",0
 SOSARIA_MOD     db  "SOSARIA",0
+MOD_DIR         dw  0
 MOD_SUFFIX      db  ".MOD",0
 MOD_FILENAME    db  0x0d dup 0
 EXE_PARAMS      db  0x03,0x20,0xff,0xff,0x0d,0

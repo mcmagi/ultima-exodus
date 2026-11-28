@@ -45,6 +45,24 @@ StrList * ini_get_value_list(const IniCfg *cfg, const char *key)
 
 }
 
+IniCfg * ini_load_file(const char *filename)
+{
+	File *iniFile = NULL;			/* Ini file pointer (owned) */
+	IniCfg *iniCfg = NULL;			/* Ini option data (owned, moved) */
+
+	/* get ini data */
+	iniFile = stat_file(filename);
+	if (! iniFile->newfile)
+	{
+		if (DEBUG) printf("loading inifile: %s\n", filename);
+		open_file(iniFile, READONLY_MODE);
+		iniCfg = ini_load(iniFile);
+	}
+	close_file(iniFile);
+
+	return iniCfg;
+}
+
 IniCfg * ini_load(File *f)
 {
 	IniCfg *cfg;

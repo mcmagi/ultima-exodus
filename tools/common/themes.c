@@ -124,7 +124,7 @@ List * filter_dirlist(const char *dirname, const char *prefix)
 	/* add matching filename entries */
 	for (i = 0; i < dirlist->size; i++)
 	{
-		filename = dirlist->entries[i]->filename;
+		filename = dirlist->entries[i]->basename;
 		if (strncasecmp(filename, prefix, len) == MATCH)
 			list_add(list, strclone(filename));
 	}

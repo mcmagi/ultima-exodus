@@ -16,5 +16,5 @@ clean:
 package: package_u3
 
 package_u3:
-	cp -f ${U3BIN}/ultima3.mod ${U3PKG}
-	cp -f ${U3BIN}/sosaria.mod ${U3PKG}
+	cp -f ${U3BIN}/ultima3.mod ${U3PKG_UPGRADE}/ULTIMA3.MOD
+	cp -f ${U3BIN}/sosaria.mod ${U3PKG_UPGRADE}/SOSARIA.MOD

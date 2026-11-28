@@ -97,6 +97,15 @@ STRLEN:
     popf
     ret
 
+STRSTR:
+    ; parameters
+    ;  ds:si = source address (must be null terminated)
+    ;  es:di = target address
+    ;  cx = length to compare
+    ; returns:
+    ;  z flag = whether it's present
+
+    rep cmpsb
 
 INT2HEX:
     ; input:

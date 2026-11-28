@@ -6,7 +6,8 @@
 ; ===== data area here =====
 
 THEME_ID		db		0x04 dup 0
-THEME_FILENAME	db		0x20 dup 0
+THEME_FILENAME	db		0x30 dup 0
+UPGRADE_PREFIX	db		"UPGRADE\",0
 
 ; ===== file handling functions here =====
 
@@ -214,14 +215,22 @@ BUILD_THEME_FILENAME:
 	mov al,0x5c ; '\'
 	stosb
 
-	; cx = length of graphic filename
-	push di
-	mov di,dx
-	call STRLEN
-	pop di
+	; skip upgrade prefix, if present
+	push di                 ; push pointer into theme filename
+	mov si,dx               ; ds:si => graphic filename
+	lea di,[UPGRADE_PREFIX] ; es:di => upgrade prefix
+	call STRLEN             ; cx = length of upgrade prefix
+	repz cmpsb              ; check if they match
+	jnz BUILD_THEME_FILENAME_GET_LENGTH
+	add si,cx               ; if they do, advance si to skip upgrade prefix
+
+  BUILD_THEME_FILENAME_GET_LENGTH:
+	; get length of graphic filename
+	mov di,si               ; es:di => graphic filename
+	call STRLEN             ; cx = length of graphic filename
+	pop di                  ; restore pointer into theme filename
 
 	; append filename to theme dir
-	mov si,dx
 	rep movsb
 
 	; null-terminate

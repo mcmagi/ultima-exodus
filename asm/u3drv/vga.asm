@@ -10,15 +10,15 @@ include 'vidjmp.asm'
 
 ; ===== data here =====
 
-CHARSET_FILE    db      "CHARSET.VGA",0
-SHAPES_FILE     db      "SHAPES.VGA",0
-MOONS_FILE      db      "MOONS.VGA",0
-BLANK_FILE      db      "BLANK.VGA",0
-EXOD_FILE       db      "EXOD.VGA",0
-ANIMATE_FILE    db      "ANIMATE.VGA",0
-PALETTE_FILE    db      "U3VGA.PAL",0
+CHARSET_FILE    db      "UPGRADE\CHARSET.VGA",0
+SHAPES_FILE     db      "UPGRADE\SHAPES.VGA",0
+MOONS_FILE      db      "UPGRADE\MOONS.VGA",0
+BLANK_FILE      db      "UPGRADE\BLANK.VGA",0
+EXOD_FILE       db      "UPGRADE\EXOD.VGA",0
+ANIMATE_FILE    db      "UPGRADE\ANIMATE.VGA",0
+PALETTE_FILE    db      "UPGRADE\U3VGA.PAL",0
 ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
-THEME_PREFIX	db		"VGATHEME.",0
+THEME_PREFIX	db		"UPGRADE\VGATHEME.",0
 VIDEO_SEGMENT   dw      0xa000
 DRIVER_INIT     db      0
 CHARSET_ADDR    dd      0

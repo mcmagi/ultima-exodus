@@ -1,5 +1,6 @@
 /* DirList.c */
 
+#include	<stdio.h>		/* sprintf, NULL, BUFSIZ */
 #include	<sys/types.h>	/* DIR */
 #ifdef __GNUC__
 #include	<dirent.h>		/* struct dirent, opendir, readdir, rewinddir, closedir */
@@ -26,6 +27,7 @@ DirList *list_dir(const File *file, const char *suffix)
 	struct dirent *dir;
 	DirList *list;
 	int i = 0;
+	char filepath[BUFSIZ];
 
 	/* open the directory */
 	if ((dp = opendir(file->filename)) == NULL)
@@ -56,7 +58,8 @@ DirList *list_dir(const File *file, const char *suffix)
 	{
 		if (suffix == NULL || has_suffix(dir->d_name, suffix))
 		{
-			list->entries[i++] = stat_file(dir->d_name);
+			sprintf(filepath, "%s\\%s", file->filename, dir->d_name);
+			list->entries[i++] = stat_file(filepath);
 		}
 	}
 

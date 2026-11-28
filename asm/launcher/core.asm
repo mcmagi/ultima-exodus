@@ -39,6 +39,15 @@ LOAD_MOD:
     ; save offset to cfgdata in bx
     lea bx,[CFGDATA]
 
+    ; prep filename buffer with mod dir
+    lea si,[MOD_DIR]
+    lea di,[MOD_FILENAME]
+    call STRCPY
+
+    ; point di to just after mod dir
+    call STRLEN
+    add di,cx
+
     ; read cmd line param length at cs-0010:0080
     mov ax,cs
     mov ds,ax
@@ -62,7 +71,6 @@ LOAD_MOD:
 
   LOAD_MOD_COPY_CMDLINE:
     ; get mod name from command line
-    lea di,[MOD_FILENAME]
     call STRNCPY
     pop ds
     jmp LOAD_MOD_COPY_SUFFIX
@@ -80,7 +88,6 @@ LOAD_MOD:
 
     ; use default mod name
     mov si,dx
-    lea di,[MOD_FILENAME]
     call STRCPY
 
 	; set cx = length of mod name
