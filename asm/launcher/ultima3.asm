@@ -28,7 +28,7 @@ MOD_SUFFIX      db  ".MOD",0
 MOD_FILENAME    db  0x30 dup 0
 EXE_PARAMS      db  0x03,0x20,0xff,0xff,0x0d,0
 FILE_ERROR      db  "Error reading "
-FILE_ERROR_NAME db  "            ",0x0a,0x0d,"$"
+FILE_ERROR_NAME db  "                                 ",0x0a,0x0d,"$"
 MOD_ERROR       db  "Error initializing mod",0x0a,0x0d,"$"
 MUSIC_ERROR     db  "Error initializing Music Driver",0x0a,0x0d,"$"
 LAUNCH_ERROR    db  "Error launching Ultima III",0x0a,0x0d,"$"
