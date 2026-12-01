@@ -20,14 +20,25 @@
 ;  * yell: "evocare" locations
 ;  * search: exotics locations
 
+TEMP_FILENAME       db  0x30 dup 0
+
 INIT_MOD:
     ; returns:
     ;  signed flag = set if error, unset if successful
     push ax
     push bx
     push dx
+    push es
 
-    lea dx,[MAP_WORLD]
+    ; start by creating save dir
+    call CREATE_SAVE_DIR
+
+    ; set ds:dx = es:dx -> temp space for save filenames
+    push ds
+    pop es
+    lea dx,[TEMP_FILENAME]
+
+    call GET_WORLD_STR      ; es:dx -> world map save filename
     call TEST_FILE_EXISTS
     js INIT_MOD_DONE        ; return on error
 
@@ -38,28 +49,29 @@ INIT_MOD:
     call RESET_WORLD_MAP
 
   INIT_MOD_PARTY:
-    lea dx,[SAVE_PARTY]
+    call GET_PARTY_STR      ; es:dx -> party save filename
     call TEST_FILE_EXISTS
     js INIT_MOD_DONE        ; return on error
 
     ; if file exists, proceed to roster
     jnc INIT_MOD_ROSTER
 
-    ; otherwise, create the world map
+    ; otherwise, create the party
     call RESET_PARTY
 
   INIT_MOD_ROSTER:
-    lea dx,[SAVE_ROSTER]
+    call GET_ROSTER_STR     ; es:dx -> roster save filename
     call TEST_FILE_EXISTS
     js INIT_MOD_DONE        ; return on error
 
     ; if file exists, proceed to done
     jnc INIT_MOD_DONE
 
-    ; otherwise, create the world map
+    ; otherwise, create the roster
     call RESET_ROSTER
 
   INIT_MOD_DONE:
+    pop es
     pop dx
     pop bx
     pop ax
@@ -112,6 +124,18 @@ TEST_FILE_EXISTS:
     or al,0xff      ; sf = true (error)
     jmp TEST_FILE_EXISTS_DONE
 
+
+CREATE_SAVE_DIR:
+    push ax
+    push dx
+
+    lea dx,[SAVE_DIR]
+    mov ah,0x39         ; 39 = create subdir
+    int 0x21
+
+    pop dx
+    pop ax
+    ret
 
 
 CLOSE_MOD:
@@ -169,18 +193,60 @@ GET_POI_STR:
     push si
     push di
 
-    ; set ds:si -> poi map filname (w/i mod)
-    shl bx,1
-    mov si,[bx+MAP_POI_TABLE]
-    ; set es:di = destination addr of poi map filename
-    mov di,dx
-
     ; copy string from ds:si -> es:di
+    shl bx,1
+    mov si,[bx+MAP_POI_TABLE]   ; ds:si -> poi map filename
+    mov di,dx                   ; es:di -> destination
     call STRCPY
 
     pop di
     pop si
     pop bx
+    popf
+    ret
+
+
+COPY_SAVE_DIR:
+    ; parameters:
+    ;  es:di -> destination space for save filename
+
+    push si
+
+    ; copy save dir from ds:si -> es:di
+    lea si,[SAVE_DIR]
+    call STRCPY
+
+    pop si
+    ret
+
+
+COPY_SAVE_FILENAME:
+    ; parameters:
+    ;  ds:si -> source map filname
+    ;  es:di -> destination space for save filename
+
+    pushf
+    push ax
+    push cx
+    push di
+
+    ; copy save dir into es:di
+    call COPY_SAVE_DIR
+
+    ; advance di to end of save dirname
+    call STRLEN
+    add di,cx
+
+    ; append '\' to dirname
+    mov byte [es:di],0x5c
+    inc di
+
+    ; copy string from ds:si -> es:di
+    call STRCPY
+
+    pop di
+    pop cx
+    pop ax
     popf
     ret
 
@@ -193,13 +259,10 @@ GET_WORLD_STR:
     push si
     push di
 
-    ; set ds:si -> world map filname (w/i mod)
-    lea si,[MAP_WORLD]
-    ; set es:di = destination addr of world map filename
-    mov di,dx
-
     ; copy string from ds:si -> es:di
-    call STRCPY
+    lea si,[MAP_WORLD]          ; ds:si -> world map filename
+    mov di,dx                   ; es:dx -> destination
+    call COPY_SAVE_FILENAME
 
     pop di
     pop si
@@ -214,12 +277,9 @@ GET_WHIRLPOOL_STR:
     push si
     push di
 
-    ; set ds:si -> whirlpool map filname (w/i mod)
-    lea si,[MAP_WHIRLPOOL]
-    ; set es:di = destination addr of whirlpool map filename
-    mov di,dx
-
     ; copy string from ds:si -> es:di
+    lea si,[MAP_WHIRLPOOL]      ; ds:si -> whirlpool map filename
+    mov di,dx                   ; es:dx -> destination
     call STRCPY
 
     pop di
@@ -235,13 +295,10 @@ GET_PARTY_STR:
     push si
     push di
 
-    ; set ds:si -> party filname (w/i mod)
-    lea si,[SAVE_PARTY]
-    ; set es:di = destination addr of party filename
-    mov di,dx
-
     ; copy string from ds:si -> es:di
-    call STRCPY
+    lea si,[SAVE_PARTY]         ; ds:si -> party filename
+    mov di,dx                   ; es:dx -> destination
+    call COPY_SAVE_FILENAME
 
     pop di
     pop si
@@ -256,13 +313,10 @@ GET_ROSTER_STR:
     push si
     push di
 
-    ; set ds:si -> roster filname (w/i mod)
-    lea si,[SAVE_ROSTER]
-    ; set es:di = destination addr of roster filename
-    mov di,dx
-
     ; copy string from ds:si -> es:di
-    call STRCPY
+    lea si,[SAVE_ROSTER]        ; ds:si -> roster filename
+    mov di,dx                   ; es:dx -> destination
+    call COPY_SAVE_FILENAME
 
     pop di
     pop si
@@ -473,19 +527,25 @@ GET_PRAY_LOCATION:
 
 
 RESET_WORLD_MAP:
+    ; params:
+    ;  ds:dx -> world map filename
     ; returns:
     ;  signed flag = set if error, unset if successful
 
     push ax
+    push bx
     push cx
     push dx
     push di
     push es
 
+    ; save filename ptr in bx
+    mov bx,dx
+
     ; load backup map file
     mov al,0x01
     mov cx,0x0000
-    lea dx,[MAP_WORLD_BAK]
+    lea dx,[MAP_WORLD_MASTER]
     call LOAD_FILE
 
     ; check for error
@@ -495,7 +555,7 @@ RESET_WORLD_MAP:
     ; save backup map file at ax:0000 to map file
     mov es,ax
     mov di,0x0000
-    lea dx,[MAP_WORLD]
+    mov dx,bx        ; ds:dx -> world map filename
     call SAVE_FILE
 
     ; check for error
@@ -514,6 +574,7 @@ RESET_WORLD_MAP:
     pop di
     pop dx
     pop cx
+    pop bx
     pop ax
     ret
 
@@ -539,10 +600,16 @@ IS_WORLD_MODIFIED:
     push ds
     push es
 
-    ; load map file
+    ; set ds:dx = es:dx -> temp space for save filenames
+    push ds
+    pop es
+    lea dx,[TEMP_FILENAME]
+
+    call GET_WORLD_STR      ; es:dx -> world map save filename
+
+    ; load map save file
     mov al,0x01
     mov cx,0x0000
-    lea dx,[MAP_WORLD]
     call LOAD_FILE
 
     ; check for error
@@ -556,7 +623,7 @@ IS_WORLD_MODIFIED:
     ; load backup map file
     mov al,0x01
     mov cx,0x0000
-    lea dx,[MAP_WORLD_BAK]
+    lea dx,[MAP_WORLD_MASTER]
     call LOAD_FILE
 
     ; check for error
@@ -611,6 +678,8 @@ IS_WORLD_MODIFIED:
 
 
 RESET_PARTY:
+    ; params:
+    ;  ds:dx -> party filename
     ; returns:
     ;  sf = true on error, false on success
 
@@ -618,7 +687,6 @@ RESET_PARTY:
     push dx
 
     mov cx,0x0112
-    lea dx,[SAVE_PARTY]
     call CREATE_EMPTY_FILE
 
     pop dx
@@ -627,6 +695,8 @@ RESET_PARTY:
 
 
 RESET_ROSTER:
+    ; params:
+    ;  ds:dx -> roster filename
     ; returns:
     ;  sf = true on error, false on success
 
@@ -634,7 +704,6 @@ RESET_ROSTER:
     push dx
 
     mov cx,0x0500
-    lea dx,[SAVE_ROSTER]
     call CREATE_EMPTY_FILE
 
     pop dx
@@ -645,7 +714,7 @@ RESET_ROSTER:
 CREATE_EMPTY_FILE:
     ; params:
     ;  cx = file size
-    ;  dx = file name
+    ;  ds:dx -> file name
     ; returns:
     ;  sf = true on error, false on success
 

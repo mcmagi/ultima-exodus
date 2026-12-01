@@ -11,17 +11,22 @@ include 'modjmp.asm'
 ; === MOD DATA ===
 ;
 
-; save files
-SAVE_PARTY              db  "UPGRADE\SOSARIA\PARTY.ULT",0
-SAVE_ROSTER             db  "UPGRADE\SOSARIA\ROSTER.ULT",0
+MOD_DIR                 equ "UPGRADE\SOSARIA\"
 
-; world map
-MAP_WORLD               db  "UPGRADE\SOSARIA\SOSARIA.ULT",0
-MAP_WORLD_BAK           db  "UPGRADE\SOSARIA\SOSARIA0.ULT",0
+; save files
+SAVE_DIR                db  "PLAYER.U3S",0
+SAVE_PARTY              db  "PARTY.ULT",0
+SAVE_ROSTER             db  "ROSTER.ULT",0
+
+; world map (save and master)
+MAP_WORLD               db  "SOSARIA.ULT",0
+MAP_WORLD_MASTER        db  MOD_DIR,"SOSARIA.ULT",0
+
+; whirlpool/ambrosia map
 MAP_WHIRLPOOL           db  "AMBROSIA.ULT",0
 
 ; poi files
-MAP_CASTLE_BRITISH      db  "UPGRADE\SOSARIA\BRITISH.ULT",0
+MAP_CASTLE_BRITISH      db  MOD_DIR,"BRITISH.ULT",0
 MAP_CASTLE_DEATH        db  "EXODUS.ULT",0
 MAP_TOWN_BRITAIN        db  "LCB.ULT",0
 MAP_TOWN_MOON           db  "MOON.ULT",0

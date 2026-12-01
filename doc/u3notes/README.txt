@@ -6,23 +6,29 @@
 
 Installation:
 
-    1) Run the following program to patch the game, depending on your O/S:
-        * Windows:  u3upw   (Can be launched directly from explorer)
-        * DOS:      u3up
-    2) Edit dosbox.conf (dosboxULTIMA3.conf for GOG) and change these values:
-        * cycles=10000   (or greater)
+    1) Run the following program to patch the game:
+        * u3up    (Can be launched directly from explorer or within DOSBOX)
+    2) Edit dosbox.conf (dosboxULTIMA3.conf for GOG/Steam) and change these values:
+        * machine=svga_s3
+        * cycles=10000      (or greater)
         * cputype=auto
-    3) Run ULTIMA3.COM in DOSBOX to start the game.
-        * For GOG, edit dosboxULTIMA3_single.conf and change the line that
-          reads 'ultima.com' to 'ULTIMA3.COM'.
+    3) Run ULTIMA.COM from DOSBOX to start the game.
+        * No change needed to GOG/Steam/EA dosbox confing for this
 
 Optional Steps:
 
     *) Run the following program to change the default configuration:
-        * Windows:  u3cfgw   (Can be launched directly from explorer)
-        * DOS:      u3cfg
+        * u3cfg   (Can be launched directly from explorer)
 
 ---
+
+If upgrading from U3 Upgrade v3.3 or earlier:
+
+    *) Do NOT use platform-specific 'u3cfgw', 'u3upw', 'u3cfgl', or 'u3upl'. These
+       tools are now obsolete and incompatible with the Upgrade patch.
+    *) Fiddling with the dosbox.conf autoexec is no longer necessary.
+       If you changed this for earlier versions, then change it back.
+       Just run ULTIMA.COM as before, which GOG/Steam/EA should already do.
 
 If upgrading from U3 Upgrade v3.2 or earlier:
 

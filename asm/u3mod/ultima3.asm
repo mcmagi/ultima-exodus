@@ -13,12 +13,15 @@ include 'modjmp.asm'
 ;
 
 ; save files
+SAVE_DIR                db  "PLAYER.U3",0
 SAVE_PARTY              db  "PARTY.ULT",0
 SAVE_ROSTER             db  "ROSTER.ULT",0
 
-; world map
+; world map (save and master)
 MAP_WORLD               db  "SOSARIA.ULT",0
-MAP_WORLD_BAK           db  "UPGRADE\SOSARIA0.ULT",0
+MAP_WORLD_MASTER        db  "SOSARIA.ULT",0
+
+; whirlpool/ambrosia map
 MAP_WHIRLPOOL           db  "AMBROSIA.ULT",0
 
 ; poi files

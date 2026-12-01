@@ -72,11 +72,13 @@ STRNCPY:
     popf
     ret
 
+
 STRLEN:
     ; parameters
     ;  es:di = source address
     ; returns:
     ;  cx = length of string
+    ;  z = if empty
 
     pushf
     push ax
@@ -95,17 +97,9 @@ STRLEN:
     pop di
     pop ax
     popf
+    and cx,cx   ; set/clear z flag
     ret
 
-STRSTR:
-    ; parameters
-    ;  ds:si = source address (must be null terminated)
-    ;  es:di = target address
-    ;  cx = length to compare
-    ; returns:
-    ;  z flag = whether it's present
-
-    rep cmpsb
 
 INT2HEX:
     ; input:
