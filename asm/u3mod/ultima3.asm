@@ -12,6 +12,9 @@ include 'modjmp.asm'
 ; === MOD DATA ===
 ;
 
+; location of pristine save (player master) files
+MASTER_DIR              equ "UPGRADE\MASTER\"
+
 ; save files
 SAVE_DIR                db  "PLAYER.U3",0
 SAVE_PARTY              db  "PARTY.ULT",0
@@ -19,7 +22,7 @@ SAVE_ROSTER             db  "ROSTER.ULT",0
 
 ; world map (save and master)
 MAP_WORLD               db  "SOSARIA.ULT",0
-MAP_WORLD_MASTER        db  "SOSARIA.ULT",0
+MAP_WORLD_MASTER        db  MASTER_DIR, "SOSARIA.ULT",0
 
 ; whirlpool/ambrosia map
 MAP_WHIRLPOOL           db  "AMBROSIA.ULT",0
