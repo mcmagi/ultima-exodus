@@ -15,6 +15,8 @@ include 'modjmp.asm'
 ; location of pristine save (player master) files
 MASTER_DIR              equ "UPGRADE\MASTER\"
 
+MOD_NAME                db "Ultima III: Exodus",0
+
 ; save files
 SAVE_DIR                db  "PLAYER.U3",0
 SAVE_PARTY              db  "PARTY.ULT",0

@@ -13,6 +13,8 @@ include 'modjmp.asm'
 
 MOD_DIR                 equ "UPGRADE\SOSARIA\"
 
+MOD_NAME                db "U3 Sosaria Mod: Lands of Lord British",0
+
 ; save files
 SAVE_DIR                db  "PLAYER.U3S",0
 SAVE_PARTY              db  "PARTY.ULT",0
