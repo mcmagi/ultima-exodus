@@ -17,6 +17,7 @@
 #include "stringutil.h"			/* strclone */
 #include "filepath.h"			/* FileParts */
 
+#define INI_SECTION_THEMES	"themes"
 
 List * get_theme_options(IniCfg *iniCfg, char *themePrefix)
 {
@@ -28,7 +29,7 @@ List * get_theme_options(IniCfg *iniCfg, char *themePrefix)
 	FileParts *fileparts;					/* theme filename parts (owned & free) */
 	int i;									/* loop counter */
 
-	dataPath = ini_get_value(iniCfg, "datapath");
+	dataPath = ini_get_value(iniCfg, NULL, "datapath");
 	if (dataPath == NULL)
 		dataPath = ".";
 
@@ -101,7 +102,7 @@ char * get_theme_name(IniCfg *iniCfg, char *filename)
 	char *name = NULL;			/* theme name (reference) */
 
 	if (iniCfg != NULL)
-		name = ini_get_value(iniCfg, filename);
+		name = ini_get_value(iniCfg, INI_SECTION_THEMES, filename);
 
 	return name != NULL ? name : filename;
 }
@@ -112,7 +113,7 @@ List * filter_dirlist(const char *dirname, const char *prefix)
 	File *dir;				/* dir file (owned & free) */
 	DirList *dirlist;		/* dir listing (owned & free) */
 	List *list;				/* filtered filename list (owned & returned) */
-	char *filename;			/* filename (reference) */
+	const char *filename;	/* filename (reference) */
 	int i;					/* loop counter */
 	int len;				/* prefix length */
 

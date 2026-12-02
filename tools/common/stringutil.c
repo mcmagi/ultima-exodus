@@ -115,6 +115,7 @@ void free_strlist(StrList *strlist)
 
 	for (i = 0; i < strlist->size; i++)
 		free(strlist->entries[i]);
+	free(strlist->entries);
 	free(strlist);
 }
 

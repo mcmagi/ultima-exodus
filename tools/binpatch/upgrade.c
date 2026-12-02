@@ -43,7 +43,7 @@ int main(int argc, const char ** argv)
 	/* load ini file */
 	iniCfg = load_upgrade_ini(args.upgrade_type);
 
-	readme = ini_get_value(iniCfg, INI_KEY_README);
+	readme = ini_get_value(iniCfg, NULL, INI_KEY_README);
 	if (! args.yes && readme != NULL)
 		print_readme(readme);
 
@@ -176,8 +176,8 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 	int appliedLevel = -1;
 	int baseLevel = -1;
 
-	releases = ini_get_value_list(iniCfg, INI_KEY_RELEASES);
-	base = ini_get_value(iniCfg, INI_KEY_BASE);
+	releases = ini_get_value_list(iniCfg, INI_SECTION_PATCHES, INI_KEY_RELEASES);
+	base = ini_get_value(iniCfg, INI_SECTION_PATCHES, INI_KEY_BASE);
 
 	/* examine patch files in reverse order */
 	for (i = releases->size - 1; i >= 0; i--)
@@ -248,7 +248,7 @@ void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 	else
 		strcpy(&ini_key[prefix_len], INI_KEY_NONE);
 
-	rollback = ini_get_value(iniCfg, ini_key);
+	rollback = ini_get_value(iniCfg, INI_SECTION_PATCHES, ini_key);
 
 	if (rollback == NULL)
 		return;
@@ -453,16 +453,16 @@ File * find_patch_file(const char *filename)
 	return patchFile;
 }
 
-char * get_patch_version(const IniCfg *iniCfg, const File *patch)
+const char * get_patch_version(const IniCfg *iniCfg, const File *patch)
 {
-	char *iniKey = INI_KEY_NONE;			/* key to ini cfg option */
-	char *versionStr = NULL;				/* derived patch version string */
+	const char *iniKey = INI_KEY_NONE;		/* key to ini cfg option */
+	const char *versionStr = NULL;			/* derived patch version string */
 	
 	if (patch != NULL)
 		iniKey = patch->basename;
 
 	if (iniCfg != NULL)
-		versionStr = ini_get_value(iniCfg, iniKey);
+		versionStr = ini_get_value(iniCfg, INI_SECTION_PATCHES, iniKey);
 
 	/* if can't find version string, default to iniKey value */
 	return versionStr == NULL ? iniKey : versionStr;
@@ -507,7 +507,7 @@ void invoke_config(IniCfg *iniCfg)
 	char *config;
 
 	sprintf(config_key, "%s.%s", INI_KEY_CONFIG, TARGET);
-	config = ini_get_value(iniCfg, config_key);
+	config = ini_get_value(iniCfg, NULL, config_key);
 	if (config != NULL)
 		system(config);
 }

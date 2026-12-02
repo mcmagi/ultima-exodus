@@ -1,9 +1,8 @@
 /* IniCfg.c */
 
 #include <stdio.h>		/* printf */
-#include <stdlib.h>		/* NULL */
-#include <malloc.h>		/* malloc, free, realloc */
-#include <string.h>		/* strlen, strncpy, strcmp */
+#include <stdlib.h>		/* NULL, malloc, free */
+#include <string.h>		/* strlen, strcmp */
 
 #include "gendefs.h"
 #include "stringutil.h"
@@ -11,38 +10,71 @@
 #include "File.h"
 #include "debug.h"
 
-#define ENTRY_SIZE_INC		20
+#define INI_ROOT_SECTION	""
 
+IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name)
+{
+	int i;
+	char *uppername;
+	IniCfgSection *section = NULL;
 
-char * ini_get_value(const IniCfg *cfg, const char *key)
+	if (cfg == NULL || cfg->sections == NULL)
+		return NULL;
+
+	uppername = strtoupper(strclone(name == NULL ? INI_ROOT_SECTION : name));
+
+	for (i = 0; i < cfg->sections->size; i++)
+	{
+		section = (IniCfgSection *) cfg->sections->entries[i];
+		//printf("comparing '%s'='%s'->%d (# entries)\n", uppername, section->key, section->entries->size);
+		if (strcmp(uppername, section->name) == MATCH)
+			break;
+		else
+			section = NULL;
+	}
+
+	free(uppername);
+
+	return section;
+}
+
+char * ini_get_value(const IniCfg *cfg, const char *sectionName, const char *key)
 {
 	int i;
 	char *upperkey;
+	IniCfgSection *section;
+	IniCfgEntry *entry = NULL;
+
+	/* lookup section */
+	section = ini_get_section(cfg, sectionName);
+	if (section == NULL) return NULL;
 
 	upperkey = strtoupper(strclone(key));
 
-	for (i = 0; i < cfg->size; i++)
+	for (i = 0; i < section->entries->size; i++)
 	{
-		//printf("comparing '%s'='%s'->'%s'\n", upperkey, cfg->entries[i]->key, cfg->entries[i]->value);
-		if (strcmp(upperkey, cfg->entries[i]->key) == MATCH)
-			return cfg->entries[i]->value;
+		entry = (IniCfgEntry *) section->entries->entries[i];
+		//printf("comparing '%s'='%s'->'%s'\n", upperkey, entry->key, entry->value);
+		if (strcmp(upperkey, entry->key) == MATCH)
+			break;
+		else
+			entry = NULL;
 	}
 
 	free(upperkey);
 
-	return NULL;
+	return entry != NULL ? entry->value : NULL;
 }
 
-StrList * ini_get_value_list(const IniCfg *cfg, const char *key)
+StrList * ini_get_value_list(const IniCfg *cfg, const char *sectionName, const char *key)
 {
 	const char *value;
 
-	/* get increments value */
-	value = ini_get_value(cfg, key);
+	/* get string value */
+	value = ini_get_value(cfg, sectionName, key);
 
-	/* return increment as StrList */
+	/* return string as StrList */
 	return value == NULL ? NULL : split(value);
-
 }
 
 IniCfg * ini_load_file(const char *filename)
@@ -66,98 +98,109 @@ IniCfg * ini_load_file(const char *filename)
 IniCfg * ini_load(File *f)
 {
 	IniCfg *cfg;
-	char *line = NULL;
-	int i, linelen, valuestart;
+	IniCfgSection *section;
 	IniCfgEntry *entry;
-	int entrysize = ENTRY_SIZE_INC;
+	char *line = NULL;
+	char *sectionName;
+	int i, j, linelen;
 
-	cfg = malloc(sizeof(IniCfg));
-	cfg->size = 0;
-	cfg->entries = (IniCfgEntry **) malloc(sizeof(IniCfgEntry *) * entrysize);
+	/* create config object */
+	cfg = (IniCfg *) malloc(sizeof(IniCfg));
+	cfg->sections = list_create();
 
-	do
+	/* create root section */
+	section = (IniCfgSection *) malloc(sizeof(IniCfgSection));
+	section->name = strclone(INI_ROOT_SECTION);
+	section->entries = list_create();
+	list_add(cfg->sections, section);
+
+	while ((line = read_line_from_file(f)) != NULL)
 	{
-		if (line != NULL)
-			free(line);
+		linelen = strlen(line);
 
-		/* loop initialization*/
-		valuestart = 0;
-		entry = NULL;
-
-		/* read line */
-		line = read_line_from_file(f);
-
-		if (line != NULL)
+		/* parse line for ini characters */
+		for (i = 0; i < linelen; i++)
 		{
-			linelen = strlen(line);
-			for (i = 0; i < linelen; i++)
+			/* end at comments or EOL */
+			if (line[i] == '#' || line[i] == ';')
 			{
-				/* end at comments or EOL */
-				if (line[i] == '#' || line[i] == ';' || line[i] == '\0')
+				break;
+			}
+			else if (line[i] == '[' && i == 0)
+			{
+				/* look ahead for end of section */
+				for (j = i+1; j < linelen; j++)
 				{
-					break;
+					if (line[j] == ']')
+					{
+						/* found section header - find or create section */
+						sectionName = strtoupper(substring_chomp(line, i+1, j));
+						section = ini_get_section(cfg, sectionName);
+						if (section == NULL)
+						{
+							section = (IniCfgSection *) malloc(sizeof(IniCfgSection));
+							section->name = sectionName;
+							section->entries = list_create();
+							if (DEBUG)
+								printf("ini_load: adding section: %s\n", section->name);
+							list_add(cfg->sections, section);
+						}
+					}
 				}
-				else if (line[i] == '=')
+				i = linelen; /* continue, but frees resources */
+			}
+			else if (line[i] == '=')
+			{
+				/* end of key found, look ahead for rest of value */
+				for (j = i+1; j < linelen; j++)
 				{
-					/* end of key found, create entry */
-					entry = (IniCfgEntry *) malloc(sizeof(IniCfgEntry));
-					entry->key = strtoupper(substring_chomp(line, 0, i));
-					entry->value = NULL;
+					if (line[j] == '#' || line[j] == ';')
+					{
+						break;
+					}
+				}
 
-					/* next character beyond '=' starts value */
-					valuestart=i+1;
-				}
+				/* create entry */
+				entry = (IniCfgEntry *) malloc(sizeof(IniCfgEntry));
+				entry->key = strtoupper(substring_chomp(line, 0, i));
+				entry->value = substring_chomp(line, i+1, j);
+				if (DEBUG)
+					printf("ini_load: adding entry: %s=%s\n", entry->key, entry->value);
+				list_add(section->entries, entry);
+
+				i = linelen; /* continue, but frees resources */
 			}
 		}
 
-		if (entry != NULL)
-		{
-			/* if we found a key, extract the value */
-			entry->value = substring_chomp(line, valuestart, i);
-
-			if (DEBUG)
-				printf("ini_load: adding entry: %s=%s\n", entry->key, entry->value);
-
-			/* if not enough space for another entry, grow pointer array */
-			if (cfg->size > entrysize)
-			{
-				entrysize += ENTRY_SIZE_INC;
-				cfg->entries = (IniCfgEntry **) realloc(cfg->entries, sizeof(IniCfgEntry *) * entrysize);
-			}
-
-			/* add entry */
-			cfg->entries[cfg->size++] = entry;
-		}
-	}
-	while (line != NULL);
-
-	if (line != NULL)
 		free(line);
-
-	/* resize pointer array to actual size */
-	cfg->entries = (IniCfgEntry **) realloc(cfg->entries, sizeof(IniCfgEntry *) * cfg->size);
+	}
 
 	return cfg;
 }
 
 void ini_free(IniCfg *cfg)
 {
-	int i = 0;
+	IniCfgSection *section;
+	IniCfgEntry *entry;
+	int i, j;
 
 	if (cfg == NULL)
 		return;
 
-	/* free all entries */
-	for (i = 0; i < cfg->size; i++)
+	/* free all entries and sections */
+	for (i = 0; i < cfg->sections->size; i++)
 	{
-		free(cfg->entries[i]->key);
-		free(cfg->entries[i]->value);
-		free(cfg->entries[i]);
+		section = (IniCfgSection *) cfg->sections->entries[i];
+		for (j = 0; j < section->entries->size; j++)
+		{
+			entry = (IniCfgEntry *) section->entries->entries[j];
+			free(entry->key);
+			free(entry->value);
+		}
+		free(section->name);
+		list_free(section->entries);
 	}
 
-	/* free entry array */
-	free(cfg->entries);
-
-	/* free struct */
+	list_free(cfg->sections);
 	free(cfg);
 }

@@ -10,6 +10,7 @@
 #define UPGRADE_DIR	"UPGRADE"
 #define PATCH_DIR	"UPGRADE\\PATCHES"
 
+#define INI_SECTION_PATCHES	"patches"
 #define INI_KEY_NONE		"none"
 #define INI_KEY_RELEASES	"releases"
 #define INI_KEY_ROLLBACK	"rollback."
@@ -51,7 +52,7 @@ BOOL get_yesno();
 IniCfg * load_upgrade_ini(const char *upgrade_type);
 File * find_ini_file(const char *filename);
 File * find_patch_file(const char *filename);
-char * get_patch_version(const IniCfg *iniCfg, const File *patch);
+const char * get_patch_version(const IniCfg *iniCfg, const File *patch);
 void print_readme(char *filename);
 void press_enter();
 void invoke_config(IniCfg *iniCfg);

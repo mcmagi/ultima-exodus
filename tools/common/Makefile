@@ -19,7 +19,7 @@ ${COMMON_LIB}/DirList.o: DirList.c DirList.h File.h gendefs.h | ${COMMON_LIB}
 ${COMMON_LIB}/option.o: option.c option.h gendefs.h | ${COMMON_LIB}
 	$(call compile, ${COMMON_LIB}/option.o, option.c)
 
-${COMMON_LIB}/IniCfg.o: IniCfg.c IniCfg.h File.h gendefs.h stringutil.h | ${COMMON_LIB}
+${COMMON_LIB}/IniCfg.o: IniCfg.c IniCfg.h File.h gendefs.h stringutil.h List.h | ${COMMON_LIB}
 	$(call compile, ${COMMON_LIB}/IniCfg.o, IniCfg.c)
 
 ${COMMON_LIB}/stringutil.o: stringutil.c stringutil.h | ${COMMON_LIB}
