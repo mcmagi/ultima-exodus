@@ -28,6 +28,7 @@
 
 /* filename */
 #define	CFG                     "U2.CFG"
+#define	DATA_PATH               "."
 #define	INI                     "U2UP.INI"
 
 #define THEME_SZ                3

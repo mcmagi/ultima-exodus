@@ -19,19 +19,14 @@
 
 #define INI_SECTION_THEMES	"themes"
 
-List * get_theme_options(IniCfg *iniCfg, char *themePrefix)
+List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *dataPath)
 {
 	List *fileList;							/* theme list (owned & free) */
 	List *optionList;						/* option list (owned & returned) */
 	Option *o = NULL;						/* option (owned & returned) */
-	char *dataPath;							/* location of data files (reference) */
 	char *themeFilename;					/* theme filename (reference) */
 	FileParts *fileparts;					/* theme filename parts (owned & free) */
 	int i;									/* loop counter */
-
-	dataPath = ini_get_value(iniCfg, NULL, "datapath");
-	if (dataPath == NULL)
-		dataPath = ".";
 
 	/* get list of matching filenames */
 	fileList = filter_dirlist(dataPath, themePrefix);

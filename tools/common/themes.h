@@ -23,9 +23,10 @@ typedef struct {
  * Gets a List of theme Options from the current directory.
  * @param iniCfg Ini config
  * @param themePrefix Theme prefix for video mode
+ * @param dataPath Location of themes
  * @return List of options (move)
  */
-List * get_theme_options(IniCfg *iniCfg, char *themePrefix);
+List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *dataPath);
 
 /**
  * Returns the selected Option from the List of theme Options.

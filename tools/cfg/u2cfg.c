@@ -48,7 +48,7 @@ int main(int argc, const char *argv[])
 	cfg = get_u2cfg(file, gen_defaults);
 
 	themePrefix = get_theme_prefix(cfg.video);
-	themeList = get_theme_options(iniCfg, themePrefix);
+	themeList = get_theme_options(iniCfg, themePrefix, DATA_PATH);
 
 	do
 	{
