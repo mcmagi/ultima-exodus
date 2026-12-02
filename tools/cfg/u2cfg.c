@@ -73,7 +73,7 @@ int main(int argc, const char *argv[])
 					cfg.theme[0] = 0;
 					free_options(themeList);
 					themePrefix = get_theme_prefix(cfg.video);
-					themeList = get_theme_options(iniCfg, themePrefix);
+					themeList = get_theme_options(iniCfg, themePrefix, DATA_PATH);
 				}
 				break;
 

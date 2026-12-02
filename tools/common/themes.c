@@ -60,7 +60,7 @@ List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *da
 	return optionList;
 }
 
-Option * get_selected_option(List *themeList, char *selected)
+Option * get_selected_option(List *themeList, const char *selected)
 {
 	int i;			/* loop counter */
 	Option *o;		/* option (owned & returned) */
@@ -92,7 +92,7 @@ void free_options(List *list)
 	list_free(list);
 }
 
-char * get_theme_name(IniCfg *iniCfg, char *filename)
+const char * get_theme_name(IniCfg *iniCfg, const char *filename)
 {
 	char *name = NULL;			/* theme name (reference) */
 

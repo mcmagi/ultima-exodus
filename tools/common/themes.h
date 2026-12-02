@@ -34,7 +34,7 @@ List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *da
  * @param selected Value of selected Option
  * @return Selected Option entry (reference)
  */
-Option * get_selected_option(List *themeList, char *selected);
+Option * get_selected_option(List *themeList, const char *selected);
 
 /**
  * Frees the memory reserved by the List of theme Options.
@@ -48,7 +48,7 @@ void free_options(List *list);
  * @param filename Theme directory filename
  * @return Theme name (reference)
  */
-char * get_theme_name(IniCfg *iniCfg, char *filename);
+const char * get_theme_name(IniCfg *iniCfg, const char *filename);
 
 /**
  * Returns a file list matching the specified prefix.
