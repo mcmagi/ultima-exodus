@@ -16,7 +16,6 @@
 #include "IniCfg.h"				/* IniCfg */
 #include "menuutil.h"			/* clear_screen */
 #include "debug.h"
-#include "../common/debug.h"
 
 
 int main(int argc, const char *argv[])
@@ -136,6 +135,7 @@ int main(int argc, const char *argv[])
 	/* close the file */
 	close_file(file);
 
+	free_menu_options(modList);
 	free_menu_options(themeList);
 	ini_free(iniCfg);
 

@@ -118,6 +118,7 @@ int main(int argc, const char *argv[])
 	/* close the file */
 	close_file(file);
 
+	free_menu_options(modList);
 	free_menu_options(themeList);
 	ini_free(iniCfg);
 

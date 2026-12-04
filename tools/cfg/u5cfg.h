@@ -23,7 +23,7 @@ struct u5cfg {
 /* function prototypes */
 int menu(struct u5cfg cfg);
 void set_defaults(unsigned char data[]);
-struct u5cfg get_u5cfg(File *file);
+struct u5cfg get_u5cfg(File *file, BOOL gen_defaults);
 void save_u5cfg(File *file, struct u5cfg cfg);
 
 #endif
