@@ -11,6 +11,7 @@
 #include "gendefs.h"
 #include "mods.h"
 #include "MenuOption.h"         /* MenuOption */
+#include "filepath.h"			/* concat_path */
 #include "IniCfg.h"             /* IniCfg */
 #include "File.h"			    /* file handling */
 #include "List.h"               /* List */
@@ -45,9 +46,7 @@ List * get_mod_options(const IniCfg *iniCfg, const char *dataPath)
 		description = ini_get_value(iniCfg, INI_SECTION_MODS, modBasename);
 
 		/* check if mod file exists */
-		strcpy(modFilename, dataPath);
-		strcpy(modFilename, "\\");
-		strcpy(modFilename, modBasename);
+		concat_path(modFilename, dataPath, modBasename);
 		modFile = stat_file(modFilename);
 
 		if (! modFile->newfile && description != NULL)

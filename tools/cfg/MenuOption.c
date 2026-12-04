@@ -16,7 +16,7 @@
 #include "List.h"               /* List */
 #include "stringutil.h"			/* strclone */
 
-MenuOption * create_menu_option(const char *name, const char *value)
+MenuOption * create_menu_option(const char *value, const char *name)
 {
 	MenuOption *o;					/* option (owned, returned) */
 
@@ -31,7 +31,7 @@ const char * option_menu(const List *list, const char *selectedValue, const char
 	int i;							/* loop counter */
 	int option;						/* inputted option */
 	BOOL option_valid = FALSE;		/* option validation result */
-	MenuOption *o = NULL;			/* option entry (reference) */
+	const MenuOption *o = NULL;			/* option entry (reference) */
 	BOOL selected;					/* option selected */
 
 	do
@@ -42,7 +42,7 @@ const char * option_menu(const List *list, const char *selectedValue, const char
 		/* print all entries */
 		for (i = 0; i < list->size && i < 10; i++)
 		{
-			o = (MenuOption *) list->entries[i];
+			o = (const MenuOption *) list->entries[i];
 			selected = strcmp(o->value, selectedValue) == MATCH;
 
 			printf("%s %d - %s\n",
@@ -61,7 +61,7 @@ const char * option_menu(const List *list, const char *selectedValue, const char
 
 	/* resolve selection to theme id */
 	if (option != MAIN_MENU_OPT)
-		selectedValue = ((MenuOption *) list->entries[option-1])->value;
+		selectedValue = ((const MenuOption *) list->entries[option-1])->value;
 
 	return selectedValue;
 }

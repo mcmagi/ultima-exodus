@@ -1,7 +1,7 @@
 /* u2cfg.c */
 
 
-#include <stdio.h>				/* printf, BUFSIZ */
+#include <stdio.h>				/* printf, sprintf, BUFSIZ */
 #include <stdlib.h>				/* NULL, exit */
 #include <string.h>				/* strcmp, strcpy */
 
@@ -26,6 +26,7 @@ int main(int argc, const char *argv[])
 	File *file = NULL;				/* Config file pointer (owned) */
 	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
 	List *themeList = NULL;			/* theme list (owned) */
+	const char *themeId = NULL;		/* selected theme (reference) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
@@ -74,7 +75,8 @@ int main(int argc, const char *argv[])
 				break;
 
 			case THEME_OPT:
-				strcpy(cfg.theme, option_menu(themeList, cfg.theme, U2UP_STR, "Themes"));
+				themeId = option_menu(themeList, cfg.theme, U2UP_STR, "Themes");
+				sprintf(cfg.theme, "%.3s", themeId); // THEME_SZ = 3
 				break;
 
 			case AUTOSAVE_OPT:

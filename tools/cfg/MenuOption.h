@@ -20,11 +20,11 @@ typedef struct {
 
 /**
  * Creates and returns a new MenuOption with the specified name/value.
- * @param name MenuOption name
  * @param name MenuOption value
+ * @param name MenuOption name
  * @return New MenuOption (moved)
  */
-MenuOption * create_menu_option(const char *name, const char *value);
+MenuOption * create_menu_option(const char *value, const char *name);
 
 /**
  * Prints an option menu for the specified list.

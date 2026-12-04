@@ -45,10 +45,10 @@ List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 		themeFilename = (char *) fileList->entries[i];
 		fileparts = split_filename(themeFilename);
 
-		if (fileparts->ext[0] != 0)
+		if (fileparts->ext != NULL)
 		{
 			/* create option entry */
-			o = create_menu_option(get_theme_name(iniCfg, themeFilename), fileparts->ext);
+			o = create_menu_option(fileparts->ext, get_theme_name(iniCfg, themeFilename));
 			list_add(optionList, o);
 		}
 
