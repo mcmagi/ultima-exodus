@@ -28,8 +28,8 @@ typedef struct
 	List *sections;
 } IniCfg;
 
-IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name);
-char * ini_get_value(const IniCfg *cfg, const char *sectionName, const char *key);
+const IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name);
+const char * ini_get_value(const IniCfg *cfg, const char *sectionName, const char *key);
 StrList * ini_get_value_list(const IniCfg *cfg, const char *sectionName, const char *key);
 IniCfg * ini_load_file(const char *filename);
 IniCfg * ini_load(File *f);

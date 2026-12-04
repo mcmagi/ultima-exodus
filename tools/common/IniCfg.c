@@ -12,7 +12,7 @@
 
 #define INI_ROOT_SECTION	""
 
-IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name)
+const IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name)
 {
 	int i;
 	char *uppername;
@@ -38,11 +38,11 @@ IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name)
 	return section;
 }
 
-char * ini_get_value(const IniCfg *cfg, const char *sectionName, const char *key)
+const char * ini_get_value(const IniCfg *cfg, const char *sectionName, const char *key)
 {
 	int i;
 	char *upperkey;
-	IniCfgSection *section;
+	const IniCfgSection *section;
 	IniCfgEntry *entry = NULL;
 
 	/* lookup section */
@@ -135,7 +135,7 @@ IniCfg * ini_load(File *f)
 					{
 						/* found section header - find or create section */
 						sectionName = strtoupper(substring_chomp(line, i+1, j));
-						section = ini_get_section(cfg, sectionName);
+						section = (IniCfgSection *) ini_get_section(cfg, sectionName);
 						if (section == NULL)
 						{
 							section = (IniCfgSection *) malloc(sizeof(IniCfgSection));

@@ -6,10 +6,11 @@
  */
 
 #include <stdlib.h>				/* NULL */
-#include <string.h>				/* strcmp */
+#include <string.h>				/* strncasecmp, strlen */
 
 #include "gendefs.h"
 #include "themes.h"
+#include "MenuOption.h"         /* Option */
 #include "IniCfg.h"             /* IniCfg */
 #include "DirList.h"			/* directory handling */
 #include "File.h"			    /* file handling */
@@ -19,7 +20,7 @@
 
 #define INI_SECTION_THEMES	"themes"
 
-List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *dataPath)
+List * get_theme_options(const IniCfg *iniCfg, const char *themePrefix, const char *dataPath)
 {
 	List *fileList;							/* theme list (owned & free) */
 	List *optionList;						/* option list (owned & returned) */
@@ -46,9 +47,7 @@ List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *da
 		if (fileparts->ext[0] != 0)
 		{
 			/* create option entry */
-			o = (Option *) malloc(sizeof(Option));
-			o->value = strclone(fileparts->ext);
-			o->name = strclone(get_theme_name(iniCfg, themeFilename));
+			o = create_option(get_theme_name(iniCfg, themeFilename), fileparts->ext);
 			list_add(optionList, o);
 		}
 
@@ -60,41 +59,9 @@ List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *da
 	return optionList;
 }
 
-Option * get_selected_option(List *themeList, const char *selected)
+const char * get_theme_name(const IniCfg *iniCfg, const char *filename)
 {
-	int i;			/* loop counter */
-	Option *o;		/* option (owned & returned) */
-
-	for (i = 0; i < themeList->size; i++)
-	{
-		o = (Option *) themeList->entries[i];
-
-		if (strcmp(o->value, selected) == MATCH)
-			return o;
-	}
-
-	return NULL;
-}
-
-void free_options(List *list)
-{
-	int i;			/* loop counter */
-	Option *o;		/* option (owned & returned) */
-
-	/* free data within in each option entry */
-	for (i = 0; i < list->size; i++)
-	{
-		o = (Option *) list->entries[i];
-		free(o->name);
-		free(o->value);
-	}
-
-	list_free(list);
-}
-
-const char * get_theme_name(IniCfg *iniCfg, const char *filename)
-{
-	char *name = NULL;			/* theme name (reference) */
+	const char *name = NULL;			/* theme name (reference) */
 
 	if (iniCfg != NULL)
 		name = ini_get_value(iniCfg, INI_SECTION_THEMES, filename);

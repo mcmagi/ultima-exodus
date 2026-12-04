@@ -7,6 +7,7 @@
 
 #include "u2cfg.h"				/* defs for u2cfg program */
 #include "gendefs.h"			/* general use defs */
+#include "MenuOption.h"			/* Option */
 #include "option.h"				/* option functions */
 #include "themes.h"				/* theme functions */
 #include "File.h"				/* file handling */
@@ -114,7 +115,7 @@ int main(int argc, const char *argv[])
 
 int menu(List *themeList, struct u2cfg cfg)
 {
-	Option *o = NULL;			/* selected theme option (reference) */
+	const Option *o = NULL;			/* selected theme option (reference) */
 
 	/* print the menu */
 	clear_screen();

@@ -53,7 +53,7 @@ IniCfg * load_upgrade_ini(const char *upgrade_type);
 File * find_ini_file(const char *filename);
 File * find_patch_file(const char *filename);
 const char * get_patch_version(const IniCfg *iniCfg, const File *patch);
-void print_readme(char *filename);
+void print_readme(const char *filename);
 void press_enter();
 void invoke_config(IniCfg *iniCfg);
 UpgradeArgs parse_args(int argc, const char **argv);

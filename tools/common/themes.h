@@ -12,11 +12,6 @@
 #include "List.h"				/* List */
 
 
-typedef struct {
-	char *value;
-	char *name;
-} Option;
-
 /* function prototypes */
 
 /**
@@ -26,21 +21,7 @@ typedef struct {
  * @param dataPath Location of themes
  * @return List of options (move)
  */
-List * get_theme_options(IniCfg *iniCfg, const char *themePrefix, const char *dataPath);
-
-/**
- * Returns the selected Option from the List of theme Options.
- * @param themeList List of Options
- * @param selected Value of selected Option
- * @return Selected Option entry (reference)
- */
-Option * get_selected_option(List *themeList, const char *selected);
-
-/**
- * Frees the memory reserved by the List of theme Options.
- * @param list List of Options
- */
-void free_options(List *list);
+List * get_theme_options(const IniCfg *iniCfg, const char *themePrefix, const char *dataPath);
 
 /**
  * Gets the theme name from the ini for the given file.
@@ -48,7 +29,7 @@ void free_options(List *list);
  * @param filename Theme directory filename
  * @return Theme name (reference)
  */
-const char * get_theme_name(IniCfg *iniCfg, const char *filename);
+const char * get_theme_name(const IniCfg *iniCfg, const char *filename);
 
 /**
  * Returns a file list matching the specified prefix.

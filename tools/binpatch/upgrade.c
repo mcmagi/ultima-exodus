@@ -35,7 +35,7 @@ int main(int argc, const char ** argv)
 	BOOL unapply = FALSE;		/* unapply mode flag */
 	File *patchDir = NULL;		/* patch directory */
 	IniCfg *iniCfg = NULL;		/* upgrade ini cfg data */
-	char *readme;				/* readme filename */
+	const char *readme;			/* readme filename */
 
 	UpgradeArgs args = parse_args(argc, argv);
 	DEBUG = args.debug;
@@ -111,7 +111,6 @@ int main(int argc, const char ** argv)
 	}
 
 	free_patchdata(data);
-	free(readme);
 	ini_free(iniCfg);
 	free(args.upgrade_type);
 
@@ -237,7 +236,7 @@ void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 {
 	int prefix_len;				/* ini key prefix length */
 	char ini_key[32];			/* rollback ini key */
-	char *rollback;				/* rollback patch filenames (reference) */
+	const char *rollback;		/* rollback patch filenames (reference) */
 	File *patch = NULL;			/* patch file (owned) */
 
 	// build ini key
@@ -468,7 +467,7 @@ const char * get_patch_version(const IniCfg *iniCfg, const File *patch)
 	return versionStr == NULL ? iniKey : versionStr;
 }
 
-void print_readme(char *filename)
+void print_readme(const char *filename)
 {
 	File *file = NULL;		/* readme file */
 	char *line = NULL;		/* line buffer area */
@@ -504,7 +503,7 @@ void press_enter()
 void invoke_config(IniCfg *iniCfg)
 {
 	char config_key[20];
-	char *config;
+	const char *config;
 
 	sprintf(config_key, "%s.%s", INI_KEY_CONFIG, TARGET);
 	config = ini_get_value(iniCfg, NULL, config_key);

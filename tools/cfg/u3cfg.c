@@ -7,6 +7,7 @@
 
 #include "u3cfg.h"				/* defs for u3cfg program */
 #include "gendefs.h"			/* general use defs */
+#include "MenuOption.h"			/* Option */
 #include "option.h"				/* option functions */
 #include "themes.h"				/* theme functions */
 #include "File.h"				/* file handling */
@@ -137,7 +138,7 @@ int main(int argc, const char *argv[])
 
 int menu(List *themeList, struct u3cfg cfg)
 {
-	Option *o = NULL;			/* selected theme option (reference) */
+	const Option *o = NULL;			/* selected theme option (reference) */
 
 	/* print the menu */
 	clear_screen();
@@ -210,7 +211,7 @@ char * theme_menu(List *list, char *themeId)
 	int i;							/* loop counter */
 	int option;						/* inputted option */
 	BOOL option_valid = FALSE;		/* option validation result */
-	Option *o = NULL;				/* option entry (reference) */
+	const Option *o = NULL;				/* option entry (reference) */
 	BOOL selected;					/* option selected */
 
 	do
