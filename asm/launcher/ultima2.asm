@@ -20,15 +20,12 @@ MIDPAK_DRV      db  "MIDPAK.DRV",0
 SFX_DRV_LIST    dw  SFX_DRV,SFXTIMED_DRV
 SFX_DRV         db  "SFX.DRV",0
 SFXTIMED_DRV    db  "SFXTIMED.DRV",0
-MOD_LIST        dw  ULTIMA2_MOD,SOSARIA_MOD
-ULTIMA2_MOD     db  "ULTIMA2",0
-SOSARIA_MOD     db  "SOSARIA",0
-MOD_DIR         dw  0
+MOD_DIR         db  0
 MOD_SUFFIX      db  ".MOD",0
 MOD_FILENAME    db  0x0d dup 0
 EXE_PARAMS      db  0x03,0x20,0xff,0xff,0x0d,0
 FILE_ERROR      db  "Error reading "
-FILE_ERROR_NAME db  "            ",0x0a,0x0d,"$"
+FILE_ERROR_NAME db  "                                 ",0x0a,0x0d,"$"
 MOD_ERROR       db  "Error initializing mod",0x0a,0x0d,"$"
 MUSIC_ERROR     db  "Error initializing Music Driver",0x0a,0x0d,"$"
 LAUNCH_ERROR    db  "Error launching Ultima II",0x0a,0x0d,"$"
@@ -66,7 +63,7 @@ START:
 	mov es,ax
 
 	; read u2.cfg into cfgdata location
-	mov cx,0x000b
+	mov cx,0x0013
 	call LOAD_CFG
 
 	; set new interrupt vectors

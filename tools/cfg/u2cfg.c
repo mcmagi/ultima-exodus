@@ -79,8 +79,11 @@ int main(int argc, const char *argv[])
 				break;
 
 			case THEME_OPT:
-				themeId = option_menu(themeList, cfg.theme, U2UP_STR, "Themes");
-				sprintf(cfg.theme, "%.3s", themeId); // THEME_SZ = 3
+				if (themeList->size >= 2)
+				{
+					themeId = option_menu(themeList, cfg.theme, U2UP_STR, "Themes");
+					sprintf(cfg.theme, "%.3s", themeId); // THEME_SZ = 3
+				}
 				break;
 
 			case AUTOSAVE_OPT:
@@ -97,8 +100,11 @@ int main(int argc, const char *argv[])
 				break;
 
 			case MOD_OPT:
-				modId = option_menu(modList, cfg.mod, U3UP_STR, "Scenario Mods");
-				sprintf(cfg.mod, "%.8s", modId); // MOD_SZ = 8
+				if (modList->size >= 2)
+				{
+					modId = option_menu(modList, cfg.mod, U3UP_STR, "Scenario Mods");
+					sprintf(cfg.mod, "%.8s", modId); // MOD_SZ = 8
+				}
 				break;
 
 			case SAVE_QUIT_OPT:
@@ -147,7 +153,7 @@ int menu(const List *themeList, const List *modList, struct u2cfg cfg)
 	o = get_selected_menu_option(modList, cfg.mod);
 	if (modList->size >= 2)
 		printf("%d - Scenario Mods:  %s\n", MOD_OPT, o == NULL ? cfg.mod : o->name);
-	else
+	else if (modList->size == 1)
 		printf("    Scenario Mods:  %s\n", o == NULL ? cfg.mod : o->name);
 
 	printf("\n%c - Save & Quit\n", SAVE_QUIT_OPT);

@@ -20,9 +20,6 @@ MIDPAK_DRV      db  "UPGRADE\MIDPAK.DRV",0
 SFX_DRV_LIST    dw  SFX_DRV,SFXTIMED_DRV
 SFX_DRV         db  "UPGRADE\SFX.DRV",0
 SFXTIMED_DRV    db  "UPGRADE\SFXTIMED.DRV",0
-MOD_LIST        dw  ULTIMA3_MOD,SOSARIA_MOD
-ULTIMA3_MOD     db  "ULTIMA3",0
-SOSARIA_MOD     db  "SOSARIA",0
 MOD_DIR         db  "UPGRADE\",0
 MOD_SUFFIX      db  ".MOD",0
 MOD_FILENAME    db  0x30 dup 0
@@ -66,7 +63,7 @@ START:
     mov es,ax
 
     ; read u3.cfg into cfgdata location
-    mov cx,0x000b
+    mov cx,0x0013
     call LOAD_CFG
 
     ; set new interrupt vectors

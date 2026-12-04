@@ -76,21 +76,15 @@ LOAD_MOD:
     jmp LOAD_MOD_COPY_SUFFIX
 
   LOAD_MOD_COPY_DEFAULT:
+    ; set ds:si -> mod key in u3.cfg
     pop ds
+    lea si,[bx+0x0b]
 
-    ; get mod id from config
-    mov si,[bx+0x07]
-    and si,0x00ff
+    ; copy up to 8 characters
+    mov cx,0x08
+    call STRNCPY
 
-    ; lookup driver in table
-    shl si,1
-    mov dx,[MOD_LIST+si]
-
-    ; use default mod name
-    mov si,dx
-    call STRCPY
-
-	; set cx = length of mod name
+	; set cx = length of mod name (from es:di)
     call STRLEN
 
   LOAD_MOD_COPY_SUFFIX:
