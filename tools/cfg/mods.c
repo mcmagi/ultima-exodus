@@ -6,7 +6,7 @@
  */
 
 #include <stdlib.h>				/* NULL */
-#include <string.h>				/* strcmp */
+#include <string.h>				/* strcmp, strcpy, strcat */
 
 #include "gendefs.h"
 #include "mods.h"
@@ -42,7 +42,7 @@ List * get_mod_options(const IniCfg *iniCfg, const char *dataPath)
 		/* get mod basename & lookup in ini */
 		modKey = modList->entries[i];
 		strcpy(modBasename, modKey);
-		strcpy(modBasename, MOD_SUFFIX);
+		strcat(modBasename, MOD_SUFFIX);
 		description = ini_get_value(iniCfg, INI_SECTION_MODS, modBasename);
 
 		/* check if mod file exists */

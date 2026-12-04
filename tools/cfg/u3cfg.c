@@ -9,12 +9,14 @@
 #include "gendefs.h"			/* general use defs */
 #include "MenuOption.h"			/* MenuOption, option_menu */
 #include "option.h"				/* option functions */
+#include "mods.h"				/* mod functions */
 #include "themes.h"				/* theme functions */
 #include "File.h"				/* file handling */
 #include "List.h"				/* List */
 #include "IniCfg.h"				/* IniCfg */
 #include "menuutil.h"			/* clear_screen */
 #include "debug.h"
+#include "../common/debug.h"
 
 
 int main(int argc, const char *argv[])
@@ -27,6 +29,8 @@ int main(int argc, const char *argv[])
 	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
 	List *themeList = NULL;			/* theme list (owned) */
 	const char *themeId = NULL;		/* selected theme (reference) */
+	List *modList = NULL;			/* mod list (owned) */
+	const char *modId = NULL;		/* selected mod (reference) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
@@ -47,16 +51,18 @@ int main(int argc, const char *argv[])
 	cfg = get_u3cfg(file, gen_defaults);
 
 	themeList = get_theme_options(iniCfg, DATA_PATH, cfg.video);
+	modList = get_mod_options(iniCfg, DATA_PATH);
 
 	do
 	{
 		if (! gen_defaults)
 			/* get user selection */
-			option = menu(themeList, cfg);
+			option = menu(themeList, modList, cfg);
 		else
 			option = SAVE_QUIT_OPT;
 
-		switch (option) {
+		switch (option)
+		{
 			case VIDEO_OPT:
 				do
 				{
@@ -102,10 +108,8 @@ int main(int argc, const char *argv[])
 				break;
 
 			case MOD_OPT:
-				if (cfg.mod == MOD_ULTIMA3)
-					cfg.mod = MOD_SOSARIA;
-				else
-					cfg.mod = MOD_ULTIMA3;
+				modId = option_menu(modList, cfg.mod, U3UP_STR, "Scenario Mods");
+				sprintf(cfg.mod, "%.8s", modId); // MOD_SZ = 8
 				break;
 
 			case SFX_OPT:
@@ -133,12 +137,13 @@ int main(int argc, const char *argv[])
 }
 
 
-int menu(List *themeList, struct u3cfg cfg)
+int menu(const List *themeList, const List *modList, struct u3cfg cfg)
 {
 	const MenuOption *o = NULL;			/* selected theme option (reference) */
 
 	/* print the menu */
-	clear_screen();
+	if (! DEBUG)
+		clear_screen();
 	printf("\n%s Configuration\n\n", U3UP_STR);
 
 	printf("%d - Video:          %s\n", VIDEO_OPT,
@@ -169,10 +174,11 @@ int menu(List *themeList, struct u3cfg cfg)
 	printf("%d - Moon Phases:    %s\n", MOON_PHASE_OPT, cfg.moon_phases ? ENABLED_STR : DISABLED_STR);
 	printf("%d - Gameplay Fixes: %s\n", GAMEPLAY_FIXES_OPT, cfg.gameplay_fixes ? ENABLED_STR : DISABLED_STR);
 
-	printf("%d - Game Scenario:  %s\n", MOD_OPT,
-			cfg.mod == MOD_ULTIMA3 ? MOD_ULTIMA3_STR :
-			cfg.mod == MOD_SOSARIA ? MOD_SOSARIA_STR :
-			EMPTY_STR);
+	o = get_selected_menu_option(modList, cfg.mod);
+	if (modList->size >= 2)
+		printf("%d - Scenario/Mod:   %s\n", MOD_OPT, o == NULL ? cfg.mod : o->name);
+	else
+		printf("    Scenario/Mod:   %s\n", o == NULL ? cfg.mod : o->name);
 
 	printf("\n%c - Save & Quit\n", SAVE_QUIT_OPT);
 	printf("%c - Quit without Saving\n", QUIT_OPT);
@@ -212,8 +218,9 @@ void set_defaults(unsigned char data[])
 	data[U3_MOONS_INDEX] = ON;
 	data[GAMEPLAY_FIXES_INDEX] = ON;
 	data[SFX_INDEX] = SFX_TIMED;
-	data[MOD_INDEX] = MOD_ULTIMA3;
+	data[EXTRA_INDEX] = OFF;
 	data[THEME_INDEX] = '\0';
+	strcpy(&data[MOD_INDEX], MOD_DEFAULT);
 }
 
 struct u3cfg get_u3cfg(File *file, BOOL gen_defaults)
@@ -238,7 +245,8 @@ struct u3cfg get_u3cfg(File *file, BOOL gen_defaults)
 	cfg.moon_phases = get_status_bool(data, U3_MOONS_INDEX);
 	cfg.gameplay_fixes = get_status_bool(data, GAMEPLAY_FIXES_INDEX);
 	cfg.sfx = get_status(data, SFX_INDEX);
-	cfg.mod = get_status(data, MOD_INDEX);
+	get_status_str(data, MOD_INDEX, cfg.mod, MOD_SZ);
+	cfg.mod[MOD_SZ] = '\0';
 
 	return cfg;
 }
@@ -255,8 +263,9 @@ void save_u3cfg(File *file, struct u3cfg cfg)
 	set_status_bool(data, U3_MOONS_INDEX, cfg.moon_phases);
 	set_status(data, GAMEPLAY_FIXES_INDEX, cfg.gameplay_fixes);
 	set_status(data, SFX_INDEX, cfg.sfx);
-	set_status(data, MOD_INDEX, cfg.mod);
+	set_status(data, EXTRA_INDEX, OFF);
 	set_status_str(data, THEME_INDEX, cfg.theme, THEME_SZ);
+	set_status_str(data, MOD_INDEX, cfg.mod, MOD_SZ);
 
 	/* overwrite file data */
 	save_cfg_data(file, data);

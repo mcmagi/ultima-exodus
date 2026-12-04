@@ -9,6 +9,7 @@
 #include "gendefs.h"			/* general use defs */
 #include "MenuOption.h"			/* MenuOption, option_menu */
 #include "option.h"				/* option functions */
+#include "mods.h"				/* mod functions */
 #include "themes.h"				/* theme functions */
 #include "File.h"				/* file handling */
 #include "List.h"				/* List */
@@ -27,6 +28,8 @@ int main(int argc, const char *argv[])
 	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
 	List *themeList = NULL;			/* theme list (owned) */
 	const char *themeId = NULL;		/* selected theme (reference) */
+	List *modList = NULL;			/* mod list (owned) */
+	const char *modId = NULL;		/* selected mod (reference) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
@@ -47,12 +50,13 @@ int main(int argc, const char *argv[])
 	cfg = get_u2cfg(file, gen_defaults);
 
 	themeList = get_theme_options(iniCfg, DATA_PATH, cfg.video);
+	modList = get_mod_options(iniCfg, DATA_PATH);
 
 	do
 	{
 		if (! gen_defaults)
 			/* get user selection */
-			option = menu(themeList, cfg);
+			option = menu(themeList, modList, cfg);
 		else
 			option = SAVE_QUIT_OPT;
 
@@ -92,6 +96,11 @@ int main(int argc, const char *argv[])
 				cfg.gameplay_fixes = ! cfg.gameplay_fixes;
 				break;
 
+			case MOD_OPT:
+				modId = option_menu(modList, cfg.mod, U3UP_STR, "Scenario Mods");
+				sprintf(cfg.mod, "%.8s", modId); // MOD_SZ = 8
+				break;
+
 			case SAVE_QUIT_OPT:
 				save_u2cfg(file, cfg);
 				option = QUIT_OPT;
@@ -110,7 +119,7 @@ int main(int argc, const char *argv[])
 }
 
 
-int menu(List *themeList, struct u2cfg cfg)
+int menu(const List *themeList, const List *modList, struct u2cfg cfg)
 {
 	const MenuOption *o = NULL;			/* selected theme option (reference) */
 
@@ -134,6 +143,12 @@ int menu(List *themeList, struct u2cfg cfg)
 	printf("%d - Autosave:       %s\n", AUTOSAVE_OPT, cfg.autosave ? ENABLED_STR : DISABLED_STR);
 	printf("%d - Frame Limiter:  %s\n", FRAMELIMITER_OPT, cfg.framelimiter ? ENABLED_STR : DISABLED_STR);
 	printf("%d - Stat Boost Fix: %s\n", GAMEPLAY_FIXES_OPT, cfg.gameplay_fixes ? ENABLED_STR : DISABLED_STR);
+
+	o = get_selected_menu_option(modList, cfg.mod);
+	if (modList->size >= 2)
+		printf("%d - Scenario Mods:  %s\n", MOD_OPT, o == NULL ? cfg.mod : o->name);
+	else
+		printf("    Scenario Mods:  %s\n", o == NULL ? cfg.mod : o->name);
 
 	printf("\n%c - Save & Quit\n", SAVE_QUIT_OPT);
 	printf("%c - Quit without Saving\n", QUIT_OPT);
@@ -170,8 +185,9 @@ void set_defaults(unsigned char data[])
 	data[U2_ENHANCED_INDEX] = OFF;
 	data[GAMEPLAY_FIXES_INDEX] = ON;
 	data[SFX_INDEX] = SFX_ORIG;
-	data[MOD_INDEX] = OFF;
+	data[EXTRA_INDEX] = OFF;
 	data[THEME_INDEX] = '\0';
+	strcpy(&data[MOD_INDEX], MOD_DEFAULT);
 }
 
 struct u2cfg get_u2cfg(File *file, BOOL gen_defaults)
@@ -193,6 +209,8 @@ struct u2cfg get_u2cfg(File *file, BOOL gen_defaults)
 	cfg.autosave = get_status_bool(data, AUTOSAVE_INDEX);
 	cfg.framelimiter = get_status_bool(data, FRAMELIMITER_INDEX);
 	cfg.gameplay_fixes = get_status(data, GAMEPLAY_FIXES_INDEX);
+	get_status_str(data, MOD_INDEX, cfg.mod, MOD_SZ);
+	cfg.mod[MOD_SZ] = '\0';
 
 	return cfg;
 }
@@ -209,8 +227,9 @@ void save_u2cfg(File *file, struct u2cfg cfg)
 	set_status_bool(data, U2_ENHANCED_INDEX, FALSE);
 	set_status(data, GAMEPLAY_FIXES_INDEX, cfg.gameplay_fixes);
 	set_status(data, SFX_INDEX, SFX_ORIG);
-	set_status(data, MOD_INDEX, OFF);
+	set_status(data, EXTRA_INDEX, OFF);
 	set_status_str(data, THEME_INDEX, cfg.theme, THEME_SZ);
+	set_status_str(data, MOD_INDEX, cfg.mod, MOD_SZ);
 
 	/* overwrite file data */
 	save_cfg_data(file, data);

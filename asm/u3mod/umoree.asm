@@ -11,7 +11,7 @@ include 'modjmp.asm'
 ; === MOD DATA ===
 ;
 
-MOD_DIR                 equ "UPGRADE\UME\"
+MOD_DIR                 equ "UPGRADE\UMOREE\"
 
 MOD_NAME                db "Ultimore: Egypt",0
 

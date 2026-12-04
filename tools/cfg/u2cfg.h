@@ -16,6 +16,7 @@
 #define	AUTOSAVE_OPT            3
 #define	FRAMELIMITER_OPT        4
 #define	GAMEPLAY_FIXES_OPT      5
+#define	MOD_OPT                 6
 
 /* video menu options */
 #define VIDEO_CGA_OPT           1
@@ -28,7 +29,8 @@
 #define	DATA_PATH               "."
 #define	INI                     "U2UP.INI"
 
-#define THEME_SZ                3
+/* mods */
+#define MOD_DEFAULT             "ultima2"
 
 struct u2cfg {
     int video;
@@ -39,7 +41,7 @@ struct u2cfg {
     BOOL enhanced_ui;
     int gameplay_fixes;
     int sfx;
-    int mod;
+    char mod[MOD_SZ+1];;
 };
 
 
@@ -48,10 +50,11 @@ struct u2cfg {
 /**
  * Displays the main config menu.
  * @param themeList List of themes for current video mode
+ * @param modList List of mods
  * @param cfg Current config selections
  * @return Selected menu option
  */
-int menu(List *themeList, struct u2cfg cfg);
+int menu(const List *themeList, const List *modList, struct u2cfg cfg);
 
 /**
  * Displays the video menu.

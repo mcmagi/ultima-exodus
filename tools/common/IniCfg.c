@@ -26,7 +26,8 @@ const IniCfgSection * ini_get_section(const IniCfg *cfg, const char *name)
 	for (i = 0; i < cfg->sections->size; i++)
 	{
 		section = (IniCfgSection *) cfg->sections->entries[i];
-		//printf("comparing '%s'='%s'->%d (# entries)\n", uppername, section->key, section->entries->size);
+		//if (DEBUG)
+			//printf("comparing '%s'='%s'->%d (# entries)\n", uppername, section->name, section->entries->size);
 		if (strcmp(uppername, section->name) == MATCH)
 			break;
 		else
@@ -54,7 +55,8 @@ const char * ini_get_value(const IniCfg *cfg, const char *sectionName, const cha
 	for (i = 0; i < section->entries->size; i++)
 	{
 		entry = (IniCfgEntry *) section->entries->entries[i];
-		//printf("comparing '%s'='%s'->'%s'\n", upperkey, entry->key, entry->value);
+		if (DEBUG)
+			printf("comparing '%s'='%s'->'%s'\n", upperkey, entry->key, entry->value);
 		if (strcmp(upperkey, entry->key) == MATCH)
 			break;
 		else

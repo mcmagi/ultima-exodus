@@ -11,7 +11,7 @@ include 'modjmp.asm'
 ; === MOD DATA ===
 ;
 
-MOD_DIR                 equ "UPGRADE\UMAWD\"
+MOD_DIR                 equ "UPGRADE\UMOREA\"
 
 MOD_NAME                db "Ultimore: A World Divided",0
 

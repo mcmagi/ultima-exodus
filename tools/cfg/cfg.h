@@ -21,7 +21,7 @@ void save_cfg_data(File *file, const unsigned char *data);
 #define OPT_VERBOSE				"-v"
 
 /* file size */
-#define	CFG_SZ                  11
+#define	CFG_SZ                  19
 
 /* data indexes */
 #define	MUSIC_INDEX             0
@@ -33,8 +33,13 @@ void save_cfg_data(File *file, const unsigned char *data);
 #define	U5_NONE_INDEX           4
 #define	GAMEPLAY_FIXES_INDEX    5
 #define	SFX_INDEX               6
-#define	MOD_INDEX               7
+#define	EXTRA_INDEX             7
 #define	THEME_INDEX             8
+#define	MOD_INDEX               11
+
+/* data sizes */
+#define THEME_SZ                3
+#define MOD_SZ                  8
 
 /* upgrade strings */
 #define U2UP_STR                "U2 Upgrade"
@@ -55,9 +60,6 @@ void save_cfg_data(File *file, const unsigned char *data);
 #define	VIDEO_VGA_STR           "VGA (256-color)"
 #define	SFX_ORIG_STR            "Unmodified"
 #define	SFX_TIMED_STR           "Constant Speed (Timed)"
-#define	MOD_ULTIMA2_STR         "Ultima II (Original)"
-#define	MOD_ULTIMA3_STR         "Ultima III (Original)"
-#define	MOD_SOSARIA_STR         "Sosaria Mod (Lands of Lord British)"
 
 /* shared menu options */
 #define	SAVE_QUIT_OPT           'S'

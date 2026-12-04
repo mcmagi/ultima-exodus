@@ -35,7 +35,8 @@
 #define	DATA_PATH               "UPGRADE"
 #define	INI                     "UPGRADE/U3UP.INI"
 
-#define THEME_SZ                3
+/* mods */
+#define MOD_DEFAULT             "ultima3"
 
 struct u3cfg {
     int video;
@@ -46,7 +47,7 @@ struct u3cfg {
     BOOL moon_phases;
     BOOL gameplay_fixes;
     int sfx;
-    int mod;
+    char mod[MOD_SZ+1];;
 };
 
 /* function prototypes */
@@ -54,10 +55,11 @@ struct u3cfg {
 /**
  * Displays the main config menu.
  * @param themeList List of themes for current video mode
+ * @param modList List of mods
  * @param cfg Current config selections
  * @return Selected menu option
  */
-int menu(List *themeList, struct u3cfg cfg);
+int menu(const List *themeList, const List *modList, struct u3cfg cfg);
 
 /**
  * Displays the video menu.
