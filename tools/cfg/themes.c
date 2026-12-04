@@ -9,6 +9,7 @@
 #include <string.h>				/* strncasecmp, strlen */
 
 #include "gendefs.h"
+#include "cfg.h"				/* shared cfg constants */
 #include "themes.h"
 #include "MenuOption.h"         /* Option */
 #include "IniCfg.h"             /* IniCfg */
@@ -20,23 +21,23 @@
 
 #define INI_SECTION_THEMES	"themes"
 
-List * get_theme_options(const IniCfg *iniCfg, const char *themePrefix, const char *dataPath)
+List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 {
 	List *fileList;							/* theme list (owned & free) */
 	List *optionList;						/* option list (owned & returned) */
-	Option *o = NULL;						/* option (owned & returned) */
+	MenuOption *o = NULL;					/* option (owned & returned) */
 	char *themeFilename;					/* theme filename (reference) */
 	FileParts *fileparts;					/* theme filename parts (owned & free) */
 	int i;									/* loop counter */
+	const char *themePrefix;				/* theme prefix (reference) */
 
 	/* get list of matching filenames */
+	themePrefix = get_theme_prefix(video);
 	fileList = filter_dirlist(dataPath, themePrefix);
 	optionList = list_create();
 
 	/* create default option entry */
-	o = (Option *) malloc(sizeof(Option));
-	o->value = strclone("");
-	o->name = strclone(get_theme_name(iniCfg, themePrefix));
+	o = create_menu_option("", get_theme_name(iniCfg, themePrefix));
 	list_add(optionList, o);
 
 	for (i = 0; i < fileList->size; i++)
@@ -47,7 +48,7 @@ List * get_theme_options(const IniCfg *iniCfg, const char *themePrefix, const ch
 		if (fileparts->ext[0] != 0)
 		{
 			/* create option entry */
-			o = create_option(get_theme_name(iniCfg, themeFilename), fileparts->ext);
+			o = create_menu_option(get_theme_name(iniCfg, themeFilename), fileparts->ext);
 			list_add(optionList, o);
 		}
 
@@ -57,6 +58,13 @@ List * get_theme_options(const IniCfg *iniCfg, const char *themePrefix, const ch
 	list_free(fileList);
 
 	return optionList;
+}
+
+const char * get_theme_prefix(int video)
+{
+	return video == VIDEO_VGA ? "VGATHEME" :
+		video == VIDEO_EGA ? "EGATHEME" :
+		"CGATHEME";
 }
 
 const char * get_theme_name(const IniCfg *iniCfg, const char *filename)

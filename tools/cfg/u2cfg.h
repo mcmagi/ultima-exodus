@@ -16,9 +16,6 @@
 #define	AUTOSAVE_OPT            3
 #define	FRAMELIMITER_OPT        4
 #define	GAMEPLAY_FIXES_OPT      5
-#define	SAVE_QUIT_OPT           'S'
-#define	QUIT_OPT                'Q'
-#define MAIN_MENU_OPT           'M'
 
 /* video menu options */
 #define VIDEO_CGA_OPT           1
@@ -62,21 +59,6 @@ int menu(List *themeList, struct u2cfg cfg);
  * @return Selected video option
  */
 int video_menu(int video);
-
-/**
- * Displays the theme menu.
- * @param list Theme list
- * @param themeId Current theme id
- * @return Selected theme id
- */
-char * theme_menu(List *list, char *themeId);
-
-/**
- * Returns the expected theme prefix for the given video mode.
- * @param video Video mode
- * @return Theme prefix (reference)
- */
-char * get_theme_prefix(int video);
 
 /**
  * Initializes config data with default values.

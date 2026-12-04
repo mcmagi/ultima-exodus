@@ -59,6 +59,11 @@ void save_cfg_data(File *file, const unsigned char *data);
 #define	MOD_ULTIMA3_STR         "Ultima III (Original)"
 #define	MOD_SOSARIA_STR         "Sosaria Mod (Lands of Lord British)"
 
+/* shared menu options */
+#define	SAVE_QUIT_OPT           'S'
+#define	QUIT_OPT                'Q'
+#define MAIN_MENU_OPT           'M'
+
 /* music status values */
 #define MUSIC_NONE              0
 #define MUSIC_MIDI              1

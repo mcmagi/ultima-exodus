@@ -17,11 +17,18 @@
 /**
  * Gets a List of theme Options from the current directory.
  * @param iniCfg Ini config
- * @param themePrefix Theme prefix for video mode
+ * @param video Video mode config value
  * @param dataPath Location of themes
  * @return List of options (move)
  */
-List * get_theme_options(const IniCfg *iniCfg, const char *themePrefix, const char *dataPath);
+List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video);
+
+/**
+ * Returns the expected theme prefix for the given video mode.
+ * @param video Video mode config value
+ * @return Theme prefix (reference)
+ */
+const char * get_theme_prefix(int video);
 
 /**
  * Gets the theme name from the ini for the given file.

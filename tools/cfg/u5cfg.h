@@ -11,8 +11,6 @@
 #define	BAD_OPT             0
 #define	VIDEO_OPT           0
 #define	MUSIC_OPT           1
-#define	SAVE_QUIT_OPT       2
-#define	QUIT_OPT            3
 
 /* filename */
 #define	CFG				"U5.CFG"

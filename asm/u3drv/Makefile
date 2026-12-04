@@ -8,7 +8,7 @@ VIDDEPS=vidjmp.asm ../common/vidfile.asm vidfar.asm ../common/loadfile.asm \
     ../common/xchgs.asm ../common/memory.asm ../common/video/palette.asm ../common/video/cgacomp.asm \
 	../common/video/cga.asm ../common/video/vga.asm
 
-${U3BIN}/CGA.DRV: cga.asm cgacore.asm ${VIDDEPS} | ${U3BIN}
+${U3BIN}/cga.drv: cga.asm cgacore.asm ${VIDDEPS} | ${U3BIN}
 	${ASM} cga.asm ${U3BIN}/cga.drv
 
 ${U3BIN}/cgacomp.drv: cgacomp.asm cgacore.asm ${VIDDEPS} | ${U3BIN}

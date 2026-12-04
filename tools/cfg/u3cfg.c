@@ -7,7 +7,7 @@
 
 #include "u3cfg.h"				/* defs for u3cfg program */
 #include "gendefs.h"			/* general use defs */
-#include "MenuOption.h"			/* Option */
+#include "MenuOption.h"			/* MenuOption, option_menu */
 #include "option.h"				/* option functions */
 #include "themes.h"				/* theme functions */
 #include "File.h"				/* file handling */
@@ -15,7 +15,6 @@
 #include "IniCfg.h"				/* IniCfg */
 #include "menuutil.h"			/* clear_screen */
 #include "debug.h"
-#include "../common/IniCfg.h"
 
 
 int main(int argc, const char *argv[])
@@ -24,9 +23,8 @@ int main(int argc, const char *argv[])
 	BOOL gen_defaults = FALSE;		/* flag to generate defaults only */
 	int option;						/* option */
 	int sub_option;					/* sub menu option */
-	File *file;						/* Config file pointer (owned) */
+	File *file = NULL;				/* Config file pointer (owned) */
 	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
-	char *themePrefix;				/* theme filename prefix (reference) */
 	List *themeList = NULL;			/* theme list (owned) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
@@ -47,8 +45,7 @@ int main(int argc, const char *argv[])
 	file = stat_file(CFG);
 	cfg = get_u3cfg(file, gen_defaults);
 
-	themePrefix = get_theme_prefix(cfg.video);
-	themeList = get_theme_options(iniCfg, themePrefix, DATA_PATH);
+	themeList = get_theme_options(iniCfg, DATA_PATH, cfg.video);
 
 	do
 	{
@@ -71,14 +68,13 @@ int main(int argc, const char *argv[])
 				{
 					cfg.video = sub_option - 1;
 					cfg.theme[0] = 0;
-					free_options(themeList);
-					themePrefix = get_theme_prefix(cfg.video);
-					themeList = get_theme_options(iniCfg, themePrefix, DATA_PATH);
+					free_menu_options(themeList);
+					themeList = get_theme_options(iniCfg, DATA_PATH, cfg.video);
 				}
 				break;
 
 			case THEME_OPT:
-				strcpy(cfg.theme, theme_menu(themeList, cfg.theme));
+				strcpy(cfg.theme, option_menu(themeList, cfg.theme, U3UP_STR, "Themes"));
 				break;
 
 			case MUSIC_OPT:
@@ -129,7 +125,7 @@ int main(int argc, const char *argv[])
 	/* close the file */
 	close_file(file);
 
-	free_options(themeList);
+	free_menu_options(themeList);
 	ini_free(iniCfg);
 
 	return SUCCESS;
@@ -138,7 +134,7 @@ int main(int argc, const char *argv[])
 
 int menu(List *themeList, struct u3cfg cfg)
 {
-	const Option *o = NULL;			/* selected theme option (reference) */
+	const MenuOption *o = NULL;			/* selected theme option (reference) */
 
 	/* print the menu */
 	clear_screen();
@@ -151,7 +147,7 @@ int menu(List *themeList, struct u3cfg cfg)
 		 cfg.video == VIDEO_VGA ? VIDEO_VGA_STR :
 			 EMPTY_STR);
 
-	o = get_selected_option(themeList, cfg.theme);
+	o = get_selected_menu_option(themeList, cfg.theme);
 	if (themeList->size >= 2)
 		printf("%d - Theme:          %s\n", THEME_OPT, o == NULL ? cfg.theme : o->name);
 	else
@@ -204,53 +200,6 @@ int video_menu(int video)
 	printf("\n  option: ");
 
 	return get_option();
-}
-
-char * theme_menu(List *list, char *themeId)
-{
-	int i;							/* loop counter */
-	int option;						/* inputted option */
-	BOOL option_valid = FALSE;		/* option validation result */
-	const Option *o = NULL;				/* option entry (reference) */
-	BOOL selected;					/* option selected */
-
-	do
-	{
-		clear_screen();
-		printf("\n%s Configuration - Theme\n\n", U3UP_STR);
-
-		/* print all entries */
-		for (i = 0; i < list->size && i < 10; i++)
-		{
-			o = (Option *) list->entries[i];
-			selected = strcmp(o->value, themeId) == MATCH;
-
-			printf("%s %d - %s\n",
-				selected ? SELECTED_CHAR : UNSELECTED_CHAR,
-				i+1, o->name);
-		}
-		printf("\n  %c - Return to Main Menu\n", MAIN_MENU_OPT);
-		printf("\n  option: ");
-
-		option = get_option();
-		option_valid = (option > 0 && option <= list->size && option < 10) || option == MAIN_MENU_OPT;
-		if (! option_valid)
-			printf("\nInvalid option!\n");
-	}
-	while (! option_valid);
-
-	/* resolve selection to theme id */
-	if (option != MAIN_MENU_OPT)
-		themeId = ((Option *) list->entries[option-1])->value;
-
-	return themeId;
-}
-
-char * get_theme_prefix(int video)
-{
-	return video == VIDEO_VGA ? "VGATHEME" :
-		video == VIDEO_EGA ? "EGATHEME" :
-		"CGATHEME";
 }
 
 void set_defaults(unsigned char data[])

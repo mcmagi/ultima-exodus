@@ -10,7 +10,7 @@
 
 #include "gendefs.h"
 #include "mods.h"
-#include "MenuOption.h"         /* Option */
+#include "MenuOption.h"         /* MenuOption */
 #include "IniCfg.h"             /* IniCfg */
 #include "File.h"			    /* file handling */
 #include "List.h"               /* List */
@@ -29,7 +29,7 @@ List * get_mod_options(const IniCfg *iniCfg, const char *dataPath)
 	char modFilename[BUFSIZ];				/* mod filename with path */
 	File *modFile;							/* mod file (owned & free) */
 	List *optionList;						/* option list (owned & returned) */
-	Option *o = NULL;						/* option (owned & returned) */
+	MenuOption *o = NULL;					/* option (owned & returned) */
 	int i;									/* loop counter */
 
 	/* get configured module list */
@@ -53,7 +53,7 @@ List * get_mod_options(const IniCfg *iniCfg, const char *dataPath)
 		if (! modFile->newfile && description != NULL)
 		{
 			/* create option entry */
-			o = create_option(modKey, description);
+			o = create_menu_option(modKey, description);
 			list_add(optionList, o);
 		}
 
