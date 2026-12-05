@@ -16,7 +16,9 @@ typedef struct
 	char *filename;						/* filename */
 	const char *basename;				/* base filename */
 	FILE *fp;							/* file pointer */
-	BOOL newfile;						/* newfile flag */
+	BOOL exists;						/* exists flag */
+	BOOL newfile;						/* newfile flag (does not exist or 0 byte) */
+	BOOL dir;							/* directory flag */
 	struct stat buf;					/* status buffer */
 } File;
 

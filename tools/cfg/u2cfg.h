@@ -2,46 +2,38 @@
 #define _U2CFG_H
 
 
-#include	"gendefs.h"
-#include	"File.h"
-#include	"List.h"
-#include	"IniCfg.h"
-#include	"cfg.h"
+#include "cfg.h"
+#include "status.h"			/* status functions, indices and values */
+#include "gendefs.h"		/* BOOL */
+#include "File.h"			/* File */
+#include "List.h"			/* List */
 
 
 /* menu options */
-#define	BAD_OPT			        0
-#define	VIDEO_OPT               1
-#define	THEME_OPT               2
-#define	AUTOSAVE_OPT            3
-#define	FRAMELIMITER_OPT        4
-#define	GAMEPLAY_FIXES_OPT      5
-#define	MOD_OPT                 6
+#define BAD_OPT			        0
+#define VIDEO_OPT               1
+#define THEME_OPT               2
+#define AUTOSAVE_OPT            3
+#define FRAMELIMITER_OPT        4
+#define GAMEPLAY_FIXES_OPT      5
+#define MOD_OPT                 6
 
-/* video menu options */
-#define VIDEO_CGA_OPT           1
-#define VIDEO_CGA_COMP_OPT      2
-#define VIDEO_EGA_OPT           3
-#define VIDEO_VGA_OPT           4
-
-/* filename */
-#define	CFG                     "U2.CFG"
-#define	DATA_PATH               "."
-#define	INI                     "U2UP.INI"
-
-/* mods */
+/* u2 config */
+#define CFG                     "U2.CFG"
+#define DATA_PATH               "."
+#define INI                     "U2UP.INI"
 #define MOD_DEFAULT             "ultima2"
 
 struct u2cfg {
-    int video;
+	int video;
 	char theme[THEME_SZ+1];
-    int music;
-    BOOL autosave;
-    BOOL framelimiter;
-    BOOL enhanced_ui;
-    int gameplay_fixes;
-    int sfx;
-    char mod[MOD_SZ+1];;
+	int music;
+	BOOL autosave;
+	BOOL framelimiter;
+	BOOL enhanced_ui;
+	int gameplay_fixes;
+	int sfx;
+	char mod[MOD_SZ+1];;
 };
 
 
@@ -55,13 +47,6 @@ struct u2cfg {
  * @return Selected menu option
  */
 int menu(const List *themeList, const List *modList, struct u2cfg cfg);
-
-/**
- * Displays the video menu.
- * @param video Current video mode
- * @return Selected video option
- */
-int video_menu(int video);
 
 /**
  * Initializes config data with default values.

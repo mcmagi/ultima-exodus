@@ -8,9 +8,10 @@
 #include <stdlib.h>				/* NULL */
 #include <string.h>				/* strncasecmp, strlen */
 
+#include "themes.h"
 #include "gendefs.h"
 #include "cfg.h"				/* shared cfg constants */
-#include "themes.h"
+#include "status.h"				/* status functions, indices and values */
 #include "MenuOption.h"         /* Option */
 #include "IniCfg.h"             /* IniCfg */
 #include "DirList.h"			/* directory handling */
@@ -37,7 +38,7 @@ List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 	optionList = list_create();
 
 	/* create default option entry */
-	o = create_menu_option("", get_theme_name(iniCfg, themePrefix));
+	o = create_menu_option(as_str_option(""), get_theme_name(iniCfg, themePrefix));
 	list_add(optionList, o);
 
 	for (i = 0; i < fileList->size; i++)
@@ -48,7 +49,7 @@ List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 		if (fileparts->ext != NULL)
 		{
 			/* create option entry */
-			o = create_menu_option(fileparts->ext, get_theme_name(iniCfg, themeFilename));
+			o = create_menu_option(as_str_option(fileparts->ext), get_theme_name(iniCfg, themeFilename));
 			list_add(optionList, o);
 		}
 

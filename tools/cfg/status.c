@@ -1,9 +1,10 @@
 /* status.c */
 
 
-#include	"cfg.h"		/* defs for cfg program */
-#include	"gendefs.h"	/* general use defs */
-#include	"File.h"		/* file handling */
+#include "cfg.h"			/* defs for cfg program */
+#include "status.h"			/* status functions, indices and values */
+#include "gendefs.h"		/* general use defs */
+#include "File.h"			/* file handling */
 
 
 /*

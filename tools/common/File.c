@@ -47,12 +47,17 @@ File * stat_file(const char *filename)
 
 	/* stat the file */
 	if (stat(file->filename, &(file->buf)) == FAILURE)
+	{
 		/* file does not yet exist; it will be new */
+		file->exists = FALSE;
 		file->newfile = TRUE;
+	}
 	else
 	{
+		file->exists = TRUE;
+		file->dir = S_ISDIR(file->buf.st_mode);
 		/* check file size */
-		if (file->buf.st_size == 0 && ! S_ISDIR(file->buf.st_mode))
+		if (file->buf.st_size == 0 && ! file->dir)
 			/* file is 0 bytes; good enough to be new */
 			file->newfile = TRUE;
 		else

@@ -6,9 +6,12 @@
 #include <string.h>			/* strcpy */
 
 #include "u5cfg.h"				/* defs for u5cfg program */
+#include "cfg.h"				/* shared cfg menu constants */
+#include "status.h"				/* status functions, indices and values */
 #include "gendefs.h"			/* general use defs */
 #include "option.h"				/* option functions */
 #include "File.h"				/* file handling */
+#include "menuutil.h"			/* clear_screen */
 #include "debug.h"
 
 
@@ -63,16 +66,19 @@ int main(int argc, const char *argv[])
 
 int menu(struct u5cfg cfg)
 {
+	if (! DEBUG)
+		clear_screen();
+
 	/* print the menu */
-	printf("\n%s Configuration\n\n", U5UP_STR);
+	printf("\n%s %s\n\n", U5UP_STR, MENU_CONFIG_STR);
 	printf("%d - Music:          %s\n", MUSIC_OPT,
          cfg.music == MUSIC_NONE ? MUSIC_NONE_STR :
          cfg.music == MUSIC_MIDI ? MUSIC_MIDI_STR :
              EMPTY_STR);
 
-	printf("\n%c - Save & Quit\n", SAVE_QUIT_OPT);
-	printf("%c - Quit without Saving\n", QUIT_OPT);
-	printf("\noption: ");
+	printf("\n%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
+	printf("%c - %s\n", QUIT_OPT, MENU_QUIT_STR);
+	printf("\n%s ", MENU_OPTION_STR);
 
 	/* get input */
 	return get_option();

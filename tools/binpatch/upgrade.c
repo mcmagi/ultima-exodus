@@ -22,7 +22,6 @@
 #include "patchunapply.h"
 #include "upgrade.h"
 #include "debug.h"
-#include "../common/IniCfg.h"
 
 
 /*
@@ -124,8 +123,15 @@ void examine_upgrade_patches(PatchData *r, const char *dirname, const char *upgr
 	File *patch = NULL;			/* patch file */
 	int i;						/* counter */
 
-	/* get list of patch files */
+	/* check target dir exists */
 	dir = stat_file(dirname);
+	if (! dir->exists || ! dir->dir)
+	{
+		close_file(dir);
+		return;
+	}
+
+	/* get list of patch files */
 	dirList = list_dir(dir, "pat");
 	close_file(dir);
 

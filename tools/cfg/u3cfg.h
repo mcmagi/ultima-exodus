@@ -2,11 +2,11 @@
 #define _U3CFG_H
 
 
-#include	"gendefs.h"
-#include	"File.h"
-#include	"List.h"
-#include	"IniCfg.h"
-#include	"cfg.h"
+#include "cfg.h"
+#include "status.h"			/* status functions, indices and values */
+#include "gendefs.h"		/* BOOL */
+#include "File.h"			/* File */
+#include "List.h"			/* List */
 
 
 /* menu options */
@@ -20,34 +20,23 @@
 #define	MOON_PHASE_OPT          7
 #define	GAMEPLAY_FIXES_OPT      8
 #define	MOD_OPT                 9
-#define	SAVE_QUIT_OPT           'S'
-#define	QUIT_OPT                'Q'
-#define MAIN_MENU_OPT           'M'
 
-/* video menu options */
-#define VIDEO_CGA_OPT           1
-#define VIDEO_CGA_COMP_OPT      2
-#define VIDEO_EGA_OPT           3
-#define VIDEO_VGA_OPT           4
-
-/* filename */
+/* u3 config */
 #define	CFG                     "U3.CFG"
 #define	DATA_PATH               "UPGRADE"
 #define	INI                     "UPGRADE/U3UP.INI"
-
-/* mods */
 #define MOD_DEFAULT             "ultima3"
 
 struct u3cfg {
-    int video;
+	int video;
 	char theme[THEME_SZ+1];
-    int music;
-    BOOL autosave;
-    BOOL framelimiter;
-    BOOL moon_phases;
-    BOOL gameplay_fixes;
-    int sfx;
-    char mod[MOD_SZ+1];;
+	int music;
+	BOOL autosave;
+	BOOL framelimiter;
+	BOOL moon_phases;
+	BOOL gameplay_fixes;
+	int sfx;
+	char mod[MOD_SZ+1];;
 };
 
 /* function prototypes */
@@ -60,13 +49,6 @@ struct u3cfg {
  * @return Selected menu option
  */
 int menu(const List *themeList, const List *modList, struct u3cfg cfg);
-
-/**
- * Displays the video menu.
- * @param video Current video mode
- * @return Selected video option
- */
-int video_menu(int video);
 
 /**
  * Initializes config data with default values.

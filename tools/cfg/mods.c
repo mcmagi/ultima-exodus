@@ -52,7 +52,7 @@ List * get_mod_options(const IniCfg *iniCfg, const char *dataPath)
 		if (! modFile->newfile && description != NULL)
 		{
 			/* create option entry */
-			o = create_menu_option(modKey, description);
+			o = create_menu_option(as_str_option(modKey), description);
 			list_add(optionList, o);
 		}
 

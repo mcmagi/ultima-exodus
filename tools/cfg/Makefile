@@ -4,12 +4,13 @@ include ${ROOT}/Makefile.include
 HEADERS=${COMMON}/File.h ${COMMON}/DirList.h ${COMMON}/gendefs.h ${COMMON}/option.h \
 		${COMMON}/IniCfg.h ${COMMON}/filepath.h ${COMMON}/stringutil.h \
 		${COMMON}/List.h ${COMMON}/menuutil.h ${COMMON}/debug.h
-CFG_HEADERS=cfg.h MenuOption.h themes.h mods.h
+CFG_HEADERS=cfg.h MenuOption.h themes.h mods.h video.h
 
 LIBS=${COMMON_LIB}/File.o ${COMMON_LIB}/DirList.o ${COMMON_LIB}/option.o \
 		${COMMON_LIB}/IniCfg.o ${COMMON_LIB}/stringutil.o ${COMMON_LIB}/filepath.o \
 		${COMMON_LIB}/List.o ${COMMON_LIB}/menuutil.o ${COMMON_LIB}/debug.o
-CFG_LIBS=${CFG_LIB}/status.o ${CFG_LIB}/MenuOption.o ${CFG_LIB}/mods.o ${CFG_LIB}/themes.o
+CFG_LIBS=${CFG_LIB}/status.o ${CFG_LIB}/MenuOption.o ${CFG_LIB}/mods.o ${CFG_LIB}/themes.o \
+		${CFG_LIB}/video.o
 
 compile: ${U2BIN}/u2cfg ${U3BIN}/u3cfg ${U5BIN}/u5cfg
 
@@ -37,6 +38,9 @@ ${CFG_LIB}/themes.o: themes.c themes.h MenuOption.h ${HEADERS} | ${CFG_LIB}
 
 ${CFG_LIB}/mods.o: mods.c mods.h MenuOption.h ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/mods.o, mods.c)
+
+${CFG_LIB}/video.o: video.c video.h MenuOption.h ${HEADERS} | ${CFG_LIB}
+	$(call compile, ${CFG_LIB}/video.o, video.c)
 
 # binary files
 ${U2BIN}/u2cfg: ${CFG_LIB}/u2cfg.o ${CFG_LIB}/status.o ${CFG_LIBS} ${LIBS} | ${U2BIN}
