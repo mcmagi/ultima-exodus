@@ -17,7 +17,7 @@ ${UTILBIN}/cgacomp.com: cgacomp.asm ../common/savefile.asm | ${UTILBIN}
 	${ASM} cgacomp.asm ${UTILBIN}/cgacomp.com
 
 clean:
-	rm ${UTILBIN}/color.com
-	rm ${UTILBIN}/vgacolor.com
-	rm ${UTILBIN}/vga.com
-	rm ${UTILBIN}/cgacomp.com
+	rm -f ${UTILBIN}/color.com
+	rm -f ${UTILBIN}/vgacolor.com
+	rm -f ${UTILBIN}/vga.com
+	rm -f ${UTILBIN}/cgacomp.com

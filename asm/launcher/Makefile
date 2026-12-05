@@ -16,9 +16,9 @@ ${U5BIN}/ultima5.com: ultima5.asm | ${U5BIN}
 	${ASM} ultima5.asm ${U5BIN}/ultima5.com
 
 clean:
-	rm ${U2BIN}/ultima2.com
-	rm ${U3BIN}/u3launch.com
-	rm ${U5BIN}/ultima5.com
+	rm -f ${U2BIN}/ultima2.com
+	rm -f ${U3BIN}/u3launch.com
+	rm -f ${U5BIN}/ultima5.com
 
 package: package_u3
 

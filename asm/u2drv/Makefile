@@ -17,9 +17,9 @@ ${U2BIN}/ega.drv: ega.asm ${VIDDEPS} | ${U2BIN}
 	${ASM} ega.asm ${U2BIN}/ega.drv
 
 clean:
-	rm ${U2BIN}/cga.drv
-	rm ${U2BIN}/cgacomp.drv
-	rm ${U2BIN}/ega.drv
+	rm -f ${U2BIN}/cga.drv
+	rm -f ${U2BIN}/cgacomp.drv
+	rm -f ${U2BIN}/ega.drv
 
 package: package_u2
 

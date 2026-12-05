@@ -38,4 +38,4 @@ ${COMMON_LIB}/debug.o: debug.c debug.h gendefs.h | ${COMMON_LIB}
 
 # clean
 clean:
-	rm ${COMMON_LIB}/*.o
+	rm -f ${COMMON_LIB}/*.o

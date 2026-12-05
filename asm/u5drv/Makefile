@@ -7,7 +7,7 @@ ${U5BIN}/mid.drv: midi.asm | ${U5BIN}
 	${ASM} midi.asm ${U5BIN}/mid.drv
 
 clean:
-	rm ${U5BIN}/mid.drv
+	rm -f ${U5BIN}/mid.drv
 
 package: package_u5
 

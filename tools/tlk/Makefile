@@ -35,5 +35,5 @@ ${U2BIN}/viewtlk: ${TLK_LIB}/viewtlk.o ${TLK_LIB}/tlklib.a ${COMMON_LIB}/File.o 
 
 # clean
 clean:
-	rm ${TLK_LIB}/*.[oa]
-	rm ${U2BIN}/viewtlk
+	rm -f ${TLK_LIB}/*.[oa]
+	rm -f ${U2BIN}/viewtlk

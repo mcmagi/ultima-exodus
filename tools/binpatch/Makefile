@@ -62,11 +62,11 @@ ${UTILBIN}/upgrade: ${LIBS} ${COMMON_LIB}/DirList.o ${BINPATCH_LIB}/upgrade.o \
 
 # clean
 clean:
-	rm ${BINPATCH_LIB}/*.o
-	rm ${UTILBIN}/bindiff
-	rm ${UTILBIN}/binpat
-	rm ${UTILBIN}/binunpat
-	rm ${UTILBIN}/upgrade
+	rm -f ${BINPATCH_LIB}/*.o
+	rm -f ${UTILBIN}/bindiff
+	rm -f ${UTILBIN}/binpat
+	rm -f ${UTILBIN}/binunpat
+	rm -f ${UTILBIN}/upgrade
 
 # package
 package: package_u2 package_u3 package_u5

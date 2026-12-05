@@ -54,10 +54,10 @@ ${U5BIN}/u5cfg: ${CFG_LIB}/u5cfg.o ${CFG_LIB}/status.o ${CFG_LIBS} ${LIBS} | ${U
 
 # clean
 clean:
-	rm ${CFG_LIB}/*.o
-	rm ${U2BIN}/u2cfg
-	rm ${U3BIN}/u3cfg
-	rm ${U5BIN}/u5cfg
+	rm -f ${CFG_LIB}/*.o
+	rm -f ${U2BIN}/u2cfg
+	rm -f ${U3BIN}/u3cfg
+	rm -f ${U5BIN}/u5cfg
 
 # package
 package: package_u2 package_u3 package_u5

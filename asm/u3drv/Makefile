@@ -36,15 +36,15 @@ ${U3BIN}/sfxtest.com: sfxtest.asm ../common/loadfile.asm ../common/xchgs.asm ../
 	${ASM} sfxtest.asm ${U3BIN}/sfxtest.com
 
 clean:
-	rm ${U3BIN}/cga.drv
-	rm ${U3BIN}/cgacomp.drv
-	rm ${U3BIN}/ega.drv
-	rm ${U3BIN}/vga.drv
-	rm ${U3BIN}/midpak.drv
-	rm ${U3BIN}/nomidi.drv
-	rm ${U3BIN}/sfx.drv
-	rm ${U3BIN}/sfxtimed.drv
-	rm ${U3BIN}/sfxtest.com
+	rm -f ${U3BIN}/cga.drv
+	rm -f ${U3BIN}/cgacomp.drv
+	rm -f ${U3BIN}/ega.drv
+	rm -f ${U3BIN}/vga.drv
+	rm -f ${U3BIN}/midpak.drv
+	rm -f ${U3BIN}/nomidi.drv
+	rm -f ${U3BIN}/sfx.drv
+	rm -f ${U3BIN}/sfxtimed.drv
+	rm -f ${U3BIN}/sfxtest.com
 
 package: package_u3
 
