@@ -24,6 +24,7 @@
 #define MUSIC_MIDI_STR          "MIDI Music"
 #define SFX_ORIG_STR            "Unmodified"
 #define SFX_TIMED_STR           "Constant Speed (Timed)"
+#define DETECTED_STR            "Detected"
 
 /* shared menu options */
 #define SAVE_QUIT_OPT           'S'
@@ -37,6 +38,7 @@
 #define MENU_MODS_CONFIG_STR    "Scenario Mods"
 
 /* menu options */
+#define MENU_CLOUD_SAVES_STR    "Cloud Saves:"
 #define MENU_VIDEO_STR          "Video:"
 #define MENU_MUSIC_STR          "Music:"
 #define MENU_THEME_STR          "Theme:"

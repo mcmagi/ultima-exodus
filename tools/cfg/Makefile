@@ -4,7 +4,7 @@ include ${ROOT}/Makefile.include
 HEADERS=${COMMON}/File.h ${COMMON}/DirList.h ${COMMON}/gendefs.h ${COMMON}/option.h \
 		${COMMON}/IniCfg.h ${COMMON}/filepath.h ${COMMON}/stringutil.h \
 		${COMMON}/List.h ${COMMON}/menuutil.h ${COMMON}/debug.h
-CFG_HEADERS=cfg.h MenuOption.h themes.h mods.h video.h
+CFG_HEADERS=cfg.h status.h MenuOption.h themes.h mods.h video.h
 
 LIBS=${COMMON_LIB}/File.o ${COMMON_LIB}/DirList.o ${COMMON_LIB}/option.o \
 		${COMMON_LIB}/IniCfg.o ${COMMON_LIB}/stringutil.o ${COMMON_LIB}/filepath.o \
@@ -18,38 +18,38 @@ ${CFG_LIB}:
 	mkdir -p ${CFG_LIB}
 
 # object files
-${CFG_LIB}/u2cfg.o: u2cfg.c u2cfg.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/u2cfg.o: u2cfg.c u2cfg.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/u2cfg.o, u2cfg.c)
 
-${CFG_LIB}/u3cfg.o: u3cfg.c u3cfg.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/u3cfg.o: u3cfg.c u3cfg.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/u3cfg.o, u3cfg.c)
 
-${CFG_LIB}/u5cfg.o: u5cfg.c u5cfg.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/u5cfg.o: u5cfg.c u5cfg.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/u5cfg.o, u5cfg.c)
 
-${CFG_LIB}/status.o: status.c cfg.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/status.o: status.c status.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/status.o, status.c)
 
-${CFG_LIB}/MenuOption.o: MenuOption.c MenuOption.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/MenuOption.o: MenuOption.c MenuOption.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/MenuOption.o, MenuOption.c)
 
-${CFG_LIB}/themes.o: themes.c themes.h MenuOption.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/themes.o: themes.c themes.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/themes.o, themes.c)
 
-${CFG_LIB}/mods.o: mods.c mods.h MenuOption.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/mods.o: mods.c mods.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/mods.o, mods.c)
 
-${CFG_LIB}/video.o: video.c video.h MenuOption.h ${HEADERS} | ${CFG_LIB}
+${CFG_LIB}/video.o: video.c video.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/video.o, video.c)
 
 # binary files
-${U2BIN}/u2cfg: ${CFG_LIB}/u2cfg.o ${CFG_LIB}/status.o ${CFG_LIBS} ${LIBS} | ${U2BIN}
+${U2BIN}/u2cfg: ${CFG_LIB}/u2cfg.o ${CFG_LIBS} ${LIBS} | ${U2BIN}
 	$(call link, ${U2BIN}/u2cfg, ${CFG_LIB}/u2cfg.o ${CFG_LIBS} ${LIBS})
 
-${U3BIN}/u3cfg: ${CFG_LIB}/u3cfg.o ${CFG_LIB}/status.o ${CFG_LIBS} ${LIBS} | ${U3BIN}
+${U3BIN}/u3cfg: ${CFG_LIB}/u3cfg.o ${CFG_LIBS} ${LIBS} | ${U3BIN}
 	$(call link, ${U3BIN}/u3cfg, ${CFG_LIB}/u3cfg.o ${CFG_LIBS} ${LIBS})
 
-${U5BIN}/u5cfg: ${CFG_LIB}/u5cfg.o ${CFG_LIB}/status.o ${CFG_LIBS} ${LIBS} | ${U5BIN}
+${U5BIN}/u5cfg: ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS} | ${U5BIN}
 	$(call link, ${U5BIN}/u5cfg, ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS})
 
 # clean

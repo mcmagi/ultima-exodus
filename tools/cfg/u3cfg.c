@@ -19,6 +19,7 @@
 #include "IniCfg.h"				/* IniCfg */
 #include "menuutil.h"			/* clear_screen */
 #include "debug.h"
+#include "../common/File.h"
 
 
 int main(int argc, const char *argv[])
@@ -48,8 +49,9 @@ int main(int argc, const char *argv[])
 	}
 
 	/* get file structure, then get data from it */
-	file = stat_file(CFG);
+	file = find_src_cfg_file(CFG);
 	cfg = get_u3cfg(file, gen_defaults);
+	close_file(file);
 
 	videoList = get_video_options(iniCfg);
 	themeList = get_theme_options(iniCfg, DATA_PATH, cfg.video);
@@ -125,16 +127,16 @@ int main(int argc, const char *argv[])
 				break;
 
 			case SAVE_QUIT_OPT:
+				file = find_dest_cfg_file(CFG);
 				save_u3cfg(file, cfg);
+				close_file(file);
 				option = QUIT_OPT;
 				break;
 		}
 	}
 	while (option != QUIT_OPT);
 
-	/* close the file */
-	close_file(file);
-
+	/* free resources */
 	free_menu_options(modList);
 	free_menu_options(themeList);
 	free_menu_options(videoList);
@@ -152,7 +154,7 @@ int menu(const List *themeList, const List *modList, struct u3cfg cfg)
 		clear_screen();
 
 	/* print the menu */
-	printf("\n%s %s\n\n", U3UP_STR, MENU_CONFIG_STR);
+	printf("%s %s\n\n", U3UP_STR, MENU_CONFIG_STR);
 
 	printf("%d - %-15s %s\n", VIDEO_OPT, MENU_VIDEO_STR, get_video_str(cfg.video));
 
@@ -194,9 +196,13 @@ int menu(const List *themeList, const List *modList, struct u3cfg cfg)
 		printf("    %-15s %s\n", MENU_MODS_STR,
 			o == NULL ? cfg.mod : o->name);
 	}
+	printf("\n");
 
-	printf("\n%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
+	if (has_cloud_saves())
+		printf("    %-15s %s\n", MENU_CLOUD_SAVES_STR, DETECTED_STR);
+	printf("%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
 	printf("%c - %s\n", QUIT_OPT, MENU_QUIT_STR);
+
 	printf("\n%s ", MENU_OPTION_STR);
 
 	return get_option();
