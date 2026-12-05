@@ -31,12 +31,6 @@
 #define MUSIC_NONE              0
 #define MUSIC_MIDI              1
 
-/* video status values */
-#define VIDEO_CGA               0
-#define VIDEO_CGA_COMP          1
-#define VIDEO_EGA               2
-#define VIDEO_VGA               3
-
 /* sfx status values */
 #define SFX_ORIG                0
 #define SFX_TIMED               1

@@ -9,6 +9,7 @@
 #include "cfg.h"				/* shared cfg menu constants */
 #include "status.h"				/* status functions, indices and values */
 #include "gendefs.h"			/* general use defs */
+#include "video.h"				/* video mode status values */
 #include "option.h"				/* option functions */
 #include "File.h"				/* file handling */
 #include "menuutil.h"			/* clear_screen */

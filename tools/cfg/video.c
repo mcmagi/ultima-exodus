@@ -9,9 +9,7 @@
 #include <string.h>				/* strcmp */
 
 #include "video.h"
-#include "cfg.h"
-#include "status.h"
-#include "gendefs.h"			/* BOOL, MATCH */
+#include "gendefs.h"			/* MATCH */
 #include "MenuOption.h"         /* MenuOption */
 #include "IniCfg.h"             /* IniCfg */
 #include "List.h"               /* List */
@@ -19,10 +17,6 @@
 
 #define INI_SECTION_VIDEO	"video"
 #define INI_KEY_DRVLIST 	"list"
-#define VIDEO_CGA_KEY     	"cga"
-#define VIDEO_CGA_COMP_KEY 	"cgacomp"
-#define VIDEO_EGA_KEY     	"ega"
-#define VIDEO_VGA_KEY     	"vga"
 
 List * get_video_options(const IniCfg *iniCfg)
 {
@@ -38,7 +32,7 @@ List * get_video_options(const IniCfg *iniCfg)
 
 	for (i = 0; i < drvList->size; i++)
 	{
-		int video = get_video_mode(drvList->entries[i]);
+		video = get_video_mode(drvList->entries[i]);
 		if (video != -1)
 			list_add(list, create_menu_option(as_int_option(video), get_video_str(video)));
 	}

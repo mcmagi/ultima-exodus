@@ -10,8 +10,7 @@
 
 #include "themes.h"
 #include "gendefs.h"
-#include "cfg.h"				/* shared cfg constants */
-#include "status.h"				/* status functions, indices and values */
+#include "video.h"				/* video mode values */
 #include "MenuOption.h"         /* Option */
 #include "IniCfg.h"             /* IniCfg */
 #include "DirList.h"			/* directory handling */

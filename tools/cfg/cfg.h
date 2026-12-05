@@ -22,10 +22,6 @@
 #define UNSELECTED_CHAR         " "
 #define MUSIC_NONE_STR          "None"
 #define MUSIC_MIDI_STR          "MIDI Music"
-#define VIDEO_CGA_STR           "CGA (4-color)"
-#define VIDEO_CGA_COMP_STR      "CGA Composite (16-color artifacting)"
-#define VIDEO_EGA_STR           "EGA (16-color)"
-#define VIDEO_VGA_STR           "VGA (256-color)"
 #define SFX_ORIG_STR            "Unmodified"
 #define SFX_TIMED_STR           "Constant Speed (Timed)"
 

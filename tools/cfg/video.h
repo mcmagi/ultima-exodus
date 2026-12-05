@@ -11,11 +11,23 @@
 #include "IniCfg.h"             /* IniCfg */
 #include "List.h"				/* List */
 
-/* video menu options */
-#define VIDEO_CGA_OPT           1
-#define VIDEO_CGA_COMP_OPT      2
-#define VIDEO_EGA_OPT           3
-#define VIDEO_VGA_OPT           4
+/* video mode status values */
+#define VIDEO_CGA               0
+#define VIDEO_CGA_COMP          1
+#define VIDEO_EGA               2
+#define VIDEO_VGA               3
+
+/* video mode status strings */
+#define VIDEO_CGA_STR           "CGA (4-color)"
+#define VIDEO_CGA_COMP_STR      "CGA Composite (16-color artifacting)"
+#define VIDEO_EGA_STR           "EGA (16-color)"
+#define VIDEO_VGA_STR           "VGA (256-color)"
+
+/* video mode status keys: as referenced in ini */
+#define VIDEO_CGA_KEY           "cga"
+#define VIDEO_CGA_COMP_KEY      "cgacomp"
+#define VIDEO_EGA_KEY           "ega"
+#define VIDEO_VGA_KEY           "vga"
 
 
 /* function prototypes */
