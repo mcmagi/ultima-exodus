@@ -34,6 +34,7 @@ DirList *list_dir(const File *file, const char *suffix)
 		file_error(file, "Could not open directory");
 
 	list = malloc(sizeof(DirList));
+	list->size = 0;
 
 	/* count number of files in directory */
 	while ((dir = readdir(dp)) != NULL)

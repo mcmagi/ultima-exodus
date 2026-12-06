@@ -46,23 +46,41 @@ BOOL has_cloud_saves()
 File * find_src_cloud_file(const char *filename)
 {
 	const char *searchdirs[] = {CLOUD_SAVES_DIR, CURRENT_DIR};
+	File *f;				/* file (owned, moved) */
 
 	if (has_cloud_saves())
 	{
-		/* when cloud saves are prefer loading from cloud saves dir; fallback to current dir */
-		return find_file(filename, searchdirs, 2);
+		/* when cloud saves are detected, prefer loading from cloud saves dir;
+		 * fallback to current dir */
+		f = find_file(filename, searchdirs, 2);
 	}
-	return stat_file(filename);
+	else
+	{
+		f = stat_file(filename);
+	}
+
+	if (DEBUG)
+		printf("find_src_cloud_file: %s\n", f->filename);
+	return f;
 }
 
 File * find_dest_cloud_file(const char *filename)
 {
 	char fullpath[BUFSIZ];
+	File *f;				/* file (owned, moved) */
+
 	if (has_cloud_saves())
 	{
 		/* when cloud saves are detected always save config to cloud saves dir */
 		concat_path(fullpath, CLOUD_SAVES_DIR, filename);
-		stat_file(fullpath);
+		f = stat_file(fullpath);
 	}
-	return stat_file(filename);
+	else
+	{
+		f = stat_file(filename);
+	}
+
+	if (DEBUG)
+		printf("find_dest_cloud_file: %s\n", f->filename);
+	return f;
 }

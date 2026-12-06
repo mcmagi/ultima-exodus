@@ -77,7 +77,7 @@ const OptionValue option_menu(const List *list, const OptionValue selected, cons
 				i+1, o->name);
 		}
 		printf("\n  %c - %s\n", MAIN_MENU_OPT, MENU_MAIN_MENU_STR);
-		printf("\n  %s: ", MENU_OPTION_STR);
+		printf("\n  %s ", MENU_OPTION_STR);
 
 		option = get_option();
 		option_valid = (option > 0 && option <= list->size && option < 10) || option == MAIN_MENU_OPT;

@@ -126,7 +126,7 @@ void get_cfg_data(File *file, unsigned char *data)
 
 void save_cfg_data(File *file, const unsigned char *data)
 {
-	if (file->newfile)
+	if (file->fp == NULL)
 	{
 		/* open the file */
 		open_file(file, OVERWRITE_MODE);

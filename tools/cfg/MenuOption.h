@@ -46,7 +46,7 @@ MenuOption * create_menu_option(const OptionValue value, const char *name);
 /**
  * Prints an option menu for the specified list.
  * @param list List of options
- * @param selectedValue Selected value (matching MenuOption->value)
+ * @param selected Selected value (matching MenuOption->value)
  * @param menuName Name of the menu
  * @param subMenuName Name of the sub-menu
  * @return New selected value

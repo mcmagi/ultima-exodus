@@ -241,7 +241,7 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 {
 	int prefix_len;				/* ini key prefix length */
-	char ini_key[32];			/* rollback ini key */
+	char ini_key[64];			/* rollback ini key */
 	const char *rollback;		/* rollback patch filenames (reference) */
 	File *patch = NULL;			/* patch file (owned) */
 
@@ -249,7 +249,7 @@ void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 	prefix_len = strlen(INI_KEY_ROLLBACK);
 	strcpy(ini_key, INI_KEY_ROLLBACK);
 	if (r->applied != NULL)
-		strcpy(&ini_key[prefix_len], r->applied->filename);
+		strcpy(&ini_key[prefix_len], r->applied->basename);
 	else
 		strcpy(&ini_key[prefix_len], INI_KEY_NONE);
 
@@ -266,7 +266,7 @@ void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 		printf("Found patch %s\n", patch->filename);
 	verify_patch_header(patch);
 
-	/* if rollback patch is applied, set it a latest applied */
+	/* if rollback patch is applied, set it as latest applied */
 	if (is_patch_applied(patch, r->dir, FALSE))
 	{
 		close_file(r->applied);
