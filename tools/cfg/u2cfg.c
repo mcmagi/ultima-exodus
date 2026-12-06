@@ -18,6 +18,7 @@
 #include "List.h"				/* List */
 #include "IniCfg.h"				/* IniCfg */
 #include "menuutil.h"			/* clear_screen */
+#include "cloudsave.h"			/* has_cloud_save */
 #include "debug.h"
 
 
@@ -27,11 +28,11 @@ int main(int argc, const char *argv[])
 	BOOL gen_defaults = FALSE;		/* flag to generate defaults only */
 	int option;						/* option */
 	OptionValue subOption;			/* sub menu option */
-	File *file = NULL;				/* Config file pointer (owned) */
-	IniCfg *iniCfg = NULL;			/* Ini option data (owned) */
-	List *videoList = NULL;			/* video driver list (owned) */
-	List *themeList = NULL;			/* theme list (owned) */
-	List *modList = NULL;			/* mod list (owned) */
+	File *file;						/* Config file pointer (owned) */
+	IniCfg *iniCfg;					/* Ini option data (owned) */
+	List *videoList;				/* video driver list (owned) */
+	List *themeList;				/* theme list (owned) */
+	List *modList;					/* mod list (owned) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
@@ -48,7 +49,7 @@ int main(int argc, const char *argv[])
 	}
 
 	/* get file structure, then get data from it */
-	file = find_src_cfg_file(CFG);
+	file = find_src_cloud_file(CFG);
 	cfg = get_u2cfg(file, gen_defaults);
 	close_file(file);
 
@@ -109,7 +110,7 @@ int main(int argc, const char *argv[])
 				break;
 
 			case SAVE_QUIT_OPT:
-				file = find_dest_cfg_file(CFG);
+				file = find_dest_cloud_file(CFG);
 				save_u2cfg(file, cfg);
 				close_file(file);
 				option = QUIT_OPT;

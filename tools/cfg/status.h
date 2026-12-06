@@ -39,14 +39,7 @@
 #define OFF                     0x00
 #define ON                      0x01
 
-/* cloud saves support */
-#define CLOUD_SAVES_DIR 		"cloud_saves"
-#define CURRENT_DIR				"."
-
 /* function prototypes */
-BOOL has_cloud_saves();
-File * find_src_cfg_file(const char *filename);
-File * find_dest_cfg_file(const char *filename);
 int get_status(const unsigned char data[], int index);
 BOOL get_status_bool(const unsigned char data[], int index);
 void get_status_str(const unsigned char data[], int index, char *str, int len);

@@ -3,12 +3,14 @@ include ${ROOT}/Makefile.include
 
 HEADERS=${COMMON}/File.h ${COMMON}/DirList.h ${COMMON}/gendefs.h ${COMMON}/option.h \
 		${COMMON}/IniCfg.h ${COMMON}/filepath.h ${COMMON}/stringutil.h \
-		${COMMON}/List.h ${COMMON}/menuutil.h ${COMMON}/debug.h
+		${COMMON}/List.h ${COMMON}/menuutil.h ${COMMON}/cloudsave.h \
+		${COMMON}/debug.h
 CFG_HEADERS=cfg.h status.h MenuOption.h themes.h mods.h video.h
 
 LIBS=${COMMON_LIB}/File.o ${COMMON_LIB}/DirList.o ${COMMON_LIB}/option.o \
 		${COMMON_LIB}/IniCfg.o ${COMMON_LIB}/stringutil.o ${COMMON_LIB}/filepath.o \
-		${COMMON_LIB}/List.o ${COMMON_LIB}/menuutil.o ${COMMON_LIB}/debug.o
+		${COMMON_LIB}/List.o ${COMMON_LIB}/menuutil.o ${COMMON_LIB}/cloudsave.o \
+		${COMMON_LIB}/debug.o
 CFG_LIBS=${CFG_LIB}/status.o ${CFG_LIB}/MenuOption.o ${CFG_LIB}/mods.o ${CFG_LIB}/themes.o \
 		${CFG_LIB}/video.o
 

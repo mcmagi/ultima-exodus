@@ -2,7 +2,6 @@
 
 
 #include <stdio.h>			/* printf, BUFSIZ */
-#include <stdlib.h>			/* NULL, exit */
 #include <string.h>			/* strcpy */
 
 #include "u5cfg.h"				/* defs for u5cfg program */
@@ -13,6 +12,7 @@
 #include "option.h"				/* option functions */
 #include "File.h"				/* file handling */
 #include "menuutil.h"			/* clear_screen */
+#include "cloudsave.h"			/* has_cloud_save */
 #include "debug.h"
 
 
@@ -30,7 +30,7 @@ int main(int argc, const char *argv[])
 		DEBUG = TRUE;
 
 	/* get file structure, then get data from it */
-	file = find_src_cfg_file(CFG);
+	file = find_src_cloud_file(CFG);
 	cfg = get_u5cfg(file, gen_defaults);
 	close_file(file);
 
@@ -52,7 +52,7 @@ int main(int argc, const char *argv[])
 			    break;
 
 			case SAVE_QUIT_OPT:
-				file = find_dest_cfg_file(CFG);
+				file = find_dest_cloud_file(CFG);
 			    save_u5cfg(file, cfg);
 				close_file(file);
 			    option = QUIT_OPT;
