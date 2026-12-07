@@ -2,8 +2,8 @@
 #define _STATUS_H
 
 
-#include	"gendefs.h"			/* BOOL */
-#include	"File.h"			/* File */
+#include "../common/gendefs.h"		/* BOOL */
+#include "../common/File.h"			/* File */
 
 
 /* data indexes */
@@ -16,7 +16,7 @@
 #define U5_NONE_INDEX           4
 #define GAMEPLAY_FIXES_INDEX    5
 #define SFX_INDEX               6
-#define EXTRA_INDEX             7
+#define SAVE_FOLDER_INDEX       7
 #define THEME_INDEX             8
 #define MOD_INDEX               11
 

@@ -2,11 +2,12 @@
 #define _U2CFG_H
 
 
-#include "cfg.h"
-#include "status.h"			/* status functions, indices and values */
-#include "gendefs.h"		/* BOOL */
-#include "File.h"			/* File */
-#include "List.h"			/* List */
+#include "status.h"					/* status functions, indices and values */
+
+#include "../common/gendefs.h"		/* BOOL */
+#include "../common/File.h"			/* File */
+#include "../common/IniCfg.h"		/* IniCfg */
+#include "../common/List.h"			/* List */
 
 
 /* menu options */
@@ -17,6 +18,7 @@
 #define FRAMELIMITER_OPT        4
 #define GAMEPLAY_FIXES_OPT      5
 #define MOD_OPT                 6
+#define	SAVE_FOLDER_OPT         7
 
 /* u2 config */
 #define CFG                     "U2.CFG"
@@ -33,20 +35,22 @@ struct u2cfg {
 	BOOL enhanced_ui;
 	int gameplay_fixes;
 	int sfx;
-	char mod[MOD_SZ+1];;
+	BOOL save_folder;
+	char mod[MOD_SZ+1];
 };
 
 
 /* function prototypes */
 
 /**
- * Displays the main config menu.
+ * Gets the options for the main config menu.
+ * @param cfg Current config selections
+ * @param iniCfg Ini config
  * @param themeList List of themes for current video mode
  * @param modList List of mods
- * @param cfg Current config selections
  * @return Selected menu option
  */
-List * get_main_menu_options(const List *themeList, const List *modList, struct u2cfg cfg);
+List * get_main_menu_options(struct u2cfg cfg, const IniCfg *iniCfg, const List *themeList, const List *modList);
 
 /**
  * Initializes config data with default values.

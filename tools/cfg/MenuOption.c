@@ -5,18 +5,21 @@
  * Created on November 26, 2026, 3:05 AM
  */
 
-#include <stdio.h>				/* printf */
-#include <stdlib.h>				/* NULL, malloc, free */
-#include <string.h>				/* strcmp */
+#include <stdio.h>					/* printf */
+#include <stdlib.h>					/* NULL, malloc, free */
+#include <string.h>					/* strcmp */
 
-#include "cfg.h"				/* shared cfg constants */
+#include "cfg.h"					/* shared cfg constants */
 #include "MenuOption.h"
+
+#include "mods.h"
 #include "../common/gendefs.h"
-#include "../common/option.h"				/* option functions */
-#include "../common/menuutil.h"			/* clear_screen */
-#include "../common/List.h"               /* List */
-#include "../common/stringutil.h"			/* strclone */
-#include "../common/cloudsave.h"			/* get_cloud_provider */
+#include "../common/option.h"		/* option functions */
+#include "../common/menuutil.h"		/* clear_screen */
+#include "../common/IniCfg.h"		/* IniCfg */
+#include "../common/List.h"			/* List */
+#include "../common/stringutil.h"	/* strclone */
+#include "../common/cloudsave.h"	/* get_cloud_provider */
 #include "../common/debug.h"
 
 
@@ -65,7 +68,7 @@ int main_menu(const List *list, const char *menuName)
 {
 	int i;							/* loop counter */
 	int option;						/* inputted option */
-	BOOL option_valid = FALSE;		/* option validation result */
+	BOOL option_valid;				/* option validation result */
 	const MainMenuOption *o;		/* (reference) */
 
 	do
@@ -81,20 +84,23 @@ int main_menu(const List *list, const char *menuName)
 			o = (MainMenuOption *) list->entries[i];
 
 			if (o->option >= 0 && o->option < 10) /* 1-9 numeric */
-				printf("%d - %-15s %s\n", o->option, o->name, o->value);
+				printf("%d - %-20s %s\n", o->option, o->name, o->value);
 			else if (o->option < 0) /* negative, unselectable */
-				printf("    %-15s %s\n", o->name, o->value);
+				printf("    %-20s %s\n", o->name, o->value);
 			else /* character */
-				printf("%c - %-15s %s\n", o->option, o->name, o->value);
+				printf("%c - %-20s %s\n", o->option, o->name, o->value);
 		}
 
 		printf("\n");
 
 		if (get_cloud_provider() != CLOUD_TYPE_NONE)
 		{
-			printf("    %-15s %s\n", MENU_CLOUD_PROVIDER_STR, get_cloud_provider_str());
-			printf("    %-15s %s\n", MENU_CLOUD_SAVES_STR,
-				has_cloud_saves() ? SUPPORTED_STR : NOT_SUPPORTED_STR);
+			printf("    %-20s %s\n", MENU_CLOUD_PROVIDER_STR, get_cloud_provider_str());
+			printf("    %-20s %s\n", MENU_CLOUD_SAVES_STR,
+				! has_cloud_saves() ? NOT_SUPPORTED_STR :
+				get_cloud_provider() == CLOUD_TYPE_STEAM ? SUPPORTED_STEAM_STR :
+				SUPPORTED_STR);
+			printf("\n");
 		}
 		printf("%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
 		printf("%c - %s\n", QUIT_OPT, MENU_QUIT_STR);
@@ -112,7 +118,6 @@ int main_menu(const List *list, const char *menuName)
 		option_valid = option_valid || option == SAVE_QUIT_OPT || option == QUIT_OPT;
 		if (! option_valid)
 			printf("\nInvalid option!\n");
-
 	}
 	while (! option_valid);
 
@@ -123,16 +128,16 @@ const OptionValue option_menu(const List *list, const OptionValue selected, cons
 {
 	int i;							/* loop counter */
 	int option;						/* inputted option */
-	BOOL option_valid = FALSE;		/* option validation result */
-	const MenuOption *o = NULL;			/* option entry (reference) */
-	BOOL isSelected;					/* option selected */
+	BOOL option_valid;				/* option validation result */
+	const MenuOption *o;			/* option entry (reference) */
+	BOOL isSelected;				/* option selected */
 
 	do
 	{
 		if (! DEBUG)
 			clear_screen();
 
-		printf("\n%s %s - %s\n\n", menuName, MENU_CONFIG_STR, subMenuName);
+		printf("%s %s - %s\n\n", menuName, MENU_CONFIG_STR, subMenuName);
 
 		/* print all entries */
 		for (i = 0; i < list->size && i < 10; i++)
@@ -155,7 +160,6 @@ const OptionValue option_menu(const List *list, const OptionValue selected, cons
 			printf("\nInvalid option!\n");
 	}
 	while (! option_valid);
-
 
 	/* resolve selection to theme id */
 	if (option != MAIN_MENU_OPT)
@@ -217,3 +221,77 @@ void free_menu_options(List *list)
 
 	list_free(list);
 }
+
+int show_save_folder_confirmation(const IniCfg *iniCfg, const char *menuName, BOOL enabled)
+{
+	int option;						/* inputted option */
+	BOOL option_valid;				/* option validation result */
+	const char *modKey;				/* default mod key (reference) */
+	const char *modName;			/* default mod name (reference) */
+	const char *saveFolder;			/* default mod save folder (reference) */
+	StrList *saveFileList;			/* list of save files for mod (owned, freed) */
+	char *saveFileStr;				/* joined string of save files (owned, freed) */
+
+	/* get mod & save folder data */
+	modKey = get_default_mod(iniCfg);
+	modName = get_mod_name(iniCfg, modKey);
+	saveFolder = get_save_folder(iniCfg, modKey);
+
+	/* get save file data */
+	saveFileList = get_save_files(iniCfg);
+	saveFileStr = join(saveFileList, ", ");
+
+	do
+	{
+		if (! DEBUG)
+			clear_screen();
+
+		printf("%s %s - %s\n\n", menuName, MENU_CONFIG_STR, MENU_SAVE_FOLDER_CONFIG_STR);
+		printf("*** WARNING ***\n\n");
+		/* temp: 80 column guidepost */
+		/*printf("----------------------------------------"
+			   "----------------------------------------\n\n");*/
+
+		printf("This option moves the saved game location for '%s'\n", modName);
+		if (enabled)
+			printf("from the '%s' subfolder to the main game folder.\n", saveFolder);
+		else
+			printf("from the main game folder to the '%s' subfolder.\n", saveFolder);
+		printf("\n");
+
+		// TODO: can we check and do the copy?
+		printf("* Existing saves: You must manually copy your save files %s\n",
+			enabled ? "out of" : "into");
+		printf("  '%s' to keep your progress. Skip this if starting a new game.\n", saveFolder);
+		printf("  Files: %s\n", saveFileStr);
+
+		printf("* Cloud saves: Subfolder saves do NOT sync to Steam Cloud (not recommended\n");
+		printf("  for Steam users). GOG Cloud Saves remain supported.\n\n");
+		if (get_cloud_provider() != CLOUD_TYPE_NONE)
+		{
+			printf("    %-20s %s\n", MENU_CLOUD_PROVIDER_STR, get_cloud_provider_str());
+			printf("    %-20s %s\n", MENU_CLOUD_SAVES_STR,
+				! has_cloud_saves() ? NOT_SUPPORTED_STR :
+				get_cloud_provider() == CLOUD_TYPE_STEAM ? SUPPORTED_STEAM_STR :
+				SUPPORTED_STR);
+			printf("\n");
+		}
+
+		printf("NOTE: Custom scenarios always use subfolders to prevent save conflicts\n");
+		printf("with the main game.\n");
+
+		printf("\n  %s ", MENU_CONTINUE_STR);
+
+		option = get_option();
+		option_valid = option == YES_OPT || option == NO_OPT;
+		if (! option_valid)
+			printf("\nInvalid option!\n");
+	}
+	while (! option_valid);
+
+	free(saveFileList);
+	free(saveFileStr);
+
+	return option;
+}
+

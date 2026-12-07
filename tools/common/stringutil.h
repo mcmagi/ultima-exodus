@@ -48,5 +48,20 @@ char * strclone(const char *str);
  */
 char * strtoupper(char *str);
 
-#endif /* _STRINGUTIL_H */
+/**
+ * Concatenates two strings into a new string.
+ * @param a String a
+ * @param b String b
+ * @return New string (moved)
+ */
+char * strconcat(const char *a, const char *b);
 
+/**
+ * Concatenates two strings into a new string.
+ * @param list List of strings
+ * @param delim Join delimiter
+ * @return New string (moved)
+ */
+char * join(const StrList *list, const char *delim);
+
+#endif /* _STRINGUTIL_H */

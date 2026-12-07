@@ -1,11 +1,12 @@
 /* status.c */
 
 
-#include <stdio.h>			/* printf */
+#include <stdio.h>					/* printf */
 
-#include "status.h"			/* status functions, indices and values */
-#include "gendefs.h"		/* general use defs */
-#include "File.h"			/* file handling */
+#include "status.h"					/* status functions, indices and values */
+
+#include "../common/gendefs.h"		/* BOOL */
+#include "../common/File.h"			/* File */
 
 
 /*

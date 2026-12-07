@@ -1,23 +1,24 @@
 /* u3cfg.c */
 
 
-#include <stdio.h>				/* printf, sprintf, BUFSIZ */
-#include <stdlib.h>				/* NULL, exit */
-#include <string.h>				/* strcmp, strcpy */
+#include <stdio.h>					/* printf, sprintf, BUFSIZ */
+#include <stdlib.h>					/* NULL, exit */
+#include <string.h>					/* strcmp, strcpy */
 
-#include "u3cfg.h"				/* defs for u3cfg program */
-#include "cfg.h"				/* shared cfg menu constants */
-#include "status.h"				/* status functions, indices and values */
-#include "gendefs.h"			/* general use defs */
-#include "MenuOption.h"			/* MenuOption, option_menu */
-#include "video.h"				/* video menu functions */
-#include "mods.h"				/* mod menu functions */
-#include "themes.h"				/* theme menu functions */
-#include "File.h"				/* file handling */
-#include "List.h"				/* List */
-#include "IniCfg.h"				/* IniCfg */
-#include "cloudsave.h"			/* find_cloud_file */
-#include "debug.h"
+#include "u3cfg.h"					/* defs for u3cfg program */
+#include "cfg.h"					/* shared cfg menu constants */
+#include "status.h"					/* status functions, indices and values */
+#include "MenuOption.h"				/* MenuOption, option_menu */
+#include "video.h"					/* video menu functions */
+#include "mods.h"					/* mod menu functions */
+#include "themes.h"					/* theme menu functions */
+
+#include "../common/gendefs.h"		/* BOOL, MATCH */
+#include "../common/File.h"			/* file handling */
+#include "../common/List.h"			/* List */
+#include "../common/IniCfg.h"		/* IniCfg */
+#include "../common/cloudsave.h"	/* find_cloud_file */
+#include "../common/debug.h"
 
 
 int main(int argc, const char *argv[])
@@ -25,6 +26,7 @@ int main(int argc, const char *argv[])
 	struct u3cfg cfg;
 	BOOL gen_defaults = FALSE;		/* flag to generate defaults only */
 	int option;						/* option */
+	int confirmation;				/* confirmation option */
 	OptionValue subOption;			/* sub menu option */
 	File *file;						/* Config file pointer (owned) */
 	IniCfg *iniCfg;					/* Ini option data (owned) */
@@ -54,14 +56,14 @@ int main(int argc, const char *argv[])
 
 	videoList = get_video_options(iniCfg);
 	themeList = get_theme_options(iniCfg, DATA_PATH, cfg.video);
-	modList = get_mod_options(iniCfg, DATA_PATH);
+	modList = get_mod_options(iniCfg);
 
 	do
 	{
 		if (! gen_defaults)
 		{
 			/* get user selection */
-			mainMenuList = get_main_menu_options(themeList, modList, cfg);
+			mainMenuList = get_main_menu_options(cfg, iniCfg, themeList, modList);
 			option = main_menu(mainMenuList, U3UP_STR);
 			free_main_menu_options(mainMenuList);
 		}
@@ -129,6 +131,13 @@ int main(int argc, const char *argv[])
 					cfg.sfx = SFX_ORIG;
 				break;
 
+			case SAVE_FOLDER_OPT:
+				confirmation = show_save_folder_confirmation(
+					iniCfg, U3UP_STR, cfg.save_folder);
+				if (confirmation == YES_OPT)
+					cfg.save_folder = ! cfg.save_folder;
+				break;
+
 			case SAVE_QUIT_OPT:
 				file = find_cloud_file(CFG);
 				save_u3cfg(file, cfg);
@@ -148,10 +157,12 @@ int main(int argc, const char *argv[])
 	return SUCCESS;
 }
 
-List * get_main_menu_options(const List *themeList, const List *modList, struct u3cfg cfg)
+List * get_main_menu_options(struct u3cfg cfg, const IniCfg *iniCfg, const List *themeList, const List *modList)
 {
-	const MenuOption *o;	/* selected theme option (reference) */
-	List *list;				/* owned, returned */
+	const MenuOption *o;		/* selected theme option (reference) */
+	List *list;					/* menu option list (owned, returned) */
+	char *saveFolderStr;		/* (owned, freed) */
+
 	list = list_create();
 
 	/* video & themes */
@@ -159,7 +170,8 @@ List * get_main_menu_options(const List *themeList, const List *modList, struct 
 		get_video_str(cfg.video)));
 	o = get_selected_menu_option(themeList, as_str_option(cfg.theme));
 	list_add(list, create_main_menu_option(
-		themeList->size >= 2 ? THEME_OPT : NO_OPT,
+		/* only changeable if there's at least 2 themes */
+		themeList->size >= 2 ? THEME_OPT : HIDE_OPT,
 		MENU_THEME_STR,
 		o == NULL ? cfg.theme : o->name));
 
@@ -186,9 +198,26 @@ List * get_main_menu_options(const List *themeList, const List *modList, struct 
 	/* mods */
 	o = get_selected_menu_option(modList, as_str_option(cfg.mod));
 	list_add(list, create_main_menu_option(
-		modList->size >= 2 ? MOD_OPT : NO_OPT,
+		/* only changeable if there's at least 2 mods */
+		modList->size >= 2 ? MOD_OPT : HIDE_OPT,
 		MENU_MODS_STR,
 		o == NULL ? cfg.mod : o->name));
+
+	/* save folder */
+	if (! is_default_mod(iniCfg, o->value.data.str))
+	{
+		/* show custom mod's save folder only if one is selected */
+		saveFolderStr = get_save_folder_option_str(iniCfg, o->value.data.str, cfg.save_folder);
+		list_add(list, create_main_menu_option(
+			/* cannot change save folder of custom mods */
+			HIDE_OPT, MENU_MOD_SAVE_FOLDER_STR, saveFolderStr));
+	}
+	/* always show save folder of main scenario */
+	o = get_selected_menu_option(modList, as_str_option(get_default_mod(iniCfg)));
+	saveFolderStr = get_save_folder_option_str(iniCfg, o->value.data.str, cfg.save_folder);
+	list_add(list, create_main_menu_option(
+		SAVE_FOLDER_OPT, MENU_SAVE_FOLDER_STR, saveFolderStr));
+	free(saveFolderStr);
 
 	return list;
 }
@@ -202,7 +231,7 @@ void set_defaults(unsigned char data[])
 	data[U3_MOONS_INDEX] = ON;
 	data[GAMEPLAY_FIXES_INDEX] = ON;
 	data[SFX_INDEX] = SFX_TIMED;
-	data[EXTRA_INDEX] = OFF;
+	data[SAVE_FOLDER_INDEX] = OFF;
 	data[THEME_INDEX] = '\0';
 	strcpy(&data[MOD_INDEX], MOD_DEFAULT);
 }
@@ -229,6 +258,7 @@ struct u3cfg get_u3cfg(File *file, BOOL gen_defaults)
 	cfg.moon_phases = get_status_bool(data, U3_MOONS_INDEX);
 	cfg.gameplay_fixes = get_status_bool(data, GAMEPLAY_FIXES_INDEX);
 	cfg.sfx = get_status(data, SFX_INDEX);
+	cfg.save_folder = get_status(data, SAVE_FOLDER_INDEX);
 	get_status_str(data, MOD_INDEX, cfg.mod, MOD_SZ);
 	cfg.mod[MOD_SZ] = '\0';
 
@@ -247,7 +277,7 @@ void save_u3cfg(File *file, struct u3cfg cfg)
 	set_status_bool(data, U3_MOONS_INDEX, cfg.moon_phases);
 	set_status(data, GAMEPLAY_FIXES_INDEX, cfg.gameplay_fixes);
 	set_status(data, SFX_INDEX, cfg.sfx);
-	set_status(data, EXTRA_INDEX, OFF);
+	set_status(data, SAVE_FOLDER_INDEX, cfg.save_folder);
 	set_status_str(data, THEME_INDEX, cfg.theme, THEME_SZ);
 	set_status_str(data, MOD_INDEX, cfg.mod, MOD_SZ);
 

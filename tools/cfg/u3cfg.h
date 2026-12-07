@@ -2,11 +2,12 @@
 #define _U3CFG_H
 
 
-#include "cfg.h"
-#include "status.h"			/* status functions, indices and values */
-#include "gendefs.h"		/* BOOL */
-#include "File.h"			/* File */
-#include "List.h"			/* List */
+#include "status.h"					/* status functions, indices and values */
+
+#include "../common/gendefs.h"		/* BOOL */
+#include "../common/File.h"			/* File */
+#include "../common/IniCfg.h"		/* IniCfg */
+#include "../common/List.h"			/* List */
 
 
 /* menu options */
@@ -20,6 +21,7 @@
 #define	MOON_PHASE_OPT          7
 #define	GAMEPLAY_FIXES_OPT      8
 #define	MOD_OPT                 9
+#define	SAVE_FOLDER_OPT         'A'
 
 /* u3 config */
 #define	CFG                     "U3.CFG"
@@ -36,6 +38,7 @@ struct u3cfg {
 	BOOL moon_phases;
 	BOOL gameplay_fixes;
 	int sfx;
+	BOOL save_folder;
 	char mod[MOD_SZ+1];;
 };
 
@@ -43,12 +46,13 @@ struct u3cfg {
 
 /**
  * Gets the options for the main config menu.
+ * @param cfg Current config selections
+ * @param iniCfg Ini config
  * @param themeList List of themes for current video mode
  * @param modList List of mods
- * @param cfg Current config selections
  * @return List of main menu options
  */
-List * get_main_menu_options(const List *themeList, const List *modList, struct u3cfg cfg);
+List * get_main_menu_options(struct u3cfg cfg, const IniCfg *iniCfg, const List *themeList, const List *modList);
 
 /**
  * Initializes config data with default values.

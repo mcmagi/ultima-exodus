@@ -7,6 +7,8 @@
 
 #include "stringutil.h"
 
+#include "gendefs.h"
+
 #define LIST_SIZE_INC	10
 
 char * substring(const char *line, int start, int end)
@@ -73,9 +75,9 @@ StrList * split(const char *line)
 	int currentSize = 10;
 
 	/* create strlist for return */
-	list = malloc(sizeof(StrList));
+	list = (StrList *) malloc(sizeof(StrList));
 	list->size = 0;
-	list->entries = malloc(sizeof(char *) * currentSize);
+	list->entries = (char **) malloc(sizeof(char *) * currentSize);
 
 	do
 	{
@@ -126,7 +128,7 @@ char * strclone(const char *str)
 
 	/* reserve space for new string */
 	len = strlen(str);
-	newstr = malloc(sizeof(char) * (len+1));
+	newstr = (char *) malloc(sizeof(char) * (len+1));
 
 	/* copy and return */
 	strcpy(newstr, str);
@@ -140,4 +142,41 @@ char * strtoupper(char *str)
 	for (i = 0; i < len; i++)
 		str[i] = toupper(str[i]);
 	return str;
+}
+
+char * strconcat(const char *a, const char *b)
+{
+	int len = 0;
+	char *newstr;
+
+	len += strlen(a);
+	len += strlen(b);
+	newstr = (char *) malloc(sizeof(char) * (len+1));
+	strcpy(newstr, a);
+	strcat(newstr, b);
+	return newstr;
+}
+
+char * join(const StrList *list, const char *delim)
+{
+	int i;
+	int len = 0;
+	char *newstr;
+
+	/* first compute final size */
+	for (i = 0; i < list->size; i++)
+		len += strlen(list->entries[i]);
+	len += strlen(delim) * (list->size - 1);
+
+	/* copy into new string with delimiters */
+	newstr = (char *) malloc(sizeof(char) * (len+1));
+	strcpy(newstr, EMPTY_STR);
+	for (i = 0; i < list->size; i++)
+	{
+		if (i > 0)
+			strcat(newstr, delim);
+		strcat(newstr, list->entries[i]);
+	}
+
+	return newstr;
 }

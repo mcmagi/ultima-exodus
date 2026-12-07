@@ -6,8 +6,8 @@
 #define _CFG_H
 
 /* command line options */
-#define OPT_GEN_DEFAULTS		"--gen-defaults"
-#define OPT_VERBOSE				"-v"
+#define OPT_GEN_DEFAULTS        "--gen-defaults"
+#define OPT_VERBOSE             "-v"
 
 /* upgrade strings */
 #define U2UP_STR                "U2 Upgrade"
@@ -26,25 +26,31 @@
 #define SFX_TIMED_STR           "Constant Speed (Timed)"
 #define DETECTED_STR            "Detected"
 #define SUPPORTED_STR           "Supported"
+#define SUPPORTED_STEAM_STR     "Supported (Except Mods)"
 #define NOT_SUPPORTED_STR       "Not Supported"
-#define SAVE_DIR_ROOT_STR       "Game folder (Original)"
-#define SAVE_DIR_PLAYER_U2_STR  "PLAYER.U2 subfolder"
-#define SAVE_DIR_PLAYER_U3_STR  "PLAYER.U3 subfolder"
+#define SAVE_FOLDER_ROOT_STR    "Game folder "
+#define SAVE_FOLDER_STEAM_STR   "(Recommended for Steam)"
+#define SAVE_FOLDER_OTHER_STR   "(Original behavior)"
+#define SAVE_SUBFOLDER_STR      "Subfolder: "
+#define SAVE_MOD_SUBFOLDER_STR  "Mod Subfolder: "
 
 /* shared menu options */
-#define NO_OPT					(-1)
+#define HIDE_OPT                (-1)
 #define SAVE_QUIT_OPT           'S'
 #define QUIT_OPT                'Q'
 #define MAIN_MENU_OPT           'M'
+#define YES_OPT                 'Y'
+#define NO_OPT                  'N'
 
 /* menu headers */
 #define MENU_CONFIG_STR         "Configuration"
 #define MENU_VIDEO_CONFIG_STR   "Video Mode"
 #define MENU_THEMES_CONFIG_STR  "Themes"
 #define MENU_MODS_CONFIG_STR    "Scenario Mods"
+#define MENU_SAVE_FOLDER_CONFIG_STR "Save Folder"
 
 /* menu options */
-#define MENU_CLOUD_PROVIDER_STR "Cloud Provider:"
+#define MENU_CLOUD_PROVIDER_STR "Detected Provider:"
 #define MENU_CLOUD_SAVES_STR    "Cloud Saves:"
 #define MENU_VIDEO_STR          "Video:"
 #define MENU_MUSIC_STR          "Music:"
@@ -56,10 +62,12 @@
 #define MENU_U3_GAMEPLAY_STR    "Gameplay Fixes:"
 #define MENU_U3_MOON_PHASE_STR  "Moon Phases:"
 #define MENU_MODS_STR           "Scenario Mods:"
-#define MENU_SAVE_DIR_STR       "Save Folder:"
+#define MENU_SAVE_FOLDER_STR    "Main Save Folder:"
+#define MENU_MOD_SAVE_FOLDER_STR "Mod Save Folder:"
 #define MENU_SAVE_QUIT_STR      "Save & Quit"
 #define MENU_QUIT_STR           "Quit without Saving"
 #define MENU_MAIN_MENU_STR      "Return to Main Menu"
-#define MENU_OPTION_STR         "option:"
+#define MENU_OPTION_STR         "Option:"
+#define MENU_CONTINUE_STR       "Continue (Y/N)?"
 
 #endif

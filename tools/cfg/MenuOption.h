@@ -10,6 +10,7 @@
 
 #include "../common/gendefs.h"			/* BOOL */
 #include "../common/List.h"				/* List */
+#include "../common/IniCfg.h"			/* IniCfg */
 
 typedef struct {
 	BOOL numeric;
@@ -96,6 +97,15 @@ void free_main_menu_options(List *list);
  * @param list List of MenuOptions
  */
 void free_menu_options(List *list);
+
+/**
+ * Shows the confirmation prompt when moving the save folder.
+ * @param iniCfg Ini config
+ * @param menuName Menu name
+ * @param enabled Whether subfolders are enabled
+ * @return Selected option (Y/N)
+ */
+int show_save_folder_confirmation(const IniCfg *iniCfg, const char *menuName, BOOL enabled);
 
 
 #endif //_MENU_OPTION_H
