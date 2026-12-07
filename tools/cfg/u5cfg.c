@@ -9,11 +9,11 @@
 #include "status.h"				/* status functions, indices and values */
 #include "gendefs.h"			/* general use defs */
 #include "video.h"				/* video mode status values */
-#include "option.h"				/* option functions */
 #include "File.h"				/* file handling */
-#include "menuutil.h"			/* clear_screen */
-#include "cloudsave.h"			/* has_cloud_save */
+#include "List.h"				/* List */
+#include "cloudsave.h"			/* find_cloud_file */
 #include "debug.h"
+#include "MenuOption.h"
 
 
 int main(int argc, const char *argv[])
@@ -22,6 +22,7 @@ int main(int argc, const char *argv[])
 	int option;						/* option */
 	File *file;						/* File pointer */
 	BOOL gen_defaults = FALSE;		/* flag to generate defaults only */
+	List *mainMenuList;				/* main menu list (owned) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
@@ -37,8 +38,12 @@ int main(int argc, const char *argv[])
 	do
 	{
 		if (! gen_defaults)
+		{
 			/* get user selection */
-			option = menu(cfg);
+			mainMenuList = get_main_menu_options(cfg);
+			option = main_menu(mainMenuList, U5UP_STR);
+			free_main_menu_options(mainMenuList);
+		}
 		else
 			option = SAVE_QUIT_OPT;
 
@@ -52,7 +57,7 @@ int main(int argc, const char *argv[])
 			    break;
 
 			case SAVE_QUIT_OPT:
-				file = stat_file(CFG);
+				file = find_cloud_file(CFG);
 			    save_u5cfg(file, cfg);
 				close_file(file);
 			    option = QUIT_OPT;
@@ -64,33 +69,18 @@ int main(int argc, const char *argv[])
 	return SUCCESS;
 }
 
-
-int menu(struct u5cfg cfg)
+List * get_main_menu_options(struct u5cfg cfg)
 {
-	if (! DEBUG)
-		clear_screen();
+	List *list;				/* owned, returned */
+	list = list_create();
 
-	/* print the menu */
-	printf("%s %s\n\n", U5UP_STR, MENU_CONFIG_STR);
+	/* music */
+	list_add(list, create_main_menu_option(MUSIC_OPT, MENU_MUSIC_STR,
+		cfg.music == MUSIC_NONE ? MUSIC_NONE_STR :
+		cfg.music == MUSIC_MIDI ? MUSIC_MIDI_STR :
+		EMPTY_STR));
 
-	printf("%d - %-15s %s\n", MUSIC_OPT, MENU_MUSIC_STR,
-         cfg.music == MUSIC_NONE ? MUSIC_NONE_STR :
-         cfg.music == MUSIC_MIDI ? MUSIC_MIDI_STR :
-             EMPTY_STR);
-	printf("\n");
-
-	if (get_cloud_provider() != CLOUD_TYPE_NONE)
-	{
-		printf("    %-15s %s\n", MENU_CLOUD_PROVIDER_STR, get_cloud_provider_str());
-		printf("    %-15s %s\n", MENU_CLOUD_SAVES_STR,
-			has_cloud_saves() ? SUPPORTED_STR : NOT_SUPPORTED_STR);
-	}
-	printf("%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
-	printf("%c - %s\n", QUIT_OPT, MENU_QUIT_STR);
-	printf("\n%s ", MENU_OPTION_STR);
-
-	/* get input */
-	return get_option();
+	return list;
 }
 
 void set_defaults(unsigned char data[])

@@ -6,6 +6,7 @@
 #include "status.h"			/* status functions, indices and values */
 #include "gendefs.h"		/* BOOL */
 #include "File.h"			/* File */
+#include "List.h"			/* List */
 
 
 /* menu options */
@@ -24,10 +25,11 @@ struct u5cfg {
 };
 
 /**
- * Displays the main config menu.
+ * Gets the options for the main config menu.
  * @param cfg Current config selections
- * @return Selected menu option
+ * @return List of main menu options
  */
+List * get_main_menu_options(struct u5cfg cfg);
 int menu(struct u5cfg cfg);
 
 /**

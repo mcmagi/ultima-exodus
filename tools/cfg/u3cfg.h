@@ -42,13 +42,13 @@ struct u3cfg {
 /* function prototypes */
 
 /**
- * Displays the main config menu.
+ * Gets the options for the main config menu.
  * @param themeList List of themes for current video mode
  * @param modList List of mods
  * @param cfg Current config selections
- * @return Selected menu option
+ * @return List of main menu options
  */
-int menu(const List *themeList, const List *modList, struct u3cfg cfg);
+List * get_main_menu_options(const List *themeList, const List *modList, struct u3cfg cfg);
 
 /**
  * Initializes config data with default values.

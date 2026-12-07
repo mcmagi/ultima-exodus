@@ -8,7 +8,8 @@
 #ifndef _MENU_OPTION_H
 #define _MENU_OPTION_H
 
-#include "List.h"				/* List */
+#include "../common/gendefs.h"			/* BOOL */
+#include "../common/List.h"				/* List */
 
 typedef struct {
 	BOOL numeric;
@@ -23,6 +24,12 @@ typedef struct {
 	char *name;
 } MenuOption;
 
+typedef struct {
+	int option;
+	char *name;
+	char *value;
+} MainMenuOption;
+
 /* function prototypes */
 
 /**
@@ -36,12 +43,29 @@ const OptionValue as_int_option(int value);
 const OptionValue as_str_option(const char *value);
 
 /**
+ * Creates and returns a new MainMenuOption with the specified name/value.
+ * @param option Option id (int or char)
+ * @param value Option value
+ * @param name Option name
+ * @return New MainMenuOption (moved)
+ */
+MainMenuOption * create_main_menu_option(int option, const char *name, const char *value);
+
+/**
  * Creates and returns a new MenuOption with the specified name/value.
  * @param value Option value
  * @param name Option name
  * @return New MenuOption (moved)
  */
 MenuOption * create_menu_option(const OptionValue value, const char *name);
+
+/**
+ * Prints a main menu for the specified list.
+ * @param list List of main menu options
+ * @param menuName Name of the menu
+ * @return Selected option
+ */
+int main_menu(const List *list, const char *menuName);
 
 /**
  * Prints an option menu for the specified list.
@@ -62,7 +86,13 @@ const OptionValue option_menu(const List *list, const OptionValue selected, cons
 const MenuOption * get_selected_menu_option(const List *optionList, OptionValue selected);
 
 /**
- * Frees the memory reserved by the List of theme MenuOptions.
+ * Frees the memory reserved by the List of MainMenuOptions.
+ * @param list List of MainMenuOptions
+ */
+void free_main_menu_options(List *list);
+
+/**
+ * Frees the memory reserved by the List of MenuOptions.
  * @param list List of MenuOptions
  */
 void free_menu_options(List *list);

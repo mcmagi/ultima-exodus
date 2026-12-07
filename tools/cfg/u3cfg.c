@@ -10,15 +10,13 @@
 #include "status.h"				/* status functions, indices and values */
 #include "gendefs.h"			/* general use defs */
 #include "MenuOption.h"			/* MenuOption, option_menu */
-#include "option.h"				/* option functions */
 #include "video.h"				/* video menu functions */
 #include "mods.h"				/* mod menu functions */
 #include "themes.h"				/* theme menu functions */
 #include "File.h"				/* file handling */
 #include "List.h"				/* List */
 #include "IniCfg.h"				/* IniCfg */
-#include "menuutil.h"			/* clear_screen */
-#include "cloudsave.h"			/* has_cloud_save */
+#include "cloudsave.h"			/* find_cloud_file */
 #include "debug.h"
 
 
@@ -33,6 +31,7 @@ int main(int argc, const char *argv[])
 	List *videoList;				/* video driver list (owned) */
 	List *themeList;				/* theme list (owned) */
 	List *modList;					/* mod list (owned) */
+	List *mainMenuList;				/* main menu list (owned) */
 
 	if (argc >= 2 && strcmp(argv[1], OPT_GEN_DEFAULTS) == MATCH)
 		gen_defaults = TRUE;
@@ -60,8 +59,12 @@ int main(int argc, const char *argv[])
 	do
 	{
 		if (! gen_defaults)
+		{
 			/* get user selection */
-			option = menu(themeList, modList, cfg);
+			mainMenuList = get_main_menu_options(themeList, modList, cfg);
+			option = main_menu(mainMenuList, U3UP_STR);
+			free_main_menu_options(mainMenuList);
+		}
 		else
 			option = SAVE_QUIT_OPT;
 
@@ -127,7 +130,7 @@ int main(int argc, const char *argv[])
 				break;
 
 			case SAVE_QUIT_OPT:
-				file = stat_file(CFG);
+				file = find_cloud_file(CFG);
 				save_u3cfg(file, cfg);
 				close_file(file);
 				option = QUIT_OPT;
@@ -145,71 +148,49 @@ int main(int argc, const char *argv[])
 	return SUCCESS;
 }
 
-
-int menu(const List *themeList, const List *modList, struct u3cfg cfg)
+List * get_main_menu_options(const List *themeList, const List *modList, struct u3cfg cfg)
 {
-	const MenuOption *o = NULL;			/* selected theme option (reference) */
+	const MenuOption *o;	/* selected theme option (reference) */
+	List *list;				/* owned, returned */
+	list = list_create();
 
-	if (! DEBUG)
-		clear_screen();
-
-	/* print the menu */
-	printf("%s %s\n\n", U3UP_STR, MENU_CONFIG_STR);
-
-	printf("%d - %-15s %s\n", VIDEO_OPT, MENU_VIDEO_STR, get_video_str(cfg.video));
-
+	/* video & themes */
+	list_add(list, create_main_menu_option(VIDEO_OPT, MENU_VIDEO_STR,
+		get_video_str(cfg.video)));
 	o = get_selected_menu_option(themeList, as_str_option(cfg.theme));
-	if (themeList->size >= 2)
-	{
-		printf("%d - %-15s %s\n", THEME_OPT, MENU_THEME_STR,
-			o == NULL ? cfg.theme : o->name);
-	}
-	else
-	{
-		printf("    %-15s %s\n", MENU_THEME_STR,
-			o == NULL ? cfg.theme : o->name);
-	}
+	list_add(list, create_main_menu_option(
+		themeList->size >= 2 ? THEME_OPT : NO_OPT,
+		MENU_THEME_STR,
+		o == NULL ? cfg.theme : o->name));
 
-	printf("%d - %-15s %s\n", MUSIC_OPT, MENU_MUSIC_STR,
+	/* music & sfx */
+	list_add(list, create_main_menu_option(MUSIC_OPT, MENU_MUSIC_STR,
 		cfg.music == MUSIC_NONE ? MUSIC_NONE_STR :
 		cfg.music == MUSIC_MIDI ? MUSIC_MIDI_STR :
-		EMPTY_STR);
-
-	printf("%d - %-15s %s\n", SFX_OPT, MENU_SFX_STR,
+		EMPTY_STR));
+	list_add(list, create_main_menu_option(SFX_OPT, MENU_SFX_STR,
 		cfg.sfx == SFX_ORIG ? SFX_ORIG_STR :
 		cfg.sfx == SFX_TIMED ? SFX_TIMED_STR :
-		EMPTY_STR);
+		EMPTY_STR));
 
-	printf("%d - Autosave:       %s\n", AUTOSAVE_OPT, cfg.autosave ? ENABLED_STR : DISABLED_STR);
-	printf("%d - Frame Limiter:  %s\n", FRAMELIMITER_OPT, cfg.framelimiter ? ENABLED_STR : DISABLED_STR);
-	printf("%d - Moon Phases:    %s\n", MOON_PHASE_OPT, cfg.moon_phases ? ENABLED_STR : DISABLED_STR);
-	printf("%d - Gameplay Fixes: %s\n", GAMEPLAY_FIXES_OPT, cfg.gameplay_fixes ? ENABLED_STR : DISABLED_STR);
+	/* gameplay options/enhancements */
+	list_add(list, create_main_menu_option(AUTOSAVE_OPT, MENU_AUTOSAVE_STR,
+		cfg.autosave ? ENABLED_STR : DISABLED_STR));
+	list_add(list, create_main_menu_option(FRAMELIMITER_OPT, MENU_FRAME_LIMITER_STR,
+		cfg.framelimiter ? ENABLED_STR : DISABLED_STR));
+	list_add(list, create_main_menu_option(MOON_PHASE_OPT, MENU_U3_MOON_PHASE_STR,
+		cfg.moon_phases ? ENABLED_STR : DISABLED_STR));
+	list_add(list, create_main_menu_option(GAMEPLAY_FIXES_OPT, MENU_U3_GAMEPLAY_STR,
+		cfg.gameplay_fixes ? ENABLED_STR : DISABLED_STR));
 
+	/* mods */
 	o = get_selected_menu_option(modList, as_str_option(cfg.mod));
-	if (modList->size >= 2)
-	{
-		printf("%d - %-15s %s\n", MOD_OPT, MENU_MODS_STR,
-			o == NULL ? cfg.mod : o->name);
-	}
-	else if (modList->size == 1)
-	{
-		printf("    %-15s %s\n", MENU_MODS_STR,
-			o == NULL ? cfg.mod : o->name);
-	}
-	printf("\n");
+	list_add(list, create_main_menu_option(
+		modList->size >= 2 ? MOD_OPT : NO_OPT,
+		MENU_MODS_STR,
+		o == NULL ? cfg.mod : o->name));
 
-	if (get_cloud_provider() != CLOUD_TYPE_NONE)
-	{
-		printf("    %-15s %s\n", MENU_CLOUD_PROVIDER_STR, get_cloud_provider_str());
-		printf("    %-15s %s\n", MENU_CLOUD_SAVES_STR,
-			has_cloud_saves() ? SUPPORTED_STR : NOT_SUPPORTED_STR);
-	}
-	printf("%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
-	printf("%c - %s\n", QUIT_OPT, MENU_QUIT_STR);
-
-	printf("\n%s ", MENU_OPTION_STR);
-
-	return get_option();
+	return list;
 }
 
 void set_defaults(unsigned char data[])

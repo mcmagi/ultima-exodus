@@ -46,7 +46,7 @@ struct u2cfg {
  * @param cfg Current config selections
  * @return Selected menu option
  */
-int menu(const List *themeList, const List *modList, struct u2cfg cfg);
+List * get_main_menu_options(const List *themeList, const List *modList, struct u2cfg cfg);
 
 /**
  * Initializes config data with default values.

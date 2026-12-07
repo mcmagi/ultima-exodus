@@ -5,7 +5,6 @@
 #include "cloudsave.h"
 #include "gendefs.h"		/* general use defs */
 #include "File.h"			/* file handling */
-#include "filepath.h"		/* concat_path */
 #include "debug.h"
 
 
@@ -73,15 +72,15 @@ const char * get_cloud_provider_str()
 		NULL;
 }
 
-File * find_src_cloud_file(const char *filename)
+File * find_cloud_file(const char *filename)
 {
 	const char *searchdirs[] = {GOG_CLOUD_SAVES_DIR, CURRENT_DIR};
 	File *f;				/* file (owned, moved) */
 
-	if (has_cloud_saves())
+	if (get_cloud_provider() == CLOUD_TYPE_GOG)
 	{
-		/* when cloud saves are detected, prefer loading from cloud saves dir;
-		 * fallback to current dir */
+		/* when gog cloud saves are detected, first check cloud saves dir;
+		 * then fallback to current dir */
 		f = find_file(filename, searchdirs, 2);
 	}
 	else
@@ -90,27 +89,6 @@ File * find_src_cloud_file(const char *filename)
 	}
 
 	if (DEBUG)
-		printf("find_src_cloud_file: %s\n", f->filename);
-	return f;
-}
-
-File * find_dest_cloud_file(const char *filename)
-{
-	char fullpath[BUFSIZ];
-	File *f;				/* file (owned, moved) */
-
-	if (has_cloud_saves())
-	{
-		/* when cloud saves are detected always save config to cloud saves dir */
-		concat_path(fullpath, GOG_CLOUD_SAVES_DIR, filename);
-		f = stat_file(fullpath);
-	}
-	else
-	{
-		f = stat_file(filename);
-	}
-
-	if (DEBUG)
-		printf("find_dest_cloud_file: %s\n", f->filename);
+		printf("find_cloud_file: %s\n", f->filename);
 	return f;
 }

@@ -27,8 +27,12 @@
 #define DETECTED_STR            "Detected"
 #define SUPPORTED_STR           "Supported"
 #define NOT_SUPPORTED_STR       "Not Supported"
+#define SAVE_DIR_ROOT_STR       "Game folder (Original)"
+#define SAVE_DIR_PLAYER_U2_STR  "PLAYER.U2 subfolder"
+#define SAVE_DIR_PLAYER_U3_STR  "PLAYER.U3 subfolder"
 
 /* shared menu options */
+#define NO_OPT					(-1)
 #define SAVE_QUIT_OPT           'S'
 #define QUIT_OPT                'Q'
 #define MAIN_MENU_OPT           'M'
@@ -52,6 +56,7 @@
 #define MENU_U3_GAMEPLAY_STR    "Gameplay Fixes:"
 #define MENU_U3_MOON_PHASE_STR  "Moon Phases:"
 #define MENU_MODS_STR           "Scenario Mods:"
+#define MENU_SAVE_DIR_STR       "Save Folder:"
 #define MENU_SAVE_QUIT_STR      "Save & Quit"
 #define MENU_QUIT_STR           "Quit without Saving"
 #define MENU_MAIN_MENU_STR      "Return to Main Menu"
