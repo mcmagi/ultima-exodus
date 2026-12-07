@@ -3,18 +3,22 @@
 #include	<stdio.h>		/* FILE, fprintf, perror, fopen, fread, fwrite,
 							 * fseek, rewind, ftell, fclose, feof, fileno,
 							 * freopen, rename, sprintf */
-#include	<unistd.h>		/* ftruncate */
+#include	<unistd.h>		/* ftruncate, getcwd */
 #include	<stdlib.h>		/* exit */
 #include	<sys/stat.h>	/* stat, mkdir(gnu) */
 #include	<string.h>		/* strlen, strcpy */
 #include	<malloc.h>		/* malloc, free */
+#include	<limits.h>		/* PATH_MAX */
 #ifndef __GNUC__
-#include	<direct.h>		/* mkdir */
+#include	<direct.h>		/* mkdir, _getcwd */
+#define		getcwd		_getcwd
 #endif
 
 #include	"gendefs.h"		/* general use defs */
 #include	"File.h"		/* file handling */
 
+#include <stdio.h>
+#include <unistd.h>
 
 /*
  * file handling functions
@@ -318,6 +322,15 @@ void make_directory(const char *path)
 #else
 	mkdir(path);
 #endif
+}
+
+const char * get_cwd()
+{
+	char cwd[BUFSIZ];		/* stores cwd, owned */
+
+	if (getcwd(cwd, sizeof(cwd)) == NULL)
+		filename_error(".", "cannot get cwd");
+	return cwd;
 }
 
 /* error handling function */

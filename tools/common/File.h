@@ -41,6 +41,7 @@ void delete_file(File *file);
 void truncate_file(File *file, long offset);
 long file_size(File *file);
 void make_directory(const char *path);
+const char * get_cwd();
 void file_error(const File *file, const char *text);
 void filename_error(const char *filename, const char *text);
 

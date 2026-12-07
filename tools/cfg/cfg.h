@@ -25,6 +25,8 @@
 #define SFX_ORIG_STR            "Unmodified"
 #define SFX_TIMED_STR           "Constant Speed (Timed)"
 #define DETECTED_STR            "Detected"
+#define SUPPORTED_STR           "Supported"
+#define NOT_SUPPORTED_STR       "Not Supported"
 
 /* shared menu options */
 #define SAVE_QUIT_OPT           'S'
@@ -38,6 +40,7 @@
 #define MENU_MODS_CONFIG_STR    "Scenario Mods"
 
 /* menu options */
+#define MENU_CLOUD_PROVIDER_STR "Cloud Provider:"
 #define MENU_CLOUD_SAVES_STR    "Cloud Saves:"
 #define MENU_VIDEO_STR          "Video:"
 #define MENU_MUSIC_STR          "Music:"

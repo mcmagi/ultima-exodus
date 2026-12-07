@@ -30,7 +30,7 @@ int main(int argc, const char *argv[])
 		DEBUG = TRUE;
 
 	/* get file structure, then get data from it */
-	file = find_src_cloud_file(CFG);
+	file = stat_file(CFG);
 	cfg = get_u5cfg(file, gen_defaults);
 	close_file(file);
 
@@ -52,7 +52,7 @@ int main(int argc, const char *argv[])
 			    break;
 
 			case SAVE_QUIT_OPT:
-				file = find_dest_cloud_file(CFG);
+				file = stat_file(CFG);
 			    save_u5cfg(file, cfg);
 				close_file(file);
 			    option = QUIT_OPT;
@@ -73,14 +73,18 @@ int menu(struct u5cfg cfg)
 	/* print the menu */
 	printf("%s %s\n\n", U5UP_STR, MENU_CONFIG_STR);
 
-	printf("%d - Music:          %s\n", MUSIC_OPT,
+	printf("%d - %-15s %s\n", MUSIC_OPT, MENU_MUSIC_STR,
          cfg.music == MUSIC_NONE ? MUSIC_NONE_STR :
          cfg.music == MUSIC_MIDI ? MUSIC_MIDI_STR :
              EMPTY_STR);
 	printf("\n");
 
-	if (has_cloud_saves())
-		printf("    %-15s %s\n\n", MENU_CLOUD_SAVES_STR, DETECTED_STR);
+	if (get_cloud_provider() != CLOUD_TYPE_NONE)
+	{
+		printf("    %-15s %s\n", MENU_CLOUD_PROVIDER_STR, get_cloud_provider_str());
+		printf("    %-15s %s\n", MENU_CLOUD_SAVES_STR,
+			has_cloud_saves() ? SUPPORTED_STR : NOT_SUPPORTED_STR);
+	}
 	printf("%c - %s\n", SAVE_QUIT_OPT, MENU_SAVE_QUIT_STR);
 	printf("%c - %s\n", QUIT_OPT, MENU_QUIT_STR);
 	printf("\n%s ", MENU_OPTION_STR);

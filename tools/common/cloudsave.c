@@ -1,5 +1,6 @@
 /* cloudsave.c */
 
+#include <string.h>			/* strstr */
 
 #include "cloudsave.h"
 #include "gendefs.h"		/* general use defs */
@@ -14,38 +15,67 @@
 
 BOOL has_cloud_saves()
 {
+	const CloudType cloudType = get_cloud_provider();
+	return cloudType == CLOUD_TYPE_GOG || cloudType == CLOUD_TYPE_STEAM;
+}
+
+CloudType get_cloud_provider()
+{
 #ifdef __DOS__
-	/* if running in dosbox, the cloud save layer will be mounted
-	 * so no special handling is needed */
-	return FALSE;
+	/* if running in dosbox, we cannot (nor should we) detect cloud presence */
+	return CLOUD_TYPE_NONE;
 #else
-	static BOOL checked = FALSE;	/* remember result so we don't keep rechecking */
-	static BOOL cloudSaves;			/* cloud save result */
-	File *f;						/* cloud save dir reference (owned, freed) */
+	static BOOL checked = FALSE;					/* remember result so we don't keep rechecking */
+	static CloudType cloudType = CLOUD_TYPE_NONE;	/* cloud type result */
+	File *f;										/* cloud save dir reference (owned, freed) */
+	const char *cwd;								/* current working dir (reference) */
 
 	if (! checked)
 	{
-		/* check if cloud saves dir exists */
-		f = stat_file(CLOUD_SAVES_DIR);
-		cloudSaves = f->exists && f->dir;
+		cwd = get_cwd();
+
 		if (DEBUG)
+			printf("steam/ea cloud saves check: cwd: %s\n", cwd);
+
+		if (strstr(cwd, STEAM_DIR) != NULL)
+			cloudType = CLOUD_TYPE_STEAM;
+		else if (strstr(cwd, EA_DIR) != NULL)
+			cloudType = CLOUD_TYPE_EA;
+		else
 		{
-			printf("cloud saves check: %s, exists: %s, dir: %s\n",
-				CLOUD_SAVES_DIR,
-				f->exists ? "yes" : "no",
-				f->dir ? "yes" : "no");
+			/* check if cloud saves dir exists */
+			f = stat_file(GOG_CLOUD_SAVES_DIR);
+			if (f->exists && f->dir)
+				cloudType = CLOUD_TYPE_GOG;
+			if (DEBUG)
+			{
+				printf("gog cloud saves check: %s, exists: %s, dir: %s\n",
+					GOG_CLOUD_SAVES_DIR,
+					f->exists ? "yes" : "no",
+					f->dir ? "yes" : "no");
+			}
+			close_file(f);
 		}
-		close_file(f);
 		checked = TRUE;
 	}
 
-	return cloudSaves;
+	return cloudType;
+
 #endif
+}
+
+const char * get_cloud_provider_str()
+{
+	const CloudType cloudType = get_cloud_provider();
+	return cloudType == CLOUD_TYPE_GOG ? CLOUD_PROVIDER_GOG_STR :
+		cloudType == CLOUD_TYPE_STEAM ? CLOUD_PROVIDER_STEAM_STR :
+		cloudType == CLOUD_TYPE_EA ? CLOUD_PROVIDER_EA_STR :
+		NULL;
 }
 
 File * find_src_cloud_file(const char *filename)
 {
-	const char *searchdirs[] = {CLOUD_SAVES_DIR, CURRENT_DIR};
+	const char *searchdirs[] = {GOG_CLOUD_SAVES_DIR, CURRENT_DIR};
 	File *f;				/* file (owned, moved) */
 
 	if (has_cloud_saves())
@@ -72,7 +102,7 @@ File * find_dest_cloud_file(const char *filename)
 	if (has_cloud_saves())
 	{
 		/* when cloud saves are detected always save config to cloud saves dir */
-		concat_path(fullpath, CLOUD_SAVES_DIR, filename);
+		concat_path(fullpath, GOG_CLOUD_SAVES_DIR, filename);
 		f = stat_file(fullpath);
 	}
 	else

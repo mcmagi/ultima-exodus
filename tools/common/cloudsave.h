@@ -5,17 +5,44 @@
 #include	"gendefs.h"			/* BOOL */
 #include	"File.h"			/* File */
 
-/* cloud saves support */
-#define CLOUD_SAVES_DIR 		"cloud_saves"
-#define CURRENT_DIR				"."
+/* Directories */
+#define GOG_CLOUD_SAVES_DIR 		"cloud_saves"
+#define STEAM_DIR					"steamapps"
+#define EA_DIR						"EA Games"
+#define CURRENT_DIR					"."
+
+/* cloud provider strings */
+#define CLOUD_PROVIDER_GOG_STR		"GOG"
+#define CLOUD_PROVIDER_STEAM_STR	"Steam"
+#define CLOUD_PROVIDER_EA_STR   	"EA"
+
+
+typedef enum {
+	CLOUD_TYPE_NONE,
+	CLOUD_TYPE_GOG,
+	CLOUD_TYPE_STEAM,
+	CLOUD_TYPE_EA,
+} CloudType;
 
 /* function prototypes */
 
 /**
- * Detects if this program needs to handle cloud saves.
+ * Detects if this game (via the cloud provider) supports cloud saves.
  * @return True if cloud saves are detected
  */
 BOOL has_cloud_saves();
+
+/**
+ * Detects the cloud provider from examining the installation folder.
+ * @return Cloud type
+ */
+CloudType get_cloud_provider();
+
+/**
+ * Detects the cloud provider from examining the installation folder.
+ * @return Cloud provider string (reference)
+ */
+const char * get_cloud_provider_str();
 
 /**
  * Locates the source file in the cloud saves directory. If not found falls back to
