@@ -6,7 +6,7 @@ COMMON_HEADERS=${COMMON}/File.h ${COMMON}/gendefs.h
 compile: ${U2BIN}/cgapatch ${U2BIN}/dngpatch ${U5BIN}/u5data
 
 ${PATCH_LIB}:
-	mkdir -p ${PATCH_LIB}
+	${MKDIR} ${PATCH_LIB}
 
 # object files
 ${PATCH_LIB}/cgapatch.o: cgapatch.c u2patch.h ${COMMON_HEADERS} | ${PATCH_LIB}
@@ -33,9 +33,9 @@ ${U5BIN}/u5data: ${COMMON_LIB}/File.o ${PATCH_LIB}/u5data.o ${PATCH_LIB}/patch.o
 
 # clean
 clean:
-	rm ${PATCH_LIB}/*.o
-	rm ${U2BIN}/cgapatch
-	rm ${U2BIN}/dngpatch
-	rm ${U5BIN}/u5data
+	${RM} ${PATCH_LIB}/*.o
+	${RM} ${U2BIN}/cgapatch
+	${RM} ${U2BIN}/dngpatch
+	${RM} ${U5BIN}/u5data
 
 # these tools no longer get packaged, in favor of binpatch

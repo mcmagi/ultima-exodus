@@ -10,7 +10,7 @@ LIBS=${COMMON_LIB}/File.o ${COMMON_LIB}/filepath.o ${COMMON_LIB}/stringutil.o \
 compile: ${UTILBIN}/bindiff ${UTILBIN}/binpat ${UTILBIN}/binunpat ${UTILBIN}/upgrade
 
 ${BINPATCH_LIB}:
-	mkdir -p ${BINPATCH_LIB}
+	${MKDIR} ${BINPATCH_LIB}
 
 # object files
 ${BINPATCH_LIB}/bindiff.o: bindiff.c bindiff.h patchadd.h ${HEADERS} | ${BINPATCH_LIB}
@@ -62,20 +62,20 @@ ${UTILBIN}/upgrade: ${LIBS} ${COMMON_LIB}/DirList.o ${BINPATCH_LIB}/upgrade.o \
 
 # clean
 clean:
-	rm -f ${BINPATCH_LIB}/*.o
-	rm -f ${UTILBIN}/bindiff
-	rm -f ${UTILBIN}/binpat
-	rm -f ${UTILBIN}/binunpat
-	rm -f ${UTILBIN}/upgrade
+	${RM} ${BINPATCH_LIB}/*.o
+	${RM} ${UTILBIN}/bindiff
+	${RM} ${UTILBIN}/binpat
+	${RM} ${UTILBIN}/binunpat
+	${RM} ${UTILBIN}/upgrade
 
 # package
 package: package_u2 package_u3 package_u5
 
 package_u2: ${UTILBIN}/upgrade
-	cp -f ${UTILBIN}/upgrade ${U2PKG}/u2up${BINSUFFIX}
+	${CP} ${UTILBIN}/upgrade ${U2PKG}/u2up${BINSUFFIX}
 
 package_u3: ${UTILBIN}/upgrade
-	cp -f ${UTILBIN}/upgrade ${U3PKG}/u3up${BINSUFFIX}
+	${CP} ${UTILBIN}/upgrade ${U3PKG}/u3up${BINSUFFIX}
 
 package_u5: ${UTILBIN}/upgrade
-	cp -f ${UTILBIN}/upgrade ${U5PKG}/u5up${BINSUFFIX}
+	${CP} ${UTILBIN}/upgrade ${U5PKG}/u5up${BINSUFFIX}

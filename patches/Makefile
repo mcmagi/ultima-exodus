@@ -29,7 +29,7 @@ U2_SAVE_DIR = PLAYER.U2
 all: package
 
 clean:
-	rm -f ${U2PAT} ${U3PAT} ${U5PAT}
+	${RM} ${U2PAT} ${U3PAT} ${U5PAT}
 
 ### patch build targets ###
 
@@ -45,7 +45,7 @@ patch_u5: ${U5PAT}
 
 ${U2PAT_U16}:
 	# the T123-to-U16 patch applies only to the Program Master
-	rm -f ${U2PAT_U16}
+	${RM} ${U2PAT_U16}
 	${DIFF} -od ${U2T123} -nd ${U2U16} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_U16}
 	# replace galactic files with earth files from player master
 	for i in 10 15 20 30 32 40 41 45; do \
@@ -67,12 +67,12 @@ ${U2PAT_U16}:
 	${DIFF} -a add -nd ${U2U16} -n MONSTERS -p ${U2PAT_U16}
 
 ${U2PAT_UC}:
-	rm -f ${U2PAT_UC}
+	${RM} ${U2PAT_UC}
 	# UC just has speed fix
 	${DIFF} -od ${U2U16} -nd ${U2UC} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_UC}
 
 ${U2PAT_MAP}:
-	rm -f ${U2PAT_MAP}
+	${RM} ${U2PAT_MAP}
 	# patch binary with galactic map patch
 	${DIFF} -od ${U2UC} -nd ${U2MAP} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_MAP}
 	# patch greenland dungeon
@@ -98,7 +98,7 @@ ${U2PAT_MAP}:
 	done
 
 ${U2PAT_GOG}:
-	rm -f ${U2PAT_GOG}
+	${RM} ${U2PAT_GOG}
 	# GOG has galactic mon files truncated to 256
 	for i in 10 15 30 40 45; do \
 		${DIFF} -od ${U2MAP} -nd ${U2GOG} -o MONG$${i} -n MONG$${i} -p ${U2PAT_GOG}; \
@@ -109,16 +109,16 @@ ${U2PAT_GOG}:
 	done
 
 ${U2PAT_V11}:
-	rm -f ${U2PAT_V11}
+	${RM} ${U2PAT_V11}
 	${DIFF} -a copy -od ${U2GOG} -nd ${U2UP_V11} -o ULTIMAII.EXE -n U2EGA.EXE -p ${U2PAT_V11}
 	${DIFF} -od ${U2GOG} -nd ${U2UP_V11} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_V11}
 
 ${U2PAT_V12}:
-	rm -f ${U2PAT_V12}
+	${RM} ${U2PAT_V12}
 	${DIFF} -od ${U2GOG} -nd ${U2UP_V12} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_V12}
 
 ${U2PAT}:
-	rm -f ${U2PAT}
+	${RM} ${U2PAT}
 	${DIFF} -od ${U2MAP} -nd ${U2UPGRADE} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT}
 	# patch lower-case content to earth & galactic talk files
 	for i in X03 X11 X21 X22 X23 X31 X32 X33 X41 G32 G41 G61 G71 G81 G82 G92 G93; do \
@@ -135,27 +135,27 @@ ${U2PAT}:
 
 ${U3PAT_R1X}:
 	# May 22, 1984
-	rm -f ${U3PAT_R1X}
+	${RM} ${U3PAT_R1X}
 	# patch out floppy copy protection
 	${DIFF} -od ${U3R1} -nd ${U3R1X} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R1X}
 	${DIFF} -od ${U3R1} -nd ${U3R1X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R1X}
 
 ${U3PAT_R2}:
 	# Jan 22, 1985
-	rm -f ${U3PAT_R2}
+	${RM} ${U3PAT_R2}
 	# patch bugfixes in game binary
 	${DIFF} -od ${U3R1} -nd ${U3R2} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_R2}
 
 ${U3PAT_R2X}:
 	# Jan 22, 1985
-	rm -f ${U3PAT_R2X}
+	${RM} ${U3PAT_R2X}
 	# patch out floppy copy protection
 	${DIFF} -od ${U3R2} -nd ${U3R2X} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R2X}
 	${DIFF} -od ${U3R2} -nd ${U3R2X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R2X}
 
 ${U3PAT_R3}:
 	# Mar 8, 1985
-	rm -f ${U3PAT_R3}
+	${RM} ${U3PAT_R3}
 	# patch all binaries
 	${DIFF} -od ${U3R2} -nd ${U3R3} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R3}
 	${DIFF} -od ${U3R2} -nd ${U3R3} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R3}
@@ -164,14 +164,14 @@ ${U3PAT_R3}:
 
 ${U3PAT_R3X}:
 	# Mar 8, 1985
-	rm -f ${U3PAT_R3X}
+	${RM} ${U3PAT_R3X}
 	# patch out floppy copy protection
 	${DIFF} -od ${U3R3} -nd ${U3R3X} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R3X}
 	${DIFF} -od ${U3R3} -nd ${U3R3X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R3X}
 
 ${U3PAT_T123}:
 	# Mar 3, 1987
-	rm -f ${U3PAT_T123}
+	${RM} ${U3PAT_T123}
 	# patch main binary & rename
 	${DIFF} -a move -od ${U3R3} -nd ${U3T123} -o COMMAND.COM -n ULTIMA.COM -p ${U3PAT_T123}
 	# patch other binary files
@@ -183,14 +183,14 @@ ${U3PAT_T123}:
 
 ${U3PAT_T123X}:
 	# Mar 3, 1987
-	rm -f ${U3PAT_T123X}
+	${RM} ${U3PAT_T123X}
 	# patch out floppy copy protection
 	${DIFF} -od ${U3T123} -nd ${U3T123X} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT_T123X}
 	${DIFF} -od ${U3T123} -nd ${U3T123X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_T123X}
 
 ${U3PAT_U16}:
 	# Sep 30, 1991
-	rm -f ${U3PAT_U16}
+	${RM} ${U3PAT_U16}
 	# patch main binary
 	${DIFF} -od ${U3T123X} -nd ${U3U16} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT_U16}
 	# patch other binary files & rename to .bin and
@@ -210,7 +210,7 @@ ${U3PAT_U16}:
 	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-S.ULT -n CNFLCT_S.ULT -p ${U3PAT_U16}
 
 ${U3PAT}:
-	rm -f ${U3PAT}
+	${RM} ${U3PAT}
 	${DIFF} -od ${U3ORIGINAL} -nd ${U3UPGRADE} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT}
 	${DIFF} -od ${U3ORIGINAL} -nd ${U3UPGRADE} -o BOOTUP.BIN -n BOOTUP.BIN -p ${U3PAT}
 	${DIFF} -od ${U3ORIGINAL} -nd ${U3UPGRADE} -o EXODUS.BIN -n EXODUS.BIN -p ${U3PAT}
@@ -219,7 +219,7 @@ ${U3PAT}:
 # --- Ultima 5 Patches ---
 
 ${U5PAT}:
-	rm -f ${U5PAT}
+	${RM} ${U5PAT}
 	${DIFF} -od ${U5ORIGINAL} -nd ${U5UPGRADE} -o ULTIMA.EXE -n ULTIMA.EXE -p ${U5PAT}
 	${DIFF} -od ${U5ORIGINAL} -nd ${U5UPGRADE} -o INTRO.OVL -n INTRO.OVL -p ${U5PAT}
 	${DIFF} -od ${U5ORIGINAL} -nd ${U5UPGRADE} -o MAINOUT.OVL -n MAINOUT.OVL -p ${U5PAT}
@@ -235,30 +235,30 @@ package: package_u2 package_u3 package_u5
 
 package_u2: ${U2PAT}
 	echo "Packaging Patches for U2"
-	cp -f ${U2PAT_U16} ${U2PKG}
-	cp -f ${U2PAT_UC} ${U2PKG}
-	cp -f ${U2PAT_MAP} ${U2PKG}
-	cp -f ${U2PAT_GOG} ${U2PKG}
-	cp -f ${U2PAT_V11} ${U2PKG}
-	cp -f ${U2PAT_V12} ${U2PKG}
-	cp -f ${U2PAT} ${U2PKG}
+	${CP} ${U2PAT_U16} ${U2PKG}
+	${CP} ${U2PAT_UC} ${U2PKG}
+	${CP} ${U2PAT_MAP} ${U2PKG}
+	${CP} ${U2PAT_GOG} ${U2PKG}
+	${CP} ${U2PAT_V11} ${U2PKG}
+	${CP} ${U2PAT_V12} ${U2PKG}
+	${CP} ${U2PAT} ${U2PKG}
 
 package_u3: ${U3PAT}
 	echo "Packaging Patches for U3"
-	mkdir -p ${U3PKG_PATCHES}
-	cp -f ${U3PAT_R1X} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_R2} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_R2X} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_R3} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_R3X} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_T123} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_T123X} ${U3PKG_PATCHES}
-	cp -f ${U3PAT_U16} ${U3PKG_PATCHES}
-	cp -f ${U3PAT} ${U3PKG_PATCHES}
+	${MKDIR} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_R1X} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_R2} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_R2X} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_R3} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_R3X} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_T123} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_T123X} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_U16} ${U3PKG_PATCHES}
+	${CP} ${U3PAT} ${U3PKG_PATCHES}
 
 package_u5: ${U5PAT}
 	echo "Packaging Patches for U5"
-	cp -f ${U5PAT} ${U5PKG}
+	${CP} ${U5PAT} ${U5PKG}
 
 
 ### apply patch targets ###

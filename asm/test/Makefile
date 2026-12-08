@@ -7,4 +7,4 @@ ${UTILBIN}/strtest.com: strtest.asm ../common/strcpy.asm | ${UTILBIN}
 	${ASM} strtest.asm ${UTILBIN}/strtest.com
 
 clean:
-	rm -f ${UTILBIN}/strtest.com
+	${RM} ${UTILBIN}/strtest.com

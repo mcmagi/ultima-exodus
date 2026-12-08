@@ -7,7 +7,7 @@ compile: ${COMMON_LIB}/File.o ${COMMON_LIB}/DirList.o ${COMMON_LIB}/option.o \
 		${COMMON_LIB}/debug.o
 
 ${COMMON_LIB}:
-	mkdir -p ${COMMON_LIB}
+	${MKDIR} ${COMMON_LIB}
 
 # object files
 ${COMMON_LIB}/File.o: File.c File.h gendefs.h | ${COMMON_LIB}
@@ -42,4 +42,4 @@ ${COMMON_LIB}/debug.o: debug.c debug.h gendefs.h | ${COMMON_LIB}
 
 # clean
 clean:
-	rm -f ${COMMON_LIB}/*.o
+	${RM} ${COMMON_LIB}/*.o

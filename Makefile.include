@@ -7,6 +7,24 @@ TARGET_ARCH_WINNT := i586-winnt
 TARGET_ARCH_LINUX := i586-linux
 TARGET_ARCH_LOCAL := $(shell gcc -dumpmachine)
 
+ifeq ($(findstring cmd.exe,$(SHELL)),cmd.exe)
+    # Windows Batch (cmd.exe)
+    RM := del /q
+    MKDIR := mkdir
+    RMDIR := rmdir /s /q
+    CP := copy /y
+    CPDIR := xcopy /e /y
+    SEP := \\
+else
+    # Cygwin / Unix-like shell
+    RM := rm -f
+    MKDIR := mkdir -p
+    RMDIR := rm -rf
+    CP := cp -fp
+    CPDIR := cp -rfp
+    SEP := /
+endif
+
 ifeq (${TARGET},local)
     TARGET_ARCH := ${TARGET_ARCH_LOCAL}
 
@@ -172,16 +190,16 @@ PATCH=${BUILD}/bin/${TARGET_ARCH_WINNT}/util/binpat
 DIFF=${BUILD}/bin/${TARGET_ARCH_WINNT}/util/bindiff
 
 ${BIN}:
-	mkdir -p ${BIN}
+	${MKDIR} ${BIN}
 
 ${U2BIN}:
-	mkdir -p ${U2BIN}
+	${MKDIR} ${U2BIN}
 
 ${U3BIN}:
-	mkdir -p ${U3BIN}
+	${MKDIR} ${U3BIN}
 
 ${U5BIN}:
-	mkdir -p ${U5BIN}
+	${MKDIR} ${U5BIN}
 
 ${UTILBIN}:
-	mkdir -p ${UTILBIN}
+	${MKDIR} ${UTILBIN}

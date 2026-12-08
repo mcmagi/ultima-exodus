@@ -6,7 +6,7 @@ include ${ROOT}/Makefile.include
 compile: ${U2BIN}/viewtlk
 
 ${TLK_LIB}:
-	mkdir -p ${TLK_LIB}
+	${MKDIR} ${TLK_LIB}
 
 
 # object files
@@ -35,5 +35,5 @@ ${U2BIN}/viewtlk: ${TLK_LIB}/viewtlk.o ${TLK_LIB}/tlklib.a ${COMMON_LIB}/File.o 
 
 # clean
 clean:
-	rm -f ${TLK_LIB}/*.[oa]
-	rm -f ${U2BIN}/viewtlk
+	${RM} ${TLK_LIB}/*.[oa]
+	${RM} ${U2BIN}/viewtlk

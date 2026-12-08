@@ -16,17 +16,17 @@ ${U5BIN}/ultima5.com: ultima5.asm | ${U5BIN}
 	${ASM} ultima5.asm ${U5BIN}/ultima5.com
 
 clean:
-	rm -f ${U2BIN}/ultima2.com
-	rm -f ${U3BIN}/u3launch.com
-	rm -f ${U5BIN}/ultima5.com
+	${RM} ${U2BIN}/ultima2.com
+	${RM} ${U3BIN}/u3launch.com
+	${RM} ${U5BIN}/ultima5.com
 
 package: package_u3
 
 package_u2:
-	cp -f ${U2BIN}/ultima2.com ${U2PKG}
+	${CP} ${U2BIN}/ultima2.com ${U2PKG}
 
 package_u3:
-	cp -f ${U3BIN}/u3launch.com ${U3PKG}/UPGRADE/U3LAUNCH.COM
+	${CP} ${U3BIN}/u3launch.com ${U3PKG}/UPGRADE/U3LAUNCH.COM
 
 package_u5:
-	cp -f ${U5BIN}/ultima5.com ${U5PKG}
+	${CP} ${U5BIN}/ultima5.com ${U5PKG}

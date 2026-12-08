@@ -16,7 +16,7 @@ clean:
 	make package_clean
 
 fullclean:
-	rm -rf ${BUILD}
+	${RMDIR} ${BUILD}
 
 ### patch build targets ###
 
@@ -53,17 +53,17 @@ package_u5: package_clean_u5 ${U5PKG_ZIP}
 package_clean: package_clean_u2 package_clean_u3 package_clean_u5
 
 package_clean_u2:
-	rm -rf ${U2PKG} ${U2PKG_ZIP}
+	${RMDIR} ${U2PKG} ${U2PKG_ZIP}
 
 package_clean_u3:
-	rm -rf ${U3PKG} ${U3PKG_ZIP}
+	${RMDIR} ${U3PKG} ${U3PKG_ZIP}
 
 package_clean_u5:
-	rm -rf ${U5PKG} ${U5PKG_ZIP}
+	${RMDIR} ${U5PKG} ${U5PKG_ZIP}
 
 ${U2PKG}:
 	### packaging U2 Upgrade files
-	mkdir -p ${U2PKG}
+	${MKDIR} ${U2PKG}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
 			make -C "$$i" package_u2; \
@@ -73,7 +73,7 @@ ${U2PKG}:
 
 ${U3PKG}:
 	### packaging U3 Upgrade files
-	mkdir -p ${U3PKG} ${U3PKG_UPGRADE}
+	${MKDIR} ${U3PKG} ${U3PKG_UPGRADE}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
 			make -C "$$i" package_u3; \
@@ -83,7 +83,7 @@ ${U3PKG}:
 
 ${U5PKG}:
 	### packaging U5 Upgrade files
-	mkdir -p ${U5PKG}
+	${MKDIR} ${U5PKG}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
 			make -C "$$i" package_u5; \
@@ -108,24 +108,24 @@ install: install_u2 install_u3 install_u5
 
 install_u2: ${U2UPGRADE}
 	### Installing U2 upgrade
-	cp -Rf ${U2PKG}/* ${U2UPGRADE}
+	${CPDIR} ${U2PKG}/* ${U2UPGRADE}
 
 install_u3: ${U3UPGRADE}
 	### Installing U3 upgrade
-	cp -Rf ${U3PKG}/* ${U3UPGRADE}
+	${CPDIR} ${U3PKG}/* ${U3UPGRADE}
 
 install_u5: ${U5UPGRADE}
 	### Installing U5 upgrade
-	cp -Rf ${U5PKG}/* ${U5UPGRADE}
+	${CPDIR} ${U5PKG}/* ${U5UPGRADE}
 
 ${U2UPGRADE}:
-	cp -a ${U2ORIGINAL} ${U2UPGRADE}
+	${CPDIR} ${U2ORIGINAL} ${U2UPGRADE}
 	make apply_patch_u2
 
 ${U3UPGRADE}:
-	cp -a ${U3ORIGINAL} ${U3UPGRADE}
+	${CPDIR} ${U3ORIGINAL} ${U3UPGRADE}
 	make apply_patch_u3
 
 ${U5UPGRADE}:
-	cp -a ${U5ORIGINAL} ${U5UPGRADE}
+	${CPDIR} ${U5ORIGINAL} ${U5UPGRADE}
 	make apply_patch_u5

@@ -5,7 +5,7 @@ include ${ROOT}/Makefile.include
 compile: ${U2BIN}/u2reset ${U3BIN}/u3reset
 
 ${RESET_LIB}:
-	mkdir -p ${RESET_LIB}
+	${MKDIR} ${RESET_LIB}
 
 # object files
 ${RESET_LIB}/fileutil.o: fileutil.c fileutil.h ${COMMON}/File.h | ${RESET_LIB}
@@ -39,9 +39,9 @@ ${U3BIN}/u3reset: ${RESET_LIB}/fileutil.o ${RESET_LIB}/u3reset.o \
 
 # clean
 clean:
-	rm ${U2BIN}/u2reset
-	rm ${U3BIN}/u3reset
-	rm ${RESET_LIB}/*.o
+	${RM} ${U2BIN}/u2reset
+	${RM} ${U3BIN}/u3reset
+	${RM} ${RESET_LIB}/*.o
 
 # package
 package: package_u2 package_u3

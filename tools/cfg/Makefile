@@ -17,7 +17,7 @@ CFG_LIBS=${CFG_LIB}/status.o ${CFG_LIB}/MenuOption.o ${CFG_LIB}/mods.o ${CFG_LIB
 compile: ${U2BIN}/u2cfg ${U3BIN}/u3cfg ${U5BIN}/u5cfg
 
 ${CFG_LIB}:
-	mkdir -p ${CFG_LIB}
+	${MKDIR} ${CFG_LIB}
 
 # object files
 ${CFG_LIB}/u2cfg.o: u2cfg.c u2cfg.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
@@ -56,22 +56,22 @@ ${U5BIN}/u5cfg: ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS} | ${U5BIN}
 
 # clean
 clean:
-	rm -f ${CFG_LIB}/*.o
-	rm -f ${U2BIN}/u2cfg
-	rm -f ${U3BIN}/u3cfg
-	rm -f ${U5BIN}/u5cfg
+	${RM} ${CFG_LIB}/*.o
+	${RM} ${U2BIN}/u2cfg
+	${RM} ${U3BIN}/u3cfg
+	${RM} ${U5BIN}/u5cfg
 
 # package
 package: package_u2 package_u3 package_u5
 
 package_u2: ${U2BIN}/u2cfg
-	cp -f ${U2BIN}/u2cfg ${U2PKG}/u2cfg${BINSUFFIX}
+	${CP} ${U2BIN}/u2cfg ${U2PKG}/u2cfg${BINSUFFIX}
 
 package_u3: ${U3BIN}/u3cfg
-	cp -f ${U3BIN}/u3cfg ${U3PKG}/u3cfg${BINSUFFIX}
+	${CP} ${U3BIN}/u3cfg ${U3PKG}/u3cfg${BINSUFFIX}
 
 package_u5: ${U5BIN}/u5cfg
-	cp -f ${U5BIN}/u5cfg ${U5PKG}/u5cfg${BINSUFFIX}
+	${CP} ${U5BIN}/u5cfg ${U5PKG}/u5cfg${BINSUFFIX}
 
 # generate default config file
 gen_config_u2:

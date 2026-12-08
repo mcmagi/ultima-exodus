@@ -17,13 +17,13 @@ ${U2BIN}/ega.drv: ega.asm ${VIDDEPS} | ${U2BIN}
 	${ASM} ega.asm ${U2BIN}/ega.drv
 
 clean:
-	rm -f ${U2BIN}/cga.drv
-	rm -f ${U2BIN}/cgacomp.drv
-	rm -f ${U2BIN}/ega.drv
+	${RM} ${U2BIN}/cga.drv
+	${RM} ${U2BIN}/cgacomp.drv
+	${RM} ${U2BIN}/ega.drv
 
 package: package_u2
 
 package_u2:
-	cp -f ${U2BIN}/cga.drv ${U2PKG}
-	cp -f ${U2BIN}/cgacomp.drv ${U2PKG}
-	cp -f ${U2BIN}/ega.drv ${U2PKG}
+	${CP} ${U2BIN}/cga.drv ${U2PKG}
+	${CP} ${U2BIN}/cgacomp.drv ${U2PKG}
+	${CP} ${U2BIN}/ega.drv ${U2PKG}

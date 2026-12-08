@@ -36,24 +36,24 @@ ${U3BIN}/sfxtest.com: sfxtest.asm ../common/loadfile.asm ../common/xchgs.asm ../
 	${ASM} sfxtest.asm ${U3BIN}/sfxtest.com
 
 clean:
-	rm -f ${U3BIN}/cga.drv
-	rm -f ${U3BIN}/cgacomp.drv
-	rm -f ${U3BIN}/ega.drv
-	rm -f ${U3BIN}/vga.drv
-	rm -f ${U3BIN}/midpak.drv
-	rm -f ${U3BIN}/nomidi.drv
-	rm -f ${U3BIN}/sfx.drv
-	rm -f ${U3BIN}/sfxtimed.drv
-	rm -f ${U3BIN}/sfxtest.com
+	${RM} ${U3BIN}/cga.drv
+	${RM} ${U3BIN}/cgacomp.drv
+	${RM} ${U3BIN}/ega.drv
+	${RM} ${U3BIN}/vga.drv
+	${RM} ${U3BIN}/midpak.drv
+	${RM} ${U3BIN}/nomidi.drv
+	${RM} ${U3BIN}/sfx.drv
+	${RM} ${U3BIN}/sfxtimed.drv
+	${RM} ${U3BIN}/sfxtest.com
 
 package: package_u3
 
 package_u3:
-	cp -f ${U3BIN}/cga.drv ${U3PKG_UPGRADE}/CGA.DRV
-	cp -f ${U3BIN}/cgacomp.drv ${U3PKG_UPGRADE}/CGACOMP.DRV
-	cp -f ${U3BIN}/ega.drv ${U3PKG_UPGRADE}/EGA.DRV
-	cp -f ${U3BIN}/vga.drv ${U3PKG_UPGRADE}/VGA.DRV
-	cp -f ${U3BIN}/nomidi.drv ${U3PKG_UPGRADE}/NOMIDI.DRV
-	cp -f ${U3BIN}/midpak.drv ${U3PKG_UPGRADE}/MIDPAK.DRV
-	cp -f ${U3BIN}/sfx.drv ${U3PKG_UPGRADE}/SFX.DRV
-	cp -f ${U3BIN}/sfxtimed.drv ${U3PKG_UPGRADE}/SFXTIMED.DRV
+	${CP} ${U3BIN}/cga.drv ${U3PKG_UPGRADE}/CGA.DRV
+	${CP} ${U3BIN}/cgacomp.drv ${U3PKG_UPGRADE}/CGACOMP.DRV
+	${CP} ${U3BIN}/ega.drv ${U3PKG_UPGRADE}/EGA.DRV
+	${CP} ${U3BIN}/vga.drv ${U3PKG_UPGRADE}/VGA.DRV
+	${CP} ${U3BIN}/nomidi.drv ${U3PKG_UPGRADE}/NOMIDI.DRV
+	${CP} ${U3BIN}/midpak.drv ${U3PKG_UPGRADE}/MIDPAK.DRV
+	${CP} ${U3BIN}/sfx.drv ${U3PKG_UPGRADE}/SFX.DRV
+	${CP} ${U3BIN}/sfxtimed.drv ${U3PKG_UPGRADE}/SFXTIMED.DRV
