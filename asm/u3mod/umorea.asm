@@ -14,6 +14,7 @@ include 'modjmp.asm'
 MOD_DIR                 equ "UPGRADE\UMOREA\"
 
 MOD_NAME                db "Ultimore: A World Divided",0
+MOD_DEFAULT             db  0x00
 
 ; save files
 SAVE_DIR                db  "PLAYER.UMA",0

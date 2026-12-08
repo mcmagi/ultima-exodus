@@ -56,6 +56,10 @@ CONFIG_INT:
 	cmp ah,0x08
 	jz CONFIG_INT_SFX_DRV
 
+	; fcn 09 = save folder check
+	cmp ah,0x09
+	jz CONFIG_INT_SAVE_DIR
+
     jmp CONFIG_INT_RETURN
 
   CONFIG_INT_AUTOSAVE:
@@ -111,6 +115,12 @@ CONFIG_INT:
     mov bp,SFX_DRV_ADDR
     mov ax,[cs:bp]
     mov dx,[cs:bp+02]
+    jmp CONFIG_INT_RETURN
+
+  CONFIG_INT_SAVE_DIR:
+    ; returns al=01 if save folder enabled
+    mov al,[cs:bx+0x07]
+    jmp CONFIG_INT_RETURN
 
   CONFIG_INT_RETURN:
     pop bp

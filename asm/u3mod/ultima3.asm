@@ -16,6 +16,7 @@ include 'modjmp.asm'
 MASTER_DIR              equ "UPGRADE\MASTER\"
 
 MOD_NAME                db "Ultima III: Exodus",0
+MOD_DEFAULT             db  0x01
 
 ; save files
 SAVE_DIR                db  "PLAYER.U3",0

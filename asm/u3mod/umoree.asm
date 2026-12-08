@@ -14,6 +14,7 @@ include 'modjmp.asm'
 MOD_DIR                 equ "UPGRADE\UMOREE\"
 
 MOD_NAME                db "Ultimore: Egypt",0
+MOD_DEFAULT             db  0x00
 
 ; save files
 SAVE_DIR                db  "PLAYER.UME",0

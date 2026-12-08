@@ -126,19 +126,56 @@ TEST_FILE_EXISTS:
 
 
 CREATE_SAVE_DIR:
+    pushf
     push ax
     push dx
+
+    ; if returns 00, skip save dir
+    call GET_USE_SAVE_DIR
+    cmp al,00
+    jz CREATE_SAVE_DIR_RETURN
 
     lea dx,[SAVE_DIR]
     mov ah,0x39         ; 39 = create subdir
     int 0x21
 
+  CREATE_SAVE_DIR_RETURN:
     pop dx
     pop ax
+    popf
     ret
 
 
 CLOSE_MOD:
+    ret
+
+
+GET_USE_SAVE_DIR:
+    ; returns:
+    ;  al = 01 for save dir enabled; 00 for disabled
+    pushf
+
+    ; if default mod
+    mov al,[MOD_DEFAULT]
+    cmp al,01
+    jnz GET_USE_SAVE_DIR_TRUE       ; not default -> return true
+
+    ; and save folder disabled
+    mov ah,0x09                     ; fcn 09 = get save folder flag
+    int 0x65
+    cmp al,00
+    jnz GET_USE_SAVE_DIR_TRUE       ; not disabled -> return true
+
+    ; default & disabled -> set ax = 0 (false)
+    mov ax,0x00
+    jmp GET_USE_SAVE_DIR_DONE
+
+  GET_USE_SAVE_DIR_TRUE:
+    ; set ax = 1 (true)
+    mov ax,0x01
+
+  GET_USE_SAVE_DIR_DONE:
+    popf
     ret
 
 
@@ -230,6 +267,11 @@ COPY_SAVE_FILENAME:
     push cx
     push di
 
+    ; if returns 00, skip save dir
+    call GET_USE_SAVE_DIR
+    cmp al,00
+    jz COPY_SAVE_FILENAME_SKIP_DIR
+
     ; copy save dir into es:di
     call COPY_SAVE_DIR
 
@@ -241,6 +283,7 @@ COPY_SAVE_FILENAME:
     mov byte [es:di],0x5c
     inc di
 
+  COPY_SAVE_FILENAME_SKIP_DIR:
     ; copy string from ds:si -> es:di
     call STRCPY
 
@@ -254,6 +297,7 @@ COPY_SAVE_FILENAME:
 GET_WORLD_STR:
     ; parameters:
     ;  es:dx = destination addr of world map filename
+    ;          (we do this to pass filenames to the game code)
     ; returns:
     ;  es:dx -> world map filename
     push si
@@ -527,8 +571,6 @@ GET_PRAY_LOCATION:
 
 
 RESET_WORLD_MAP:
-    ; params:
-    ;  ds:dx -> world map filename
     ; returns:
     ;  signed flag = set if error, unset if successful
 
@@ -538,6 +580,11 @@ RESET_WORLD_MAP:
     push dx
     push di
     push es
+
+    push ds
+    pop es
+    lea dx,[TEMP_FILENAME]
+    call GET_WORLD_STR     ; es:dx -> world map save filename
 
     ; save filename ptr in bx
     mov bx,dx
@@ -607,7 +654,7 @@ IS_WORLD_MODIFIED:
 
     call GET_WORLD_STR      ; es:dx -> world map save filename
 
-    ; load map save file
+    ; load map save file @ ds:dx
     mov al,0x01
     mov cx,0x0000
     call LOAD_FILE
@@ -678,34 +725,44 @@ IS_WORLD_MODIFIED:
 
 
 RESET_PARTY:
-    ; params:
-    ;  ds:dx -> party filename
     ; returns:
     ;  sf = true on error, false on success
 
     push cx
     push dx
+    push es
+
+    push ds
+    pop es
+    lea dx,[TEMP_FILENAME]
+    call GET_PARTY_STR     ; es:dx -> world map save filename
 
     mov cx,0x0112
     call CREATE_EMPTY_FILE
 
+    pop es
     pop dx
     pop cx
     ret
 
 
 RESET_ROSTER:
-    ; params:
-    ;  ds:dx -> roster filename
     ; returns:
     ;  sf = true on error, false on success
 
     push cx
     push dx
+    push es
 
-    mov cx,0x0500
+    push ds
+    pop es
+    lea dx,[TEMP_FILENAME]
+    call GET_ROSTER_STR     ; es:dx -> world map save filename
+
+    mov cx,0x0600
     call CREATE_EMPTY_FILE
 
+    pop es
     pop dx
     pop cx
     ret

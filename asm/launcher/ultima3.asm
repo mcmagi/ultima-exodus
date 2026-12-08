@@ -34,7 +34,8 @@ OLD_CONFIG_INT  dd  0
 OLD_MIDPAK_INT  dd  0
 I_FLAG          db  0
 CFGDATA         db  0x0b dup 0        ; index: 00 = midi driver, 01 = autosave, 02 = framelimiter, 03 = video driver
-                                      ;        04 = moon phases, 05 = gameplay fixes, 06 = sfx driver, 07 = mod, 08-0a = theme id
+                                      ;        04 = moon phases, 05 = gameplay fixes, 06 = sfx driver, 07 = save folder
+                                      ;        08-0a = theme id, 0b-13 = mod id
 PRM_BLOCK       db  0x16 dup 0
 FCB             db  0x20 dup 0
 VIDEO_DRV_ADDR  dd  0
