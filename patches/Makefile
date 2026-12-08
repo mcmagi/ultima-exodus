@@ -12,6 +12,7 @@ U2PAT_U16 = ${PATCHES}/u2-u16.pat
 U2PAT_UC = ${PATCHES}/u2-uc.pat
 U2PAT_MAP = ${PATCHES}/u2-map.pat
 U2PAT_GOG = ${PATCHES}/u2-gog.pat
+U2PAT_SAVE = ${PATCHES}/u2-save.pat
 U2PAT_V11 = ${PATCHES}/u2up-11.pat
 U2PAT_V12 = ${PATCHES}/u2up-12.pat
 U3PAT_R1X = ${PATCHES}/u3-r1x.pat
@@ -124,11 +125,14 @@ ${U2PAT}:
 	for i in X03 X11 X21 X22 X23 X31 X32 X33 X41 G32 G41 G61 G71 G81 G82 G92 G93; do \
 		${DIFF} -od ${U2MAP} -nd ${U2UPGRADE} -o TLK$${i} -n TLK$${i} -p ${U2PAT}; \
 	done
+
+${U2PAT_SAVE}:
+	# TODO: we plan to remove this, but leaving in a separate target for now until we make u2up-2.2
 	# replace PLAYER and all overworld map/mon with master copies, backing up saves to PLAYER.U2
-	${DIFF} -a replace -nd ${U2UPGRADE} -n PLAYER -o ${U2_SAVE_DIR}/PLAYER -p ${U2PAT}; \
+	${DIFF} -a replace -nd ${U2UPGRADE} -n PLAYER -o ${U2_SAVE_DIR}/PLAYER -p ${U2PAT_SAVE}; \
 	for i in X00 X10 X20 X30 X40 G10 G20 G30 G40 G50 G60 G70 G80 G90; do \
-		${DIFF} -a replace -nd ${U2UPGRADE} -n MAP$${i} -o ${U2_SAVE_DIR}/MAP$${i} -p ${U2PAT}; \
-		${DIFF} -a replace -nd ${U2UPGRADE} -n MON$${i} -o ${U2_SAVE_DIR}/MON$${i} -p ${U2PAT}; \
+		${DIFF} -a replace -nd ${U2UPGRADE} -n MAP$${i} -o ${U2_SAVE_DIR}/MAP$${i} -p ${U2PAT_SAVE}; \
+		${DIFF} -a replace -nd ${U2UPGRADE} -n MON$${i} -o ${U2_SAVE_DIR}/MON$${i} -p ${U2PAT_SAVE}; \
 	done
 
 # --- Ultima 3 Patches ---
