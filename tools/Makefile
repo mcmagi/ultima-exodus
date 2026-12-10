@@ -1,5 +1,5 @@
 # directories
-DIRS = common cfg tlk binpatch
+DIRS = common cfg tlk binpatch strtable
 PACKAGE_DIRS = cfg binpatch
 
 %: FORCE
