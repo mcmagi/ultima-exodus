@@ -22,3 +22,6 @@ jmp GET_POI_INDEX_FAR                   ; 002a
 jmp GET_POI_STR_FAR                     ; 002d
 jmp RESET_WORLD_MAP_FAR                 ; 0030
 jmp IS_WORLD_MODIFIED_FAR               ; 0033
+jmp RESET_PARTY_FAR                     ; 0036
+jmp RESET_ROSTER_FAR                    ; 0039
+jmp GET_REPL_STRING_FAR                 ; 003c

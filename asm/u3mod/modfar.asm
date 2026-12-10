@@ -138,3 +138,24 @@ IS_WORLD_MODIFIED_FAR:
     call IS_WORLD_MODIFIED
     pop ds
     retf
+
+RESET_PARTY_FAR:
+    push ds
+    call SET_SEGMENT
+    call RESET_PARTY
+    pop ds
+    retf
+
+RESET_ROSTER_FAR:
+    push ds
+    call SET_SEGMENT
+    call RESET_ROSTER
+    pop ds
+    retf
+
+GET_REPL_STRING_FAR:
+    push ds
+    call SET_SEGMENT
+    call GET_REPL_STRING
+    pop ds
+    retf

@@ -114,6 +114,69 @@ XY_TELEPORT             db  0x0a,0x38
 XY_EXOTIC_WEAPON        db  0x21,0x03
 XY_EXOTIC_ARMOR         db  0x13,0x2c
 
+; string replacements
+STR_PUB                 db 0x0a,"Harley's Olde",0x0a,"English Pub!",0x0a,0
+STR_SHRINARIUM          db 0x0a,"The new",0x0a,"Shrinarium -",0x0a,"Find! ",0x0a,0
+STR_CORDON_BLEU         db 0x0a,"At new moon go",0x0a,"to Cordon Bleu!",0x0a,0
+STR_DNG_FLAME           db "Seek ye the",0x0a,"Dungeon of Flame",0x0a,"for Powers of",0x0a,"Passage!!",0x0a,0
+STR_SNAKE_WORD          db "A new word is",0x0a,"what you need",0x0a,"with the snake!!",0x0a,0
+STR_EXODUS_OPPOSITE     db "When ye visit",0x0a,"EXODUS Castle do",0x0a,"the opposite of",0x0a,"what it say!",0x0a,0
+STR_GROCER              db " FOOD CIRCUS -",0x0a,"LO Prices",0x0a,0x0a,"Rations:",0x0a,"1 g.p. each.",0x0a,"How many would",0x0a,"you like? ",0
+STR_HEALER              db 0x0a,"Doctor Kildare's",0x0a,"Operations:",0x0a," 1-Curing,",0x0a," 2-Healing,",0x0a," 3-Resurrection,",0x0a," 4-Recallings.",0x0a,"Your needs: ",0
+STR_WEAPON_SHOP         db 0x0a,"Willie's World",0x0a,"of Weaponry!!",0x0a,0x0a,"List? ",0
+STR_ARMOUR_SHOP         db 0x0a,"Dave's Armoury",0x0a,"            ",0x0a,0x0a,"List? ",0
+STR_ORACLE              db 0x0a,"    Seer of the Soul",0x0a,0
+STR_ORACLE_1            db "My knowledge",0x0a,"spans time,",0x0a,"space and",0x0a,"Eldritch Magic!",0x0a,0
+STR_ORACLE_2            db "The mighty one",0x0a,"holds Sosaria in",0x0a,"his grasp! He",0x0a,"has power!",0x0a,0
+STR_ORACLE_3            db "This power is in",0x0a,"the form of the",0x0a,"evil one,EXODUS!",0x0a,0
+STR_ORACLE_4            db "Go to the place",0x0a,"of fire and get",0x0a,"the Mark of",0x0a,"Force",0x0a,0
+STR_ORACLE_5            db "Only one dungeon",0x0a,"has the rod of",0x0a,"Force in its",0x0a,"hall!",0x0a,0
+STR_ORACLE_6            db "It is said that",0x0a,"Maxman can leave",0x0a,"his body!!",0x0a,0
+STR_ORACLE_7            db "The cards still",0x0a,"will deprogram",0x0a,"the might EXODUS",0x0a,",in shrines!",0x0a,0
+STR_ORACLE_8            db "Cordon Bleu",0x0a,"will appear when",0x0a,"the moons rise",0x0a,"new!!",0x0a,0
+STR_ORACLE_9            db "Look for it in",0x0a,"southern forests",0x0a,"at mountainouse",0x0a,"places!!!",0x0a,0
+STR_ORACLE_10           db "In EXODUS's",0x0a,"Castle, the rule",0x0a,"is do the",0x0a,"opposite!!!",0x0a,0
+STR_STABLES             db 0x0a,0x0a,"Big Al's Horses:",0x0a,0x0a,0
+STR_COMPLETION_1        db 0x0a,"Congratulations!",0x0a,"   Thou hast",0x0a,"   compleated",0x0a,"A World Divided ",0x0a,"       in",0x0a,0
+STR_COMPLETION_2        db "was vanquished again",0
+STR_COMPLETION_3        db "from us.    What now",0
+STR_COMPLETION_4        db "be another Ultimore!",0
+STR_COMPLETION_5        db "Onward to Ultimore2!",0
+STR_GUILD_SHOP          db "Thieves Corner:",0x0a," Keys      50gp",0x0a," Torches    6gp",0x0a," Powders   90gp",0x0a," Gems      75gp",0x0a,"Your needs:",0x0a,0
+
+; string replacement lookup table
+; offset of string in EXODUS.BIN -> address of new string
+STRING_TABLE            dw  0x96a7,STR_PUB
+                        dw  0x9752,STR_SHRINARIUM
+                        dw  0x9770,STR_CORDON_BLEU
+                        dw  0x97be,STR_DNG_FLAME
+                        dw  0x98d9,STR_SNAKE_WORD
+                        dw  0x9916,STR_EXODUS_OPPOSITE
+                        dw  0x998d,STR_GROCER
+                        dw  0x9a06,STR_HEALER
+                        dw  0x9c25,STR_WEAPON_SHOP
+                        dw  0x9e3b,STR_ARMOUR_SHOP
+                        dw  0x9edf,STR_ORACLE
+                        dw  0x9f22,STR_ORACLE_1
+                        dw  0x9f5e,STR_ORACLE_2
+                        dw  0x9f9c,STR_ORACLE_3
+                        dw  0x9fda,STR_ORACLE_4
+                        dw  0xa019,STR_ORACLE_5
+                        dw  0xa052,STR_ORACLE_6
+                        dw  0xa089,STR_ORACLE_7
+                        dw  0xa0cd,STR_ORACLE_8
+                        dw  0xa105,STR_ORACLE_9
+                        dw  0xa144,STR_ORACLE_10
+                        dw  0xa1c4,STR_STABLES
+                        dw  0xa252,STR_COMPLETION_1
+                        dw  0xa2fd,STR_COMPLETION_2
+                        dw  0xa312,STR_COMPLETION_3
+                        dw  0xa351,STR_COMPLETION_4
+                        dw  0xa366,STR_COMPLETION_5
+                        dw  0xa3b3,STR_GUILD_SHOP
+; number of entries in the table
+STRING_TABLE_COUNT      dw  28
+
 
 ; core functions
 include 'modcore.asm'

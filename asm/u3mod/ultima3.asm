@@ -116,6 +116,10 @@ XY_TELEPORT             db  0x0a,0x38
 XY_EXOTIC_WEAPON        db  0x21,0x03
 XY_EXOTIC_ARMOR         db  0x13,0x2c
 
+; string replacements
+STRING_TABLE            dw  0
+STRING_TABLE_COUNT      dw  0
+
 
 ; core functions
 include 'modcore.asm'
