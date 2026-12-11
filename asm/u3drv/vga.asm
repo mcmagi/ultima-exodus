@@ -17,8 +17,8 @@ BLANK_FILE      db      "UPGRADE\BLANK.VGA",0
 EXOD_FILE       db      "UPGRADE\EXOD.VGA",0
 ANIMATE_FILE    db      "UPGRADE\ANIMATE.VGA",0
 PALETTE_FILE    db      "UPGRADE\U3VGA.PAL",0
-ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
 THEME_PREFIX	db		"UPGRADE\VGATHEME.",0
+GFX_DATA_FILE   db      "UPGRADE\GFX.DAT",0
 VIDEO_SEGMENT   dw      0xa000
 DRIVER_INIT     db      0
 CHARSET_ADDR    dd      0
@@ -27,6 +27,11 @@ MOONS_ADDR      dd      0
 BLANK_ADDR      dd      0
 EXOD_ADDR       dd      0
 ANIMATE_ADDR    dd      0
+TEMP_ADDR       dd      0
+
+GFX_DATA:
+MOONGATE_STYLE  db      2       ; 0 = no animation, 1 = scroll, 2 = custom cycling
+ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
 
 
 ; ===== video driver functions here =====
@@ -1005,6 +1010,7 @@ SCROLL_TILE:
     cmp bl,0x22
     jz SCROLL_TILE_MOONGATE
 
+  SCROLL_TILE_START:
     ; es:bx => tile in shapes file
     call GET_TILE_OFFSET
     mov bx,ax
@@ -1039,6 +1045,12 @@ SCROLL_TILE:
     ret
 
   SCROLL_TILE_MOONGATE:
+    mov al,[MOONGATE_STYLE]
+    cmp al,0x00
+    jz SCROLL_TILE_DONE
+    cmp al,0x01
+    jz SCROLL_TILE_START
+
     ; cycle the moongate colors (like U6/U7 moongate!)
 
     ; es:bp => tile in shapes file
@@ -1882,93 +1894,9 @@ DRAW_PIXEL:
     ret
 
 
-; ===== file handling functions here =====
+; ===== shared gfx functions =====
 
-LOAD_SHAPES_FILE:
-    push bx
-    push dx
-
-    lea dx,[SHAPES_FILE]
-    lea bx,[SHAPES_ADDR]
-
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_CHARSET_FILE:
-    pushf
-    push ax
-    push bx
-    push dx
-
-    lea dx,[CHARSET_FILE]
-    lea bx,[CHARSET_ADDR]
-    call LOAD_THEME_FILE
-    jc LOAD_CHARSET_FILE_DONE
-
-    lea dx,[MOONS_FILE]
-    lea bx,[MOONS_ADDR]
-    call LOAD_THEME_FILE
-
-  LOAD_CHARSET_FILE_DONE:
-    pop dx
-    pop bx
-    pop ax
-    popf
-    ret
-
-
-LOAD_BLANK_FILE:
-    push bx
-    push dx
-
-    lea dx,[BLANK_FILE]
-    lea bx,[BLANK_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_EXOD_FILE:
-    push bx
-    push dx
-
-    lea dx,[EXOD_FILE]
-    lea bx,[EXOD_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_ANIMATE_FILE:
-    push bx
-    push dx
-
-    lea dx,[ANIMATE_FILE]
-    lea bx,[ANIMATE_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_THEME_FILE:
-	push ax
-
-	lea ax,[THEME_PREFIX]
-	call LOAD_GRAPHIC_FILE_THEME
-
-	pop ax
-	ret
-
+include 'gfxcore.asm'
 
 ; ===== supporting libraries =====
 

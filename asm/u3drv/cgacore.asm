@@ -921,6 +921,11 @@ SCROLL_TILE:
     push dx
     push es
 
+    ; handle moongates differently
+    cmp bl,0x22
+    jz SCROLL_TILE_MOONGATE
+
+  SCROLL_TILE_START:
     ; es:bx => tile in shapes file
     call GET_TILE_OFFSET
     mov bx,ax
@@ -951,6 +956,7 @@ SCROLL_TILE:
     add bx,0x0004
     loop SCROLL_TILE_LOOP
 
+  SCROLL_TILE_DONE:
     pop es
     pop dx
     pop cx
@@ -958,6 +964,13 @@ SCROLL_TILE:
     pop ax
     popf
     ret
+
+  SCROLL_TILE_MOONGATE:
+    mov al,[MOONGATE_STYLE]
+    cmp al,0x00
+    jz SCROLL_TILE_DONE
+    cmp al,0x01
+    jz SCROLL_TILE_START
 
 
 SWAP_TILE_ROWS:
@@ -1723,83 +1736,6 @@ DRAW_DUNGEON_LADDER_PIXEL:
     ret
 
 
-; ===== file handling functions here =====
+; ===== shared gfx functions =====
 
-LOAD_SHAPES_FILE:
-    push bx
-    push dx
-
-    lea dx,[SHAPES_FILE]
-    lea bx,[SHAPES_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_CHARSET_FILE:
-    push bx
-    push dx
-
-    lea dx,[CHARSET_FILE]
-    lea bx,[CHARSET_ADDR]
-    call LOAD_THEME_FILE
-    jc LOAD_CHARSET_FILE_DONE
-
-    lea dx,[MOONS_FILE]
-    lea bx,[MOONS_ADDR]
-    call LOAD_THEME_FILE
-
-  LOAD_CHARSET_FILE_DONE:
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_BLANK_FILE:
-    push bx
-    push dx
-
-    lea dx,[BLANK_FILE]
-    lea bx,[BLANK_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_EXOD_FILE:
-    push bx
-    push dx
-
-    lea dx,[EXOD_FILE]
-    lea bx,[EXOD_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-
-LOAD_ANIMATE_FILE:
-    push bx
-    push dx
-
-    lea dx,[ANIMATE_FILE]
-    lea bx,[ANIMATE_ADDR]
-    call LOAD_THEME_FILE
-
-    pop dx
-    pop bx
-    ret
-
-LOAD_THEME_FILE:
-	push ax
-
-	lea ax,[THEME_PREFIX]
-	call LOAD_GRAPHIC_FILE_THEME
-
-	pop ax
-	ret
+include 'gfxcore.asm'

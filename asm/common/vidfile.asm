@@ -220,7 +220,7 @@ BUILD_THEME_FILENAME:
 	mov si,dx               ; ds:si => graphic filename
 	lea di,[UPGRADE_PREFIX] ; es:di => upgrade prefix
 	call STRLEN             ; cx = length of upgrade prefix
-	repz cmpsb              ; check if they match
+	call STRNCMP            ; check if they match
 	jnz BUILD_THEME_FILENAME_GET_LENGTH
 	add si,cx               ; if they do, advance si to skip upgrade prefix
 

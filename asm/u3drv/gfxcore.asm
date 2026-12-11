@@ -1,0 +1,139 @@
+; GFXCORE.ASM
+; Author: Michael C. Maggio
+;
+; Ultima 3 Upgrade common graphics routines.
+
+
+; ===== file handling functions here =====
+
+LOAD_SHAPES_FILE:
+    push bx
+    push dx
+
+    lea dx,[SHAPES_FILE]
+    lea bx,[SHAPES_ADDR]
+    call LOAD_THEME_FILE
+
+    pop dx
+    pop bx
+    ret
+
+
+LOAD_CHARSET_FILE:
+    push bx
+    push dx
+
+    lea dx,[CHARSET_FILE]
+    lea bx,[CHARSET_ADDR]
+    call LOAD_THEME_FILE
+    jc LOAD_CHARSET_FILE_DONE
+
+    lea dx,[MOONS_FILE]
+    lea bx,[MOONS_ADDR]
+    call LOAD_THEME_FILE
+
+  LOAD_CHARSET_FILE_DONE:
+    pop dx
+    pop bx
+    ret
+
+
+LOAD_BLANK_FILE:
+    push bx
+    push dx
+
+    lea dx,[BLANK_FILE]
+    lea bx,[BLANK_ADDR]
+    call LOAD_THEME_FILE
+
+    pop dx
+    pop bx
+    ret
+
+
+LOAD_EXOD_FILE:
+    push bx
+    push dx
+
+    lea dx,[EXOD_FILE]
+    lea bx,[EXOD_ADDR]
+    call LOAD_THEME_FILE
+
+    pop dx
+    pop bx
+    ret
+
+
+LOAD_ANIMATE_FILE:
+    push bx
+    push dx
+
+    lea dx,[ANIMATE_FILE]
+    lea bx,[ANIMATE_ADDR]
+    call LOAD_THEME_FILE
+
+    pop dx
+    pop bx
+    ret
+
+
+LOAD_THEME_FILE:
+	push ax
+
+	lea ax,[THEME_PREFIX]
+	call LOAD_GRAPHIC_FILE_THEME
+
+	pop ax
+	ret
+
+
+LOAD_GFX_DATA_FILE:
+    pushf
+    push ax
+	push bx
+	push cx
+	push dx
+	push si
+	push di
+	push ds
+	push es
+
+    lea dx,[GFX_DATA_FILE]
+    lea bx,[TEMP_ADDR]
+    call LOAD_THEME_FILE
+
+	; if not found, just return
+	jc LOAD_GFX_DATA_FILE_DONE
+
+	; set es:di => start of local gfx data area
+	push ds
+	pop es
+	lea di,[GFX_DATA]
+
+	; set ds:si => start of gfx data file
+	mov si,[bx]
+	mov ax,[bx+0x02]
+	mov ds,ax
+
+	; move contents of file (15 bytes) to data area
+	mov cx,0x000f
+	rep movsb
+
+	; free gfx data file
+	push es
+	pop ds
+	lea bx,[TEMP_ADDR]
+	call FREE_GRAPHIC_FILE
+
+  LOAD_GFX_DATA_FILE_DONE:
+	pop es
+	pop ds
+	pop di
+	pop si
+	pop dx
+	pop cx
+	pop bx
+	pop ax
+	popf
+	ret
+

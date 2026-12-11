@@ -78,7 +78,7 @@ STRLEN:
     ;  es:di = source address
     ; returns:
     ;  cx = length of string
-    ;  z = if empty
+    ;  zf = set if empty
 
     pushf
     push ax
@@ -99,6 +99,40 @@ STRLEN:
     popf
     and cx,cx   ; set/clear z flag
     ret
+
+
+STRCMP:
+    ; parameters:
+    ;  ds:si = source address
+    ;  es:di = target address
+    ; returns:
+    ;  zf = set if equal
+    push cx
+    push si
+    push di
+    mov cx,0xffff
+	repz cmpsb
+	pop di
+	pop si
+	pop cx
+	ret
+
+
+STRNCMP:
+    ; parameters:
+    ;  ds:si = source address
+    ;  es:di = target address
+    ;  cx = length
+    ; returns:
+    ;  zf = set if equal
+    push cx
+    push si
+    push di
+	repz cmpsb
+	pop di
+	pop si
+	pop cx
+	ret
 
 
 INT2HEX:

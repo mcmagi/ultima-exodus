@@ -21,8 +21,8 @@ BLANK_FILE              db      "BLANK.IBM",0
 EXOD_FILE               db      "EXOD.IBM",0
 ANIMATE_FILE            db      "ANIMATE.DAT",0
 PALETTE_FILE            db      "UPGRADE\CGACOMP.PAL",0
-ENDGAME_MASK            dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
 THEME_PREFIX	        db		"UPGRADE\CGATHEME.",0
+GFX_DATA_FILE           db      "UPGRADE\GFX.DAT",0
 DRIVER_INIT             db      0
 CHARSET_ADDR            dd      0
 SHAPES_ADDR             dd      0
@@ -30,7 +30,11 @@ MOONS_ADDR              dd      0
 BLANK_ADDR              dd      0
 EXOD_ADDR               dd      0
 ANIMATE_ADDR            dd      0
+TEMP_ADDR               dd      0
 
+GFX_DATA:
+MOONGATE_STYLE          db      1       ; 0 = no animation, 1 = scroll
+ENDGAME_MASK            dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
 
 
 ; ===== Video driver initialization functions =====

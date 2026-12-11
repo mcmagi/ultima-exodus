@@ -69,7 +69,7 @@ ${U2PKG}:
 			make -C "$$i" package_u2; \
 		fi \
 	done
-	make -C "${TOOLS}" gen_config_u2
+	#make -C "${TOOLS}" gen_config_u2
 
 ${U3PKG}:
 	### packaging U3 Upgrade files
@@ -79,7 +79,7 @@ ${U3PKG}:
 			make -C "$$i" package_u3; \
 		fi \
 	done; \
-	make -C "${TOOLS}" gen_config_u3
+	#make -C "${TOOLS}" gen_config_u3
 
 ${U5PKG}:
 	### packaging U5 Upgrade files
