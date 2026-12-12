@@ -835,43 +835,48 @@ CREATE_EMPTY_FILE:
 GET_REPL_STRING:
     ; returns a replacement string if provided by the mod
     ; params:
-    ;   ds:dx = address of source string
+    ;  si = source string address
+    ;  es:di -> space to store target string
     ; returns:
-    ;   es:dx = address of target string (may be same as source)
+    ;  zf = set if no change; clear if es:di populated
+    ;  es:di -> populated target string (if zf clear)
 
-    pushf
-    push ax
     push bx
     push cx
 
-    mov ax,dx                       ; ax = source address
     lea bx,[STRING_TABLE]
     mov cx,[STRING_TABLE_COUNT]
+
+    ; if table size is 0, just return
+    and cx,cx
+    jz GET_REPL_STRING_NO_MATCH
 
     ; search string table for source address
   GET_REPL_STRING_SEARCH:
     ; check for match
-    cmp ax,[bx]
+    cmp si,[bx]
     jz GET_REPL_STRING_MATCH
     ; no match, keep iterating
     add bx,0x04                     ; inc 1 dword for next string table entry
-    inc cx
     loop GET_REPL_STRING_SEARCH
 
-    ; no match was found
+    ; no match was found - set zero flag before returning
+    cmp ax,ax
     jmp GET_REPL_STRING_NO_MATCH
 
   GET_REPL_STRING_MATCH:
-    ; a match was found, set es:ds to replacement string address
-    push ds
-    pop es
-    mov dx,[bx+02]
+    ; a match was found, copy data to es:di
+    push si
+    mov si,[bx+02]
+    call STRCPY
+    pop si
+
+    ; clear zero flag before returning
+    or bl,0x01
 
   GET_REPL_STRING_NO_MATCH:
     pop cx
     pop bx
-    pop ax
-    popf
     ret
 
 

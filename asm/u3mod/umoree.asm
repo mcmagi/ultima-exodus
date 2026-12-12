@@ -2,7 +2,7 @@
 ; Author: Michael C. Maggio
 ;
 ; A data 'module' that describes the map files, save files, and locations of
-; points of interest in Sosaria Mod (Lands of Lord British).
+; points of interest in Ultimore: Egypt
 
 ; jump locations
 include 'modjmp.asm'
