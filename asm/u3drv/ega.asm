@@ -34,6 +34,7 @@ TEMP_ADDR       dd      0
 GFX_DATA:
 MOONGATE_STYLE  db      1       ; 0 = no animation, 1 = scroll
 ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
+BORDER_COLOR    db      0x09    ; 9 = light blue
 
 
 ; ===== video driver functions here =====
@@ -339,7 +340,8 @@ DRAW_GAME_BORDER:
     call CLEAR_SCREEN
 
     ; set color = 0909 (two light blue pixels)
-    mov ax,0x0909
+    mov al,[BORDER_COLOR]
+    mov ah,al
 
     ; draw left border of game map (row 0x00, column 0x00)
     mov bx,0x0000
@@ -424,7 +426,8 @@ DRAW_MENU_BORDER:
     call DRAW_HORIZONTAL_BORDER
 
     ; set color = light blue
-    mov ax,0x0909
+    mov al,[BORDER_COLOR]
+    mov ah,al
 
     ; draw lower border around demo map (row 0xb8, column 0x00)
     mov bx,0x0000

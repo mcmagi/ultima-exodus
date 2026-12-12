@@ -285,7 +285,8 @@ DRAW_GAME_BORDER:
     call CLEAR_SCREEN
 
     ; set color = 2222 (BRBRBRBR)
-    mov ax,0x2222
+    mov al,[BORDER_COLOR]
+    mov ah,al
 
     ; draw left border of game map (row 0x00, column 0x00)
     mov bx,0x0000
@@ -372,7 +373,8 @@ DRAW_MENU_BORDER:
     call DRAW_HORIZONTAL_BORDER
 
     ; set color = 2222 (BRBRBRBR)
-    mov ax,0x2222
+    mov al,[BORDER_COLOR]
+    mov ah,al
 
     ; draw lower border around demo map (row 0xb8, column 0x00)
     mov bx,0x0000
