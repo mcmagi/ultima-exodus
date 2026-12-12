@@ -31,9 +31,10 @@ ANIMATE_ADDR    dd      0
 TEMP_ADDR       dd      0
 
 GFX_DATA:
-MOONGATE_STYLE  db      1       ; 0 = no animation, 1 = scroll
-ENDGAME_MASK    dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
-BORDER_COLOR    db      0x22    ; in cga: black-magenta-black-magenta
+MOONGATE_STYLE      db      1       ; 0 = no animation, 1 = scroll
+ENDGAME_MASK        dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
+BORDER_COLOR        db      0x22    ; in cga: black-magenta-black-magenta
+BORDER_EDGE_COLOR   db      0       ; not supported in cga
 
 
 ; ===== video driver functions here =====

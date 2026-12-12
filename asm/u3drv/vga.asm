@@ -30,9 +30,10 @@ ANIMATE_ADDR    dd      0
 TEMP_ADDR       dd      0
 
 GFX_DATA:
-MOONGATE_STYLE  db      2       ; 0 = no animation, 1 = scroll, 2 = custom cycling
-ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
-BORDER_COLOR    db      0x00    ; unused for vga
+MOONGATE_STYLE      db      2       ; 0 = no animation, 1 = scroll, 2 = custom cycling
+ENDGAME_MASK        dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
+BORDER_COLOR        db      0x00    ; unused in vga
+BORDER_EDGE_COLOR   db      0       ; unused in vga
 
 
 ; ===== video driver functions here =====

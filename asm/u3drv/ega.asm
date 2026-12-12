@@ -32,9 +32,10 @@ ANIMATE_ADDR    dd      0
 TEMP_ADDR       dd      0
 
 GFX_DATA:
-MOONGATE_STYLE  db      1       ; 0 = no animation, 1 = scroll
-ENDGAME_MASK    dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
-BORDER_COLOR    db      0x09    ; 9 = light blue
+MOONGATE_STYLE      db      1       ; 0 = no animation, 1 = scroll
+ENDGAME_MASK        dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
+BORDER_COLOR        db      0x09    ; 0x09 = light blue
+BORDER_EDGE_COLOR   db      0x09    ; 0x09 = light blue (same by default)
 
 
 ; ===== video driver functions here =====
@@ -403,6 +404,14 @@ DRAW_GAME_BORDER:
     mov cx,0x0011
     call DRAW_VERTICAL_BORDER
 
+    ; if edge is same color as border, skip
+    mov al,[BORDER_EDGE_COLOR]
+    cmp al,ah
+    jz DRAW_GAME_BORDER_DONE
+
+    call DRAW_GAME_BORDER_EDGE
+
+  DRAW_GAME_BORDER_DONE:
     pop dx
     pop cx
     pop bx
@@ -453,6 +462,14 @@ DRAW_MENU_BORDER:
     mov cx,0x000e
     call DRAW_VERTICAL_BORDER
 
+    ; if edge is same color as border, skip
+    mov al,[BORDER_EDGE_COLOR]
+    cmp al,ah
+    jz DRAW_MENU_BORDER_DONE
+
+    call DRAW_MENU_BORDER_EDGE
+
+  DRAW_MENU_BORDER_DONE:
     pop dx
     pop cx
     pop bx
@@ -488,8 +505,9 @@ DRAW_VERTICAL_BORDER:
 DRAW_HORIZONTAL_BORDER:
     ; parameters:
     ;  ax = video data to write
-    ;  bx = starting offset
+    ;  bx = starting column
     ;  cx = number of rows to write
+    ;  dl = starting row
 
     push bx
     push dx
@@ -527,6 +545,256 @@ DRAW_BORDER:
     pop cx
     pop bx
     popf
+    ret
+
+
+DRAW_GAME_BORDER_EDGE:
+    push ax
+    push bx
+    push cx
+    push dx
+
+    mov al,[BORDER_EDGE_COLOR]
+
+    ; draw left edge of game map
+    mov bx,0x0007
+    mov dl,0x07
+    mov cx,0x00b2
+    call DRAW_VERTICAL_LINE
+    ; draw right edge of game map
+    mov bx,0x00b8
+    mov dl,0x07
+    mov cx,0x00b2
+    call DRAW_VERTICAL_LINE
+    ; draw top edge of game map
+    mov bx,0x0007
+    mov dl,0x07
+    mov cx,0x00b2
+    call DRAW_HORIZONTAL_LINE
+    ; draw bottom edge of game map
+    mov bx,0x0007
+    mov dl,0xb8
+    mov cx,0x00b2
+    call DRAW_HORIZONTAL_LINE
+
+    ; draw party frame first divider (row 0x20, column 0xc0)
+    mov bx,0x00c0
+    mov dl,0x20
+    mov cx,0x0011
+    ;call DRAW_HORIZONTAL_BORDER
+    ; draw party frame second divider (row 0x40, column 0xc0)
+    mov bx,0x00c0
+    mov dl,0x40
+    mov cx,0x0011
+    ;call DRAW_HORIZONTAL_BORDER
+    ; draw party frame third divider (row 0x60, column 0xc0)
+    mov bx,0x00c0
+    mov dl,0x60
+    mov cx,0x0011
+    ;call DRAW_HORIZONTAL_BORDER
+
+    ; draw top edge of player 1
+    mov bx,0x00bf
+    mov dl,0x07
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw left edge of player 1
+    mov bx,0x00bf
+    mov dl,0x07
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+    ; draw bottom edge of player 1
+    mov bx,0x00bf
+    mov dl,0x20
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw right edge of player 1
+    mov bx,0x0138
+    mov dl,0x07
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+
+    ; draw top edge of player 2
+    mov bx,0x00bf
+    mov dl,0x27
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw left edge of player 2
+    mov bx,0x00bf
+    mov dl,0x27
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+    ; draw bottom edge of player 2
+    mov bx,0x00bf
+    mov dl,0x40
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw right edge of player 2
+    mov bx,0x0138
+    mov dl,0x27
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+
+    ; draw top edge of player 3
+    mov bx,0x00bf
+    mov dl,0x47
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw left edge of player 3
+    mov bx,0x00bf
+    mov dl,0x47
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+    ; draw bottom edge of player 3
+    mov bx,0x00bf
+    mov dl,0x60
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw right edge of player 3
+    mov bx,0x0138
+    mov dl,0x47
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+
+    ; draw top edge of player 4
+    mov bx,0x00bf
+    mov dl,0x67
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw left edge of player 4
+    mov bx,0x00bf
+    mov dl,0x67
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+    ; draw bottom edge of player 4
+    mov bx,0x00bf
+    mov dl,0x80
+    mov cx,0x007a
+    call DRAW_HORIZONTAL_LINE
+    ; draw right edge of player 4
+    mov bx,0x0138
+    mov dl,0x67
+    mov cx,0x001a
+    call DRAW_VERTICAL_LINE
+
+    ; draw top edge of text window
+    mov bx,0x00bf
+    mov dl,0x87
+    mov cx,0x0081
+    call DRAW_HORIZONTAL_LINE
+    ; draw right edge of text window
+    mov bx,0x00bf
+    mov dl,0x87
+    mov cx,0x0039
+    call DRAW_VERTICAL_LINE
+
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+
+
+DRAW_MENU_BORDER_EDGE:
+    push ax
+    push bx
+    push cx
+    push dx
+
+    mov al,[BORDER_EDGE_COLOR]
+
+    ; draw upper edge of bottom border
+    mov bx,0x0007
+    mov dl,0xb8
+    mov cx,0x0132
+    call DRAW_HORIZONTAL_LINE
+
+    ; draw upper edge of top border
+    mov bx,0x001b
+    mov dl,0x50
+    mov cx,0x010a
+    call DRAW_HORIZONTAL_LINE
+
+    ; draw lower edge of top border
+    mov bx,0x0007
+    mov dl,0x57
+    mov cx,0x0132
+    call DRAW_HORIZONTAL_LINE
+
+    ; draw right edge of left border
+    mov bx,0x0007
+    mov dl,0x57
+    mov cx,0x0062
+    call DRAW_VERTICAL_LINE
+
+    ; draw left edge of right border
+    mov bx,0x0138
+    mov dl,0x57
+    mov cx,0x0062
+    call DRAW_VERTICAL_LINE
+
+    pop dx
+    pop cx
+    pop bx
+    pop ax
+    ret
+
+
+DRAW_HORIZONTAL_LINE:
+    ; parameters:
+    ;  al = video data to write
+    ;  bx = starting column
+    ;  cx = number of pixels to write
+    ;  dl = starting row
+
+    push bx
+    push cx
+    push di
+    push ds
+
+    ; ds:bx => starting offset
+    call GET_VGA_OFFSET
+    mov bx,di
+    mov ds,[VIDEO_SEGMENT]
+
+  DRAW_HORIZONTAL_LINE_LOOP:
+    mov [bx],al
+    inc bx
+    loop DRAW_HORIZONTAL_LINE_LOOP
+
+    pop ds
+    pop di
+    pop cx
+    pop bx
+    ret
+
+
+DRAW_VERTICAL_LINE:
+    ; parameters:
+    ;  al = video data to write
+    ;  bx = starting column
+    ;  cx = number of pixels to write
+    ;  dl = starting row
+
+    push bx
+    push cx
+    push di
+    push ds
+
+    ; ds:bx => starting offset
+    call GET_VGA_OFFSET
+    mov bx,di
+    mov ds,[VIDEO_SEGMENT]
+
+  DRAW_VERTICAL_LINE_LOOP:
+    mov [bx],al
+    add bx,0x0140
+    loop DRAW_VERTICAL_LINE_LOOP
+
+    pop ds
+    pop di
+    pop cx
+    pop bx
     ret
 
 
@@ -1577,15 +1845,15 @@ DRAW_DUNGEON_WALL_LINE:
 
     ; draw brown wall
     mov al,0x06
-    call DRAW_VERTICAL_LINE
+    call DRAW_DUNGEON_LINE
     jmp DRAW_DUNGEON_WALL_LINE_DONE
 
   DRAW_DUNGEON_DOOR_LINE:
     ; draw grey door
     mov al,0x07
-    call DRAW_VERTICAL_LINE
+    call DRAW_DUNGEON_LINE
     inc cl
-    call DRAW_VERTICAL_LINE
+    call DRAW_DUNGEON_LINE
 
   DRAW_DUNGEON_WALL_LINE_DONE:
     pop cx
@@ -1606,14 +1874,14 @@ DRAW_DUNGEON_CHEST_LINE:
 
     ; draw yellow chest
     mov al,0x0e
-    call DRAW_VERTICAL_LINE
+    call DRAW_DUNGEON_LINE
 
     pop ax
     popf
     ret
 
 
-DRAW_VERTICAL_LINE:
+DRAW_DUNGEON_LINE:
     ; parameters:
     ;  ah = current "block" number (20 for doorway at 00)
     ;  al = color to write
@@ -1652,34 +1920,34 @@ DRAW_VERTICAL_LINE:
 
     ; if ah == 0x20 (in doorway), handle it differently
     cmp ah,0x20
-    jz DRAW_VERTICAL_LINE_DOOR
+    jz DRAW_DUNGEON_LINE_DOOR
 
-  DRAW_VERTICAL_LINE_WALL_LOOP:
+  DRAW_DUNGEON_LINE_WALL_LOOP:
     ; move pixel into video buffer
     or [es:di],al
 
     ; advance to next row
     add di,0x0140
     dec dh
-    jnz DRAW_VERTICAL_LINE_WALL_LOOP
+    jnz DRAW_DUNGEON_LINE_WALL_LOOP
 
-    jmp DRAW_VERTICAL_LINE_DONE
+    jmp DRAW_DUNGEON_LINE_DONE
 
-  DRAW_VERTICAL_LINE_DOOR:
+  DRAW_DUNGEON_LINE_DOOR:
 
     ; set pixel = black
     mov al,0x00
 
-  DRAW_VERTICAL_LINE_DOOR_LOOP:
+  DRAW_DUNGEON_LINE_DOOR_LOOP:
     ; and pixel into both pages
     and [es:di],al
 
     ; advance to next row
     add di,0x0140
     dec dh
-    jnz DRAW_VERTICAL_LINE_DOOR_LOOP
+    jnz DRAW_DUNGEON_LINE_DOOR_LOOP
 
-  DRAW_VERTICAL_LINE_DONE:
+  DRAW_DUNGEON_LINE_DONE:
     pop es
     pop di
     pop dx
