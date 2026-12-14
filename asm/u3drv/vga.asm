@@ -1154,10 +1154,7 @@ SWAP_TILE_ROWS:
     mov bx,ax
 
     ; cl = row # * 16 bytes/row = byte offset for row
-    shl cl,1
-    shl cl,1
-    shl cl,1
-    shl cl,1
+    shl cl,4
 
     ; set es:di => first row in shapes file +2
     add al,cl
@@ -1166,10 +1163,7 @@ SWAP_TILE_ROWS:
     add di,0x04
 
     ; ch = row # * 16 bytes/row = byte offset for row
-    shl ch,1
-    shl ch,1
-    shl ch,1
-    shl ch,1
+    shl ch,4
 
     ; set ds:si => second row in shapes file +2
     add bl,ch
@@ -1873,6 +1867,10 @@ DRAW_PIXEL:
     pop bx
     pop ax
     popf
+    ret
+
+
+PROCESS_GRAPHIC_DATA:
     ret
 
 

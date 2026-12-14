@@ -17,11 +17,12 @@ LOAD_GRAPHIC_FILE:
     ;  ds:bx => graphic file address
     ; returns:
     ;  ds:bx => graphic file address
-    ;  carry flag clear on success, set on error
-    
+	;  cx = size in bytes
+    ;  cf = clear on success, set on error
+    ;  zf = clear if already loaded, set if just now loaded
+
     push ax
     push bx
-    push cx
 
     clc
 
@@ -30,7 +31,7 @@ LOAD_GRAPHIC_FILE:
     and ax,ax
     jnz LOAD_GRAPHIC_DONE
     mov ax,[bx+0x02]
-    and ax,ax
+    and ax,ax           ; zf = clear, previously loaded
     jnz LOAD_GRAPHIC_DONE
 
     mov al,0x01
@@ -48,10 +49,10 @@ LOAD_GRAPHIC_FILE:
   LOAD_GRAPHIC_SUCCESS:
     ; save address
     mov [bx+0x02],ax
-    clc
+    clc                 ; cf = clear, success
+    cmp ax,ax           ; zf = set, just now loaded
 
   LOAD_GRAPHIC_DONE:
-    pop cx
     pop bx
     pop ax
     ret
@@ -100,6 +101,7 @@ LOAD_GRAPHIC_FILE_THEME:
 	;  dx => graphic file name
 	; returns:
 	;  cf = clear on success, set on error
+	;  cx = size in bytes
 
 	push dx
 	push si

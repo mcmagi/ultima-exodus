@@ -8,76 +8,132 @@
 
 LOAD_SHAPES_FILE:
     push bx
+    push cx
     push dx
 
     lea dx,[SHAPES_FILE]
     lea bx,[SHAPES_ADDR]
     call LOAD_THEME_FILE
 
+    ; return on error or already loaded
+    jc LOAD_SHAPES_FILE_DONE
+    jnz LOAD_SHAPES_FILE_DONE
+
+    call PROCESS_GRAPHIC_DATA
+
+  LOAD_SHAPES_FILE_DONE:
     pop dx
+    pop cx
     pop bx
     ret
 
 
 LOAD_CHARSET_FILE:
     push bx
+    push cx
     push dx
 
     lea dx,[CHARSET_FILE]
     lea bx,[CHARSET_ADDR]
     call LOAD_THEME_FILE
+
+    ; return on error or already loaded
     jc LOAD_CHARSET_FILE_DONE
+    jnz LOAD_CHARSET_FILE_DONE
+
+    call PROCESS_GRAPHIC_DATA
 
     lea dx,[MOONS_FILE]
     lea bx,[MOONS_ADDR]
     call LOAD_THEME_FILE
 
+    ; return on error or already loaded
+    jc LOAD_CHARSET_FILE_DONE
+    jnz LOAD_CHARSET_FILE_DONE
+
+    call PROCESS_GRAPHIC_DATA
+
   LOAD_CHARSET_FILE_DONE:
     pop dx
+    pop cx
     pop bx
     ret
 
 
 LOAD_BLANK_FILE:
     push bx
+    push cx
     push dx
 
     lea dx,[BLANK_FILE]
     lea bx,[BLANK_ADDR]
     call LOAD_THEME_FILE
 
+    ; return on error or already loaded
+    jc LOAD_BLANK_FILE_DONE
+    jnz LOAD_BLANK_FILE_DONE
+
+    call PROCESS_GRAPHIC_DATA
+
+  LOAD_BLANK_FILE_DONE:
     pop dx
+    pop cx
     pop bx
     ret
 
 
 LOAD_EXOD_FILE:
     push bx
+    push cx
     push dx
 
     lea dx,[EXOD_FILE]
     lea bx,[EXOD_ADDR]
     call LOAD_THEME_FILE
 
+    ; return on error or already loaded
+    jc LOAD_EXOD_FILE_DONE
+    jnz LOAD_EXOD_FILE_DONE
+
+    call PROCESS_GRAPHIC_DATA
+
+  LOAD_EXOD_FILE_DONE:
     pop dx
+    pop cx
     pop bx
     ret
 
 
 LOAD_ANIMATE_FILE:
     push bx
+    push cx
     push dx
 
     lea dx,[ANIMATE_FILE]
     lea bx,[ANIMATE_ADDR]
     call LOAD_THEME_FILE
 
+    ; return on error or already loaded
+    jc LOAD_ANIMATE_FILE_DONE
+    jnz LOAD_ANIMATE_FILE_DONE
+
+    call PROCESS_GRAPHIC_DATA
+
+  LOAD_ANIMATE_FILE_DONE:
     pop dx
+    pop cx
     pop bx
     ret
 
 
 LOAD_THEME_FILE:
+	; parameters:
+	;  bx => file address
+	;  dx => graphic file name
+	; returns:
+	;  cf = clear on success, set on error
+	;  cx = size in bytes
+
 	push ax
 
 	lea ax,[THEME_PREFIX]

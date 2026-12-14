@@ -901,7 +901,7 @@ DISPLAY_CHAR_COMMON:
 
     ; calculate offset into charset.ult
     mov ah,0x00
-    mov dx,0x0020       ; 0x20 bytes per EGA character
+    mov dx,0x0040       ; 0x40 bytes per 'unpacked' EGA character
     mul dx              ; offset from start ofcharset.ult to start of char
     add si,ax           ; SI = offset from start of segment to start of char
 
@@ -930,8 +930,8 @@ DISPLAY_CHAR_COMMON:
 
   DISPLAY_CHAR_COL_LOOP:
     ; read a byte, unpack, and write a word
-    lodsb
-    call UNPACK_EGA_VIDEO_DATA
+    lodsw
+    ;call UNPACK_EGA_VIDEO_DATA
 
     mov [es:bx+di],ax
     add di,0x0002       ; move DI forward by one word
@@ -1064,7 +1064,7 @@ DISPLAY_TILE:
 
     ; calculate offset to start of tile
     push dx
-    mov ax,0x0080           ; size of one EGA tile in bytes
+    mov ax,0x0100           ; size of one 'unpacked' EGA tile in bytes
     mov dl,dh
     mov dh,0x00
     mul dx
@@ -1099,15 +1099,11 @@ DISPLAY_TILE:
 
   DISPLAY_TILE_COLUMN:
     ; read byte from ds:si (shapes), unpack, and write word to es:di (video)
-    lodsb
+    ;lodsb
     ;call UNPACK_EGA_VIDEO_DATA
-    ; inline to see if it improves performance
-    mov ah,al       ; get copy of data
-    and ah,0x0f     ; clear upper nybble of ah
-    ; right-shift 4 times (also clears lower nybble of al)
-    shr al,4
-    stosw
-    loop DISPLAY_TILE_COLUMN
+    ;stosw
+    rep movsw
+    ;loop DISPLAY_TILE_COLUMN
 
     ; loop to next row
     add di,0x0130           ; distance to beginning of next row w/i tile
@@ -1211,7 +1207,7 @@ SCROLL_TILE:
     call GET_TILE_OFFSET
     mov bx,ax
 
-    mov cx,0x0004
+    mov cx,0x0008
 
   SCROLL_TILE_ROW:
     mov ax,[es:bx]
@@ -1220,7 +1216,7 @@ SCROLL_TILE:
 
     mov cl,0x0f
   SCROLL_TILE_COL:
-    add bx,0x08
+    add bx,0x10
     xchg ax,[es:bx]
     loop SCROLL_TILE_COL
 
@@ -1266,24 +1262,22 @@ SWAP_TILE_ROWS:
     mov bx,ax
 
     ; cl = row # * 8 bytes/row = byte offset for row
-    shl cl,1
-    shl cl,1
-    shl cl,1
+    shl ch,4
 
     ; set es:di => first row in shapes file
     add al,cl
     adc ah,0x00
     mov di,ax
+    add di,0x04
 
     ; ch = row # * 8 bytes/row = byte offset for row
-    shl ch,1
-    shl ch,1
-    shl ch,1
+    shl ch,4
 
     ; set ds:si => second row in shapes file
     add bl,ch
     adc bh,0x00
     mov si,bx
+    add si,0x04
     push es
     pop ds
 
@@ -1331,8 +1325,8 @@ SWAP_TILES:
     push es
     pop ds
 
-    ; swap 0x40 words
-    mov cx,0x0040
+    ; swap 0x80 words
+    mov cx,0x0080
     call REP_XCHGSW
 
     pop es
@@ -1359,7 +1353,7 @@ GET_TILE_OFFSET:
 
     ; set ax = tile offset
     xor bh,bh
-    mov ax,0x0080           ; size of EGA tile
+    mov ax,0x0100           ; size of 'unpacked' EGA tile
     mul bx
     mov bx,ax
 
@@ -1585,14 +1579,15 @@ DISPLAY_BLANK_INTRO:
     mov ax,[bx+0x02]
     mov ds,ax
 
-    ; prepare to copy 0x7d00 bytes from blank.ega to video buffer
+    ; prepare to copy 0xfa00 bytes from blank.ega to video buffer
     mov cx,0x7d00
 
   DISPLAY_BLANK_INTRO_LOOP:
     ; load byte, unpack to word, write word
-    lodsb
-    call UNPACK_EGA_VIDEO_DATA
-    stosw
+    ;lodsb
+    ;call UNPACK_EGA_VIDEO_DATA
+    ;stosw
+    movsw
     loop DISPLAY_BLANK_INTRO_LOOP
 
     pop es
@@ -1631,7 +1626,7 @@ DISPLAY_EXOD_LINE:
     ; si = offset of pixel within EXOD.EGA
     call GET_VGA_OFFSET
     mov si,di
-    shr si,1                ; EGA offset is VGA offset / 2
+    ;shr si,1                ; EGA offset is VGA offset / 2
 
     ; es:di => starting pixel on video buffer
     xchg dl,dh
@@ -1650,9 +1645,10 @@ DISPLAY_EXOD_LINE:
 
   DISPLAY_EXOD_LOOP:
     ; read byte, unpack, and output 2 pixels
-    lodsb
-    call UNPACK_EGA_VIDEO_DATA
-    stosw
+    ;lodsb
+    ;call UNPACK_EGA_VIDEO_DATA
+    ;stosw
+    movsw
     loop DISPLAY_EXOD_LOOP
 
   DISPLAY_EXOD_LINE_DONE:
@@ -1753,13 +1749,13 @@ DISPLAY_ANIMATION_FRAME:
     add bx,0x0014
 
     ; set dl = starting row number
-    mov dl,0x00a8
+    mov dl,0xa8
 
     ; es:di => animation location in video buffer
     call GET_VGA_OFFSET
 
     ; si = offset to desired sequence in ANIMATE.EGA
-    mov cx,0x0b80           ; # of bytes per sequence
+    mov cx,0x1700           ; # of bytes per sequence
     mul cx
     mov si,ax
 
@@ -1768,7 +1764,7 @@ DISPLAY_ANIMATION_FRAME:
     and dx,0x0003           ; dx = 0 for frame 0, 2 for frame 1
 
     ; si = offset to desired frame in ANIMATE.EGA
-    mov ax,0x02e0           ; 1/2 size of frame (since dx is double)
+    mov ax,0x05c0           ; 1/2 size of frame (since dx is double)
     mul dx
     add si,ax
 
@@ -1789,9 +1785,10 @@ DISPLAY_ANIMATION_FRAME:
     mov dl,0x002e
   DISPLAY_ANIMATION_FRAME_COL_LOOP:
     ; read a byte, unpack, it and store as word
-    lodsb
-    call UNPACK_EGA_VIDEO_DATA
-    stosw
+    ;lodsb
+    ;call UNPACK_EGA_VIDEO_DATA
+    ;stosw
+    movsw
 
     ; advance to next column
     dec dl
@@ -1990,9 +1987,57 @@ DRAW_PIXEL:
     popf
     ret
 
-UNPACK_DATA_FILE:
+
+PROCESS_GRAPHIC_DATA:
+    ; expands
     ; params:
-    ;  bx =
+    ;  bx => data address
+    ;  cx = data size
+
+    pushf
+    pusha
+    push es
+
+    ; allocate memory for unpacked graphic data
+    mov ax,cx
+    shl ax,1
+    call ALLOCATE_MEMORY
+
+    ; es:di -> target area for data
+    mov es,ax
+    mov di,0
+
+    ; store ds now; we'll need it later
+    push ds
+
+    ; ds:si -> source area for data
+    mov si,[bx]             ; offset
+    mov ax,[bx+0x02]        ; segment
+    mov ds,ax
+
+  PROCESS_GRAPHIC_DATA_LOOP:
+    ; unpack EGA's two-color byte to two one-color bytes in VGA
+    lodsb
+    call UNPACK_EGA_VIDEO_DATA
+    stosw
+    loop PROCESS_GRAPHIC_DATA_LOOP
+
+    ; restore ds so we can save the new address
+    pop ds
+
+    ; free the packed data
+    call FREE_GRAPHIC_FILE
+
+    ; store new data address for unpacked data
+    mov ax,es
+    mov byte [bx],0         ; offset
+    mov [bx+0x02],ax        ; segment
+
+    pop es
+    popa
+    popf
+    ret
+
 
 ; ===== shared gfx functions =====
 

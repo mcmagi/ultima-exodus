@@ -1738,6 +1738,10 @@ DRAW_DUNGEON_LADDER_PIXEL:
     ret
 
 
+PROCESS_GRAPHIC_DATA:
+    ret
+
+
 ; ===== shared gfx functions =====
 
 include 'gfxcore.asm'
