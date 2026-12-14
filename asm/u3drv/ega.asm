@@ -1040,19 +1040,14 @@ WRITE_BORDER_BLOCK:
 
 DISPLAY_TILE:
     ; parameters:
-    ;  bx = starting pixel column of game map
+    ;  bx = starting pixel column of game map (x)
     ;  ch = # of tiles down (y coordinate)
     ;  cl = # of tiles across (x coordinate)
     ;  dh = tile number
-    ;  dl = starting pixel row of game map
+    ;  dl = starting pixel row of game map (y)
 
     pushf
-    push ax
-    push bx
-    push cx
-    push dx
-    push si
-    push di
+    pusha                   ; 80186 instruction
     push ds
     push es
 
@@ -1067,11 +1062,6 @@ DISPLAY_TILE:
     mov ds,ax
     pop bx
 
-    ; get vga offset
-    mov ax,di
-    call CGA_TO_VGA_OFFSET
-    mov di,ax
-
     ; calculate offset to start of tile
     push dx
     mov ax,0x0080           ; size of one EGA tile in bytes
@@ -1084,18 +1074,12 @@ DISPLAY_TILE:
     add si,ax
 
     ; get pixel row of tile
-    shl ch,1
-    shl ch,1
-    shl ch,1
-    shl ch,1                ; multiply tile row * 16
+    shl ch,4                ; multiply tile row * 16 (80168 instruction)
     add dl,ch
 
     ; get pixel column of tile
     xor ch,ch
-    shl cx,1
-    shl cx,1
-    shl cx,1
-    shl cx,1                ; multiply tile column * 16
+    shl cx,4                ; multiply tile column * 16
     add bx,cx
 
     ; set di = starting offset of game map in video buffer
@@ -1105,33 +1089,36 @@ DISPLAY_TILE:
     cld
 
     ; prepare to write 0x10 (16) rows
-    mov cx,0x0010
+    ;mov cx,0x0010
+    mov dx,0x0010
 
   DISPLAY_TILE_ROW:
     ; prepare to write 0x08 words within the row (16 columns)
-    push cx
-    mov cl,0x08
+    ;push cx
+    mov cx,0x08
 
   DISPLAY_TILE_COLUMN:
     ; read byte from ds:si (shapes), unpack, and write word to es:di (video)
     lodsb
-    call UNPACK_EGA_VIDEO_DATA
+    ;call UNPACK_EGA_VIDEO_DATA
+    ; inline to see if it improves performance
+    mov ah,al       ; get copy of data
+    and ah,0x0f     ; clear upper nybble of ah
+    ; right-shift 4 times (also clears lower nybble of al)
+    shr al,4
     stosw
     loop DISPLAY_TILE_COLUMN
 
     ; loop to next row
     add di,0x0130           ; distance to beginning of next row w/i tile
-    pop cx
-    loop DISPLAY_TILE_ROW
+    dec dx
+    jnz DISPLAY_TILE_ROW
+    ;pop cx
+    ;loop DISPLAY_TILE_ROW
 
     pop es
     pop ds
-    pop di
-    pop si
-    pop dx
-    pop cx
-    pop bx
-    pop ax
+    popa
     popf
     ret
 
@@ -2003,6 +1990,9 @@ DRAW_PIXEL:
     popf
     ret
 
+UNPACK_DATA_FILE:
+    ; params:
+    ;  bx =
 
 ; ===== shared gfx functions =====
 

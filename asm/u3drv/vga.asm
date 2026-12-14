@@ -840,12 +840,7 @@ DISPLAY_TILE:
     ;  dl = starting pixel row of game map
 
     pushf
-    push ax
-    push bx
-    push cx
-    push dx
-    push si
-    push di
+    pusha                   ; 80186 instruction
     push ds
     push es
 
@@ -860,11 +855,6 @@ DISPLAY_TILE:
     mov ds,ax
     pop bx
 
-    ; get vga offset
-    mov ax,di
-    call CGA_TO_VGA_OFFSET
-    mov di,ax
-
     ; calculate offset to start of tile
     push dx
     mov ax,0x0100           ; size of one VGA tile in bytes
@@ -877,18 +867,12 @@ DISPLAY_TILE:
     add si,ax
 
     ; get pixel row of tile
-    shl ch,1
-    shl ch,1
-    shl ch,1
-    shl ch,1                ; multiply tile row * 16
+    shl ch,4                ; multiply tile row * 16 (80186 instruction)
     add dl,ch
 
     ; get pixel column of tile
     xor ch,ch
-    shl cx,1
-    shl cx,1
-    shl cx,1
-    shl cx,1                ; multiply tile column * 16
+    shl cx,4                ; multiply tile column * 16
     add bx,cx
 
     ; set di = starting offset of game map in video buffer
@@ -901,28 +885,24 @@ DISPLAY_TILE:
     mov cx,0x0010
 
   DISPLAY_TILE_ROW:
-    ; prepare to write 0x08 words within the row (16 columns)
-    push cx
-    mov cl,0x08
-
-  DISPLAY_TILE_COLUMN:
-    ; transfer word fom ds:si (shapes) to es:di (video)
+    ; write 0x08 words within the row (16 columns)
+    ; (rewritten without loop for performance)
     movsw
-    loop DISPLAY_TILE_COLUMN
+    movsw
+    movsw
+    movsw
+    movsw
+    movsw
+    movsw
+    movsw
 
     ; loop to next row
     add di,0x0130           ; distance to beginning of next row w/i tile
-    pop cx
     loop DISPLAY_TILE_ROW
 
     pop es
     pop ds
-    pop di
-    pop si
-    pop dx
-    pop cx
-    pop bx
-    pop ax
+    popa
     popf
     ret
 
