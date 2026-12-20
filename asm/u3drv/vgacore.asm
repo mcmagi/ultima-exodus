@@ -962,7 +962,7 @@ DISPLAY_LORDBRIT_PIXEL:
     push dx
 
     ; set al = lt cyan
-    mov al,0x0b
+    mov al,[LORDBRIT_COLOR]
 
     ; set dl = row number
     mov dl,ch

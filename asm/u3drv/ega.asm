@@ -36,6 +36,7 @@ MOONGATE_STYLE      db      1       ; 0 = no animation, 1 = scroll
 ENDGAME_MASK        dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
 BORDER_COLOR        db      0x09    ; 0x09 = light blue
 BORDER_EDGE_COLOR   db      0x09    ; 0x09 = light blue (same by default)
+LORDBRIT_COLOR      db      0x0b    ; 0x0b = light cyan
 
 
 ; ===== video driver functions here =====

@@ -171,8 +171,8 @@ LOAD_GFX_DATA_FILE:
 	mov ax,[bx+0x02]
 	mov ds,ax
 
-	; move contents of file (17 bytes) to data area
-	mov cx,0x0011
+	; move contents of file (18 bytes) to data area
+	mov cx,0x0012
 	rep movsb
 
 	; free gfx data file
