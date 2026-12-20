@@ -1450,7 +1450,7 @@ DISPLAY_LORDBRIT_PIXEL:
     push dx
 
     ; set al = color to write
-    mov al,0x03
+    mov al,[LORDBRIT_COLOR]
 
     ; set dl = row number
     mov dl,ch
