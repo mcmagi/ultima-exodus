@@ -7,6 +7,13 @@
 ; FLUSH_BUFFER* functions then map the CGA data to the VGA video buffer at
 ; segment address A000. Expects to operate in VGA video mode 0x13.
 
+; ===== defines here =====
+
+match =DATA_SEGMENT, DATA_SEGMENT {
+    ; in drivers, these variables are relative to cs
+    DATA_SEGMENT            equ     cs
+}
+
 ; ===== data here =====
 
 VIDEO_SEGMENT           dw      0xb800
@@ -160,13 +167,13 @@ FLUSH_BUFFER_LINE:
     push cx
 
     ; ds:si => input row; ah = bit offset
-    mov ds,[cs:VIDEO_SEGMENT]
+    mov ds,[DATA_SEGMENT:VIDEO_SEGMENT]
     call LOOKUP_CGA_OFFSET
     mov si,di
     mov ah,cl   ; bit offset
 
     ; es:di => output row
-    mov es,[cs:VGA_VIDEO_SEGMENT]
+    mov es,[DATA_SEGMENT:VGA_VIDEO_SEGMENT]
     call LOOKUP_VGA_OFFSET
 
     ; restore cx
@@ -225,7 +232,7 @@ FLUSH_BUFFER_LINE:
     shl bp,1
 
     ; lookup value in lookup table
-    mov ax,[cs:COMPOSITE_LOOKUP+bp]
+    mov ax,[DATA_SEGMENT:COMPOSITE_LOOKUP+bp]
     stosw
 
     ; update counters & check if we're done looping
@@ -253,7 +260,7 @@ FLUSH_BUFFER_LINE:
     shl bp,1
 
     ; lookup value in lookup table
-    mov ax,[cs:COMPOSITE_LOOKUP+bp]
+    mov ax,[DATA_SEGMENT:COMPOSITE_LOOKUP+bp]
     stosw
 
     ; adjust registers for next iteration
@@ -308,7 +315,7 @@ LOOKUP_CGA_OFFSET:
     xor dh,dh
     mov bp,dx
     shl bp,1
-    mov di,[cs:CGA_ROW_OFFSET_LOOKUP+bp]
+    mov di,[DATA_SEGMENT:CGA_ROW_OFFSET_LOOKUP+bp]
 
     ; get cl = number of bits into byte
     mov cl,bl
@@ -345,7 +352,7 @@ LOOKUP_VGA_OFFSET:
     xor dh,dh
     mov bp,dx
     shl bp,1
-    mov di,[cs:VGA_ROW_OFFSET_LOOKUP+bp]
+    mov di,[DATA_SEGMENT:VGA_ROW_OFFSET_LOOKUP+bp]
 
     ; di = offset to pixel in video buffer
     add di,bx
@@ -375,7 +382,7 @@ BUILD_CGA_ROW_LOOKUP_TABLE:
     ; save offset to table
     mov bp,dx
     shl bp,1
-    mov [cs:CGA_ROW_OFFSET_LOOKUP+bp],di
+    mov [DATA_SEGMENT:CGA_ROW_OFFSET_LOOKUP+bp],di
 
     ; advance to next row
     inc dl
@@ -408,7 +415,7 @@ BUILD_VGA_ROW_LOOKUP_TABLE:
     ; save offset to table
     mov bp,dx
     shl bp,1
-    mov [cs:VGA_ROW_OFFSET_LOOKUP+bp],di
+    mov [DATA_SEGMENT:VGA_ROW_OFFSET_LOOKUP+bp],di
 
     ; advance to next row
     inc dl

@@ -4,7 +4,7 @@ include ${ROOT}/Makefile.include
 compile: ${UTILBIN}/color.com ${UTILBIN}/vga.com ${UTILBIN}/cgacomp.com \
         ${UTILBIN}/vgacolor.com
 
-${UTILBIN}/color.com: color.asm | ${UTILBIN}
+${UTILBIN}/color.com: color.asm ../common/video/cgacomp.asm ../common/memory.asm | ${UTILBIN}
 	${ASM} color.asm ${UTILBIN}/color.com
 
 ${UTILBIN}/vgacolor.com: vgacolor.asm ../common/loadfile.asm | ${UTILBIN}

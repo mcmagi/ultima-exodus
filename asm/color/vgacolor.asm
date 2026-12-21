@@ -74,12 +74,12 @@ SET_VGA_PALETTE:
     mov cx,0x0100
     mov al,0x00
 
-  SET_COLOR_LOOP:
+  SET_VGA_PALETTE_COLOR_LOOP:
     ; set palette
     call SET_COLOR
     add si,0x0003
     inc al
-    loop SET_COLOR_LOOP
+    loop SET_VGA_PALETTE_COLOR_LOOP
 
     ; free palette
     mov ax,es
