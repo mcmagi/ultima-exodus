@@ -926,6 +926,8 @@ SCROLL_TILE:
     ; handle moongates differently
     cmp bl,0x22
     jz SCROLL_TILE_MOONGATE
+    cmp bl,0x1f
+    jz SCROLL_TILE_EXODUS
 
   SCROLL_TILE_START:
     ; es:bx => tile in shapes file
@@ -973,6 +975,19 @@ SCROLL_TILE:
     jz SCROLL_TILE_DONE
     cmp al,0x01
     jz SCROLL_TILE_START
+
+    ; otherwise, treat as sprite
+    call UPDATE_SPRITE_TILE
+    jmp SCROLL_TILE_DONE
+
+  SCROLL_TILE_EXODUS:
+    mov al,[EXODUS_STYLE]
+    cmp al,0x01
+    jbe SCROLL_TILE_DONE
+
+    ; otherwise, treat as sprite
+    call UPDATE_SPRITE_TILE
+    jmp SCROLL_TILE_DONE
 
 
 SWAP_TILE_ROWS:
@@ -1093,6 +1108,92 @@ SWAP_TILES:
     pop ds
     pop di
     pop si
+    pop cx
+    pop bx
+    pop ax
+    popf
+    ret
+
+
+UPDATE_SPRITE_TILE:
+    ; parameters:
+    ;  bl = tile number
+
+    pushf
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push ds
+    push es
+
+    cmp bl,0x22
+    jz UPDATE_SPRITE_TILE_MOONGATE
+
+    cmp bl,0x1f
+    jz UPDATE_SPRITE_TILE_EXODUS
+
+    ; not supported, just exit
+    jmp UPDATE_SPRITE_TILE_DONE
+
+  UPDATE_SPRITE_TILE_MOONGATE:
+    ; load moongate sprite data
+    lea bp,[MOONGATE_ADDR]          ; bp -> address of sprite sheet
+    lea di,[MOONGATE_IDX]           ; di -> current index into sprite sheet
+    mov cl,[MOONGATE_STYLE]         ; cl = max number of sprites
+    jmp UPDATE_SPRITE_TILE_INC
+
+  UPDATE_SPRITE_TILE_EXODUS:
+    ; load exodus sprite data
+    lea bp,[EXODUS_ADDR]            ; bp -> address of sprite sheet
+    lea di,[EXODUS_IDX]             ; di -> current index into sprite sheet
+    mov cl,[EXODUS_STYLE]           ; cl = max number of sprites
+
+  UPDATE_SPRITE_TILE_INC:
+    ; if style is < 2, return
+    cmp cl,0x02
+    jb UPDATE_SPRITE_TILE_DONE
+
+    ; get and increment sprite index
+    mov bh,[di]                     ; bh = current index into sprite sheet
+    inc bh
+
+    ; reset index back to 0 if it exceeds max
+    cmp bh,cl
+    jb UPDATE_SPRITE_TILE_START
+    mov bh,0x00
+
+  UPDATE_SPRITE_TILE_START:
+    mov [di],bh                     ; update sprite index
+
+    ; es:di => tile to update in shapes file
+    call GET_TILE_OFFSET
+    mov di,ax
+
+    ; set bl = current sprite tile index
+    mov bl,bh
+
+    ; ds:si => current tile in sprite file
+    call GET_TILE_OFFSET
+    mov si,ax
+    mov ax,[ds:bp+02]
+    mov ds,ax
+
+    ; move 0x20 words
+    cld
+    mov cx,0x0020
+    rep movsw
+
+  UPDATE_SPRITE_TILE_DONE:
+    pop es
+    pop ds
+    pop bp
+    pop di
+    pop si
+    pop dx
     pop cx
     pop bx
     pop ax

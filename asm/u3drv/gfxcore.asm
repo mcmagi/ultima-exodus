@@ -21,6 +21,33 @@ LOAD_SHAPES_FILE:
 
     call PROCESS_GRAPHIC_DATA
 
+    ; load moongate sprites if available
+    lea dx,[MOONGATE_FILE]
+    lea bx,[MOONGATE_ADDR]
+    call LOAD_THEME_FILE
+
+    ; continue on error or already loaded
+    jc LOAD_SHAPES_FILE_NEXT
+    jnz LOAD_SHAPES_FILE_NEXT
+
+    call PROCESS_GRAPHIC_DATA
+
+  LOAD_SHAPES_FILE_NEXT:
+    ; load moongate sprites if available
+    lea dx,[EXODUS_FILE]
+    lea bx,[EXODUS_ADDR]
+    call LOAD_THEME_FILE
+
+    ; continue on error or already loaded
+    jc LOAD_SHAPES_FILE_IGNORE_ERROR
+    jnz LOAD_SHAPES_FILE_IGNORE_ERROR
+
+    call PROCESS_GRAPHIC_DATA
+
+  LOAD_SHAPES_FILE_IGNORE_ERROR:
+    ; sprites files are optional, so don't error if they don't exist
+    clc
+
   LOAD_SHAPES_FILE_DONE:
     pop dx
     pop cx

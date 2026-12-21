@@ -23,6 +23,10 @@ ANIMATE_FILE            db      "ANIMATE.DAT",0
 PALETTE_FILE            db      "UPGRADE\CGACOMP.PAL",0
 THEME_PREFIX	        db		"UPGRADE\CGATHEME.",0
 GFX_DATA_FILE           db      "UPGRADE\GFX.DAT",0
+MOONGATE_FILE           db      "UPGRADE\MOONGATE.ULT",0
+EXODUS_FILE             db      "UPGRADE\EXODUS.ULT",0
+MOONGATE_IDX            db      0       ; sprite index
+EXODUS_IDX              db      0       ; sprite index
 DRIVER_INIT             db      0
 CHARSET_ADDR            dd      0
 SHAPES_ADDR             dd      0
@@ -30,14 +34,17 @@ MOONS_ADDR              dd      0
 BLANK_ADDR              dd      0
 EXOD_ADDR               dd      0
 ANIMATE_ADDR            dd      0
+MOONGATE_ADDR           dd      0
+EXODUS_ADDR             dd      0
 TEMP_ADDR               dd      0
 
 GFX_DATA:
-MOONGATE_STYLE          db      1       ; 0 = no animation, 1 = scroll
+MOONGATE_STYLE          db      1       ; 0 = no animation, 1 = scroll; 2+ = # of sprites
 ENDGAME_MASK            dw      0xffff,0x3333,0xcccc,0xffff,0x3333,0xffff,0xcccc
 BORDER_COLOR            db      0x22    ; in cga: black-magenta-black-magenta -> composite dark blue
 BORDER_EDGE_COLOR       db      0       ; not supported in cga
 LORDBRIT_COLOR          db      0x03    ; 0x03 = white
+EXODUS_STYLE            db      1       ; 0/1 = no animation; 2+ = # of sprites
 
 
 ; ===== Video driver initialization functions =====
@@ -109,6 +116,14 @@ CLOSE_DRIVER:
 
     ; free intro animation
     lea bx,[ANIMATE_ADDR]
+    call FREE_GRAPHIC_FILE
+
+    ; free moongate sprites
+    lea bx,[MOONGATE_ADDR]
+    call FREE_GRAPHIC_FILE
+
+    ; free exodus sprites
+    lea bx,[EXODUS_ADDR]
     call FREE_GRAPHIC_FILE
 
     ; free cga video buffer

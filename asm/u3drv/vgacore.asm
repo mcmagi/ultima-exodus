@@ -386,9 +386,11 @@ SCROLL_TILE:
     push bp
     push es
 
-    ; handle moongates differently
+    ; handle moongates and exodus differently
     cmp bl,0x22
     jz SCROLL_TILE_MOONGATE
+    cmp bl,0x1f
+    jz SCROLL_TILE_EXODUS
 
   SCROLL_TILE_START:
     ; es:bx => tile in shapes file
@@ -431,107 +433,18 @@ SCROLL_TILE:
     cmp al,0x01
     jz SCROLL_TILE_START
 
-    ; cycle the moongate colors (like U6/U7 moongate!)
-    ; TODO: This is highly custom and tailored to a specific tile implementation.
-    ;       This should be refactored to use a tile sprite file.
-
-    ; es:bp => tile in shapes file
-    call GET_TILE_OFFSET
-    mov bp,ax
-
-    ; set al = current color of outer edge
-    mov al,[es:bp+0x13]
-
-    ; set dl = inner-most edge
-    mov dl,0x04
-
-    mov cx,0x0005
-  SCROLL_TILE_MOONGATE_LOOP:
-    call DRAW_MOONGATE_EDGE
-
-    ; set next color = old color
-    mov al,ah
-
-    ; step outward by one edge
-    dec dl
-    loop SCROLL_TILE_MOONGATE_LOOP
-
+    ; otherwise, treat as sprite
+    call UPDATE_SPRITE_TILE
     jmp SCROLL_TILE_DONE
 
+  SCROLL_TILE_EXODUS:
+    mov al,[EXODUS_STYLE]
+    cmp al,0x01
+    jbe SCROLL_TILE_DONE
 
-DRAW_MOONGATE_EDGE:
-    ; parameters:
-    ;  al = color
-    ;  dl = edge number (0-4 = outer-inner)
-    ;  bp = tile offset
-    ; return:
-    ;  ah = old color
-
-    pushf
-    push bx
-    push cx
-    push dx
-    push bp
-
-    ; set bx = starting index within tile
-    ; we always start at the bottom of the gate and work upwards
-    ; (14 * 16)
-    mov bx,0x00e0
-    ; add column index within tile (edge# + 3)
-    add bl,dl
-    adc bh,0x00
-    add bx,0x03
-
-    ; set ah = capture previous color (for return)
-    add bp,bx
-    mov ah,[es:bp]
-
-    ; set dh = distance between left/right sides of edge
-    ; ((4 - edge#) * 2 + 1)
-    mov dh,0x04
-    sub dh,dl
-    shl dh,1
-    inc dh
-
-    ; cx = number of loops for vertical edge: 0x0D - edge#
-    mov cx,0x000d
-    sub cl,dl
-    sbb ch,0x00
-
-  DRAW_MOONGATE_EDGE_SIDE_LOOP:
-    ; replace color on left side
-    mov [es:bp],al
-
-    ; replace color on right side (preserving original value of bp)
-    push bp
-    mov bl,dh
-    mov bh,0x00
-    add bp,bx
-    mov [es:bp],al
-    pop bp
-
-    ; decrement bp by one row
-    sub bp,0x0010
-    loop DRAW_MOONGATE_EDGE_SIDE_LOOP
-
-    ; set cx = distance between left/right sides of edge + 1
-    mov cl,dh
-    mov ch,0x00
-    inc cx
-
-  DRAW_MOONGATE_EDGE_TOP_LOOP:
-    ; replace color on top
-    mov [es:bp],al
-
-    inc bp
-    loop DRAW_MOONGATE_EDGE_TOP_LOOP
-
-    pop bp
-    pop dx
-    pop cx
-    pop bx
-    popf
-    ret
+    ; otherwise, treat as sprite
+    call UPDATE_SPRITE_TILE
+    jmp SCROLL_TILE_DONE
 
 
 SWAP_TILE_ROWS:
@@ -625,6 +538,92 @@ SWAP_TILES:
     pop ds
     pop di
     pop si
+    pop cx
+    pop bx
+    pop ax
+    popf
+    ret
+
+
+UPDATE_SPRITE_TILE:
+    ; parameters:
+    ;  bl = tile number
+
+    pushf
+    push ax
+    push bx
+    push cx
+    push dx
+    push si
+    push di
+    push bp
+    push ds
+    push es
+
+    cmp bl,0x22
+    jz UPDATE_SPRITE_TILE_MOONGATE
+
+    cmp bl,0x1f
+    jz UPDATE_SPRITE_TILE_EXODUS
+
+    ; not supported, just exit
+    jmp UPDATE_SPRITE_TILE_DONE
+
+  UPDATE_SPRITE_TILE_MOONGATE:
+    ; load moongate sprite data
+    lea bp,[MOONGATE_ADDR]          ; bp -> address of sprite sheet
+    lea di,[MOONGATE_IDX]           ; di -> current index into sprite sheet
+    mov cl,[MOONGATE_STYLE]         ; cl = max number of sprites
+    jmp UPDATE_SPRITE_TILE_INC
+
+  UPDATE_SPRITE_TILE_EXODUS:
+    ; load exodus sprite data
+    lea bp,[EXODUS_ADDR]            ; bp -> address of sprite sheet
+    lea di,[EXODUS_IDX]             ; di -> current index into sprite sheet
+    mov cl,[EXODUS_STYLE]           ; cl = max number of sprites
+
+  UPDATE_SPRITE_TILE_INC:
+    ; if style is < 2, return
+    cmp cl,0x02
+    jb UPDATE_SPRITE_TILE_DONE
+
+    ; get and increment sprite index
+    mov bh,[di]                     ; bh = current index into sprite sheet
+    inc bh
+
+    ; reset index back to 0 if it exceeds max
+    cmp bh,cl
+    jb UPDATE_SPRITE_TILE_START
+    mov bh,0x00
+
+  UPDATE_SPRITE_TILE_START:
+    mov [di],bh                     ; update sprite index
+
+    ; es:di => tile to update in shapes file
+    call GET_TILE_OFFSET
+    mov di,ax
+
+    ; set bl = current sprite tile index
+    mov bl,bh
+
+    ; ds:si => current tile in sprite file
+    call GET_TILE_OFFSET
+    mov si,ax
+    mov ax,[ds:bp+02]
+    mov ds,ax
+
+    ; move 0x80 words
+    cld
+    mov cx,0x0080
+    rep movsw
+
+  UPDATE_SPRITE_TILE_DONE:
+    pop es
+    pop ds
+    pop bp
+    pop di
+    pop si
+    pop dx
     pop cx
     pop bx
     pop ax
