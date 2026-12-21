@@ -921,6 +921,7 @@ SCROLL_TILE:
     push bx
     push cx
     push dx
+    push bp
     push es
 
     ; handle moongates differently
@@ -962,6 +963,7 @@ SCROLL_TILE:
 
   SCROLL_TILE_DONE:
     pop es
+    pop bp
     pop dx
     pop cx
     pop bx
@@ -970,22 +972,34 @@ SCROLL_TILE:
     ret
 
   SCROLL_TILE_MOONGATE:
-    mov al,[MOONGATE_STYLE]
+    mov al,[MOONGATE_STYLE]     ; al = animation style
+    lea bp,[MOONGATE_CTR]       ; bp -> tick counter
+    mov cl,[MOONGATE_TICKS]     ; cl = max ticks
+    jmp SCROLL_TILE_STYLE
+
+  SCROLL_TILE_EXODUS:
+    mov al,[EXODUS_STYLE]       ; al = animation style
+    lea bp,[EXODUS_CTR]         ; bp -> tick counter
+    mov cl,[EXODUS_TICKS]       ; cl = max ticks
+
+  SCROLL_TILE_STYLE:
+    ; style 0 = no animation
     cmp al,0x00
     jz SCROLL_TILE_DONE
+    ; style 1 = scroll
     cmp al,0x01
     jz SCROLL_TILE_START
 
-    ; otherwise, treat as sprite
-    call UPDATE_SPRITE_TILE
-    jmp SCROLL_TILE_DONE
+    ; style 2+ = sprite
+    ; update based on animation tick
+    inc byte [ds:bp]            ; increment tick counter
+    cmp [ds:bp],cl              ; check if equal to max ticks
+    jnz SCROLL_TILE_DONE        ; if not, don't animate yet
 
-  SCROLL_TILE_EXODUS:
-    mov al,[EXODUS_STYLE]
-    cmp al,0x01
-    jbe SCROLL_TILE_DONE
+    ; reset tick counter
+    mov byte [ds:bp],0x00
 
-    ; otherwise, treat as sprite
+    ; animate sprite
     call UPDATE_SPRITE_TILE
     jmp SCROLL_TILE_DONE
 

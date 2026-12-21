@@ -2,7 +2,8 @@ ROOT=../..
 include ${ROOT}/Makefile.include
 
 compile: ${U3BIN}/cga.drv ${U3BIN}/cgacomp.drv ${U3BIN}/ega.drv ${U3BIN}/vga.drv \
-        ${U3BIN}/midpak.drv ${U3BIN}/nomidi.drv ${U3BIN}/sfx.drv ${U3BIN}/sfxtimed.drv ${U3BIN}/sfxtest.com
+        ${U3BIN}/midpak.drv ${U3BIN}/nomidi.drv ${U3BIN}/sfx.drv ${U3BIN}/sfxtimed.drv ${U3BIN}/sfxtest.com \
+        ${U3BIN}/egatheme-c64.dat ${U3BIN}/egatheme-u4.dat ${U3BIN}/egatheme-u5.dat
 
 VIDDEPS=vidjmp.asm gfxcore.asm ../common/vidfile.asm vidfar.asm ../common/loadfile.asm \
     ../common/xchgs.asm ../common/memory.asm ../common/video/palette.asm ../common/video/cgacomp.asm \
@@ -35,6 +36,15 @@ ${U3BIN}/sfxtimed.drv: sfxtimed.asm sfxfar.asm sfxjmp.asm | ${U3BIN}
 ${U3BIN}/sfxtest.com: sfxtest.asm ../common/loadfile.asm ../common/xchgs.asm ../common/memory.asm ../launcher/timer.asm ../launcher/vector.asm | ${U3BIN}
 	${ASM} sfxtest.asm ${U3BIN}/sfxtest.com
 
+${U3BIN}/egatheme-c64.dat: egatheme-c64.asm | ${U3BIN}
+	${ASM} egatheme-c64.asm ${U3BIN}/egatheme-c64.dat
+
+${U3BIN}/egatheme-u4.dat: egatheme-u4.asm | ${U3BIN}
+	${ASM} egatheme-u4.asm ${U3BIN}/egatheme-u4.dat
+
+${U3BIN}/egatheme-u5.dat: egatheme-u5.asm | ${U3BIN}
+	${ASM} egatheme-u5.asm ${U3BIN}/egatheme-u5.dat
+
 clean:
 	${RM} ${U3BIN}/cga.drv
 	${RM} ${U3BIN}/cgacomp.drv
@@ -45,6 +55,9 @@ clean:
 	${RM} ${U3BIN}/sfx.drv
 	${RM} ${U3BIN}/sfxtimed.drv
 	${RM} ${U3BIN}/sfxtest.com
+	${RM} ${U3BIN}/egatheme-c64.dat
+	${RM} ${U3BIN}/egatheme-u4.dat
+	${RM} ${U3BIN}/egatheme-u5.dat
 
 package: package_u3
 
@@ -57,3 +70,6 @@ package_u3:
 	${CP} ${U3BIN}/midpak.drv ${U3PKG_UPGRADE}/MIDPAK.DRV
 	${CP} ${U3BIN}/sfx.drv ${U3PKG_UPGRADE}/SFX.DRV
 	${CP} ${U3BIN}/sfxtimed.drv ${U3PKG_UPGRADE}/SFXTIMED.DRV
+	${CP} ${U3BIN}/egatheme-c64.dat ${U3PKG_UPGRADE}/EGATHEME.C64/GFX.DAT
+	${CP} ${U3BIN}/egatheme-u4.dat ${U3PKG_UPGRADE}/EGATHEME.U4/GFX.DAT
+	${CP} ${U3BIN}/egatheme-u5.dat ${U3PKG_UPGRADE}/EGATHEME.U5/GFX.DAT

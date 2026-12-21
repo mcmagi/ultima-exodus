@@ -22,7 +22,9 @@ GFX_DATA_FILE   db      "UPGRADE\GFX.DAT",0
 MOONGATE_FILE   db      "UPGRADE\MOONGATE.VGA",0
 EXODUS_FILE     db      "UPGRADE\EXODUS.VGA",0
 MOONGATE_IDX    db      0       ; sprite index
+MOONGATE_CTR    db      0       ; animation tick counter
 EXODUS_IDX      db      0       ; sprite index
+EXODUS_CTR      db      0       ; animation tick counter
 VIDEO_SEGMENT   dw      0xa000
 DRIVER_INIT     db      0
 CHARSET_ADDR    dd      0
@@ -35,13 +37,16 @@ MOONGATE_ADDR   dd      0
 EXODUS_ADDR     dd      0
 TEMP_ADDR       dd      0
 
+GFX_DATA_SIZE           equ     21      ; 21 bytes
 GFX_DATA:
-MOONGATE_STYLE      db      5       ; 0 = no animation, 1 = scroll; 2+ = # of sprites
-ENDGAME_MASK        dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
-BORDER_COLOR        db      0x00    ; unused in vga
-BORDER_EDGE_COLOR   db      0       ; unused in vga
-LORDBRIT_COLOR      db      0x0b    ; 0x0b = light cyan
-EXODUS_STYLE        db      4       ; 0/1 = no animation; 2+ = # of sprites
+MOONGATE_STYLE          db      0x05    ; 0 = no animation, 1 = scroll; 2+ = # of sprites
+MOONGATE_TICKS          db      0x02    ; if sprite, how many ticks between animation frames
+EXODUS_STYLE            db      0x04    ; 0/1 = no animation; 2+ = # of sprites
+EXODUS_TICKS            db      0x02    ; if sprite, how many ticks between animation frames
+ENDGAME_MASK            dw      0x0e0e,0x0c0c,0x0909,0x0e0e,0x0909,0x0505,0x0606
+BORDER_COLOR            db      0x00    ; unused in vga
+BORDER_EDGE_COLOR       db      0       ; unused in vga
+LORDBRIT_COLOR          db      0x0b    ; 0x0b = light cyan
 
 
 ; ===== video driver functions here =====

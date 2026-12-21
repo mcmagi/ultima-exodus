@@ -40,7 +40,7 @@ apply_patch_u5:
 
 ### package build targets ###
 
-PACKAGE_DIRS = ${TOOLS} ${ASMSRC} ${DATA} ${PATCHES} ${DOC} ${EXT}
+PACKAGE_DIRS = ${DATA} ${TOOLS} ${ASMSRC} ${PATCHES} ${DOC} ${EXT}
 
 package: package_u2 package_u3 package_u5
 
