@@ -26,16 +26,16 @@ FCB             db  0x20 dup 0      ; file control block
 SONGNUM         db  0               ; current song number playing
 ONCE_FLAG       db  0               ; set if current song is playing once
 MIDI_TBL        dw  WANDER, CASTLES, RULEBRIT, TOWNS, SHOPPING, COMBAT, DUNGEON, ALIVE, FANFARE, EXODUS
-WANDER          db  "UPGRADE\MUSIC\WANDER.XMI",0
-CASTLES         db  "UPGRADE\MUSIC\CASTLES.XMI",0
-RULEBRIT        db  "UPGRADE\MUSIC\RULEBRIT.XMI",0
-TOWNS           db  "UPGRADE\MUSIC\TOWNS.XMI",0
-SHOPPING        db  "UPGRADE\MUSIC\SHOPPING.XMI",0
-COMBAT          db  "UPGRADE\MUSIC\COMBAT.XMI",0
-DUNGEON         db  "UPGRADE\MUSIC\DUNGEON.XMI",0
-ALIVE           db  "UPGRADE\MUSIC\ALIVE.XMI",0
-FANFARE         db  "UPGRADE\MUSIC\FANFARE.XMI",0
-EXODUS          db  "UPGRADE\MUSIC\EXODUS.XMI",0
+WANDER          db  "UPGRADE\MIDI\WANDER.XMI",0
+CASTLES         db  "UPGRADE\MIDI\CASTLES.XMI",0
+RULEBRIT        db  "UPGRADE\MIDI\RULEBRIT.XMI",0
+TOWNS           db  "UPGRADE\MIDI\TOWNS.XMI",0
+SHOPPING        db  "UPGRADE\MIDI\SHOPPING.XMI",0
+COMBAT          db  "UPGRADE\MIDI\COMBAT.XMI",0
+DUNGEON         db  "UPGRADE\MIDI\DUNGEON.XMI",0
+ALIVE           db  "UPGRADE\MIDI\ALIVE.XMI",0
+FANFARE         db  "UPGRADE\MIDI\FANFARE.XMI",0
+EXODUS          db  "UPGRADE\MIDI\EXODUS.XMI",0
 
 
 ; ===== initialization/cleanup functions here =====
