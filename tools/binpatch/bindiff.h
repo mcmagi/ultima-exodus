@@ -2,8 +2,7 @@
 #define _BINDIFF_H
 
 
-#include	"gendefs.h"
-#include	"File.h"
+#include	"../common/gendefs.h"
 
 
 #define		ACTION_COPY			"copy"
@@ -12,6 +11,7 @@
 #define		ACTION_MOVE_ONLY	"moveonly"
 #define		ACTION_ADD			"add"
 #define		ACTION_REPLACE		"replace"
+#define		ACTION_VERIFY		"verify"
 
 #define HELPMSG	1
 

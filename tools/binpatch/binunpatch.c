@@ -5,11 +5,12 @@
 #include	<stdlib.h> 				/* exit */
 #include	<string.h>				/* strcmp */
 
-#include	"File.h"
-#include	"gendefs.h"
 #include	"patch.h"
 #include	"patchunapply.h"
 #include	"binunpatch.h"
+
+#include	"../common/File.h"
+#include	"../common/gendefs.h"
 
 
 int main(int argc, char *argv[])

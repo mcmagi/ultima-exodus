@@ -3,6 +3,8 @@
 
 #include "gendefs.h"
 
+#include "../common/IniCfg.h"
+
 #define EXIT_NO_PATCH_FILES 1
 #define EXIT_UNEXPECTED_VERSION 1
 #define HELPMSG			1
@@ -11,8 +13,9 @@
 #define PATCH_DIR	"UPGRADE\\PATCHES"
 
 #define INI_SECTION_PATCHES	"patches"
-#define INI_KEY_NONE		"none"
+#define INI_KEY_INITIAL		"initial"
 #define INI_KEY_RELEASES	"releases"
+#define INI_KEY_ROLLBACKS	"rollbacks"
 #define INI_KEY_ROLLBACK	"rollback."
 #define INI_KEY_BASE		"base"
 #define INI_KEY_README		"readme"

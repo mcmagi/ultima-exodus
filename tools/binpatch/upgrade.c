@@ -8,20 +8,20 @@
 #include <stdio.h>			/* printf, sprintf, NULL, BUFSIZ */
 #include <stdlib.h>			/* exit, malloc, free, system */
 #include <string.h>			/* strcmp, strncmp, strlen, strcpy */
-#include <ctype.h>			/* toupper */
 
-#include "File.h"
-#include "DirList.h"
-#include "IniCfg.h"
-#include "option.h"
-#include "gendefs.h"
-#include "filepath.h"
-#include "stringutil.h"
 #include "patch.h"
 #include "patchapply.h"
 #include "patchunapply.h"
 #include "upgrade.h"
-#include "debug.h"
+
+#include "../common/File.h"
+#include "../common/DirList.h"
+#include "../common/IniCfg.h"
+#include "../common/option.h"
+#include "../common/gendefs.h"
+#include "../common/filepath.h"
+#include "../common/stringutil.h"
+#include "../common/debug.h"
 
 
 /*
@@ -147,7 +147,7 @@ void examine_upgrade_patches(PatchData *r, const char *dirname, const char *upgr
 		open_file(patch, READONLY_MODE);
 
 		if (DEBUG)
-			printf("Found patch %s\n", patch->filename);
+			printf("examine_upgrade_patches: Found upgrade patch %s\n", patch->filename);
 		verify_patch_header(patch);
 
 		/* find latest patch version (depends on version in filename) */
@@ -155,15 +155,23 @@ void examine_upgrade_patches(PatchData *r, const char *dirname, const char *upgr
 			r->latest = patch;
 
 		/* find latest applied patch version */
-		if ((r->applied == NULL || strcmp(patch->filename, r->applied->filename) > MATCH) && is_patch_applied(patch, r->dir, FALSE))
+		if ((r->applied == NULL || strcmp(patch->filename, r->applied->filename) > MATCH) && is_patch_applied(patch, r->dir, DEBUG))
 			r->applied = patch;
 	}
 
 	/* get new file instances before freeing dirlist */
 	if (r->latest != NULL)
+	{
+		if (DEBUG)
+			printf("examine_upgrade_patches: Found latest upgrade patch %s\n", r->latest->filename);
 		r->latest = stat_file(r->latest->filename);
+	}
 	if (r->applied != NULL)
+	{
+		if (DEBUG)
+			printf("examine_upgrade_patches: Found applied upgrade patch %s\n", r->applied->filename);
 		r->applied = stat_file(r->applied->filename);
+	}
 
 	/* indicate that applied patch is an upgrade (as opposed to a release) */
 	if (r->applied != NULL)
@@ -191,11 +199,11 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 		open_file(patch, READONLY_MODE);
 
 		if (DEBUG)
-			printf("Found patch %s\n", patch->filename);
+			printf("examine_release_patches: Found release patch %s\n", patch->filename);
 		verify_patch_header(patch);
 
 		/* find latest applied release patch version */
-		if (r->applied == NULL && is_patch_applied(patch, r->dir, FALSE))
+		if (r->applied == NULL && is_patch_applied(patch, r->dir, DEBUG))
 		{
 			r->applied = stat_file(patch->filename);
 			appliedLevel = i;
@@ -220,8 +228,8 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 		for (i = appliedLevel+1, j = 0; i <= baseLevel; i++)
 		{
 			if (DEBUG)
-				printf("Under-applied release patch: %s\n", releases->entries[i]);
-			list_add(r->below, stat_file(releases->entries[i]));
+				printf("examine_release_patches: Under-applied release patch: %s\n", releases->entries[i]);
+			list_add(r->below, find_patch_file(releases->entries[i]));
 		}
 	}
 	else if (appliedLevel > baseLevel)
@@ -230,8 +238,8 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 		for (i = baseLevel+1, j = 0; i <= appliedLevel; i++)
 		{
 			if (DEBUG)
-				printf("Over-applied release patch: %s\n", releases->entries[i]);
-			list_add(r->above, stat_file(releases->entries[i]));
+				printf("examine_release_patches: Over-applied release patch: %s\n", releases->entries[i]);
+			list_add(r->above, find_patch_file(releases->entries[i]));
 		}
 	}
 
@@ -240,45 +248,36 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 
 void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 {
-	int prefix_len;				/* ini key prefix length */
-	char ini_key[64];			/* rollback ini key */
-	const char *rollback;		/* rollback patch filenames (reference) */
-	File *patch = NULL;			/* patch file (owned) */
+	File *patch;				/* patch file (owned) */
+	StrList *rollbacks;			/* list of rollback patches */
+	int i;						/* loop counter */
 
-	// build ini key
-	prefix_len = strlen(INI_KEY_ROLLBACK);
-	strcpy(ini_key, INI_KEY_ROLLBACK);
-	if (r->applied != NULL)
-		strcpy(&ini_key[prefix_len], r->applied->basename);
-	else
-		strcpy(&ini_key[prefix_len], INI_KEY_NONE);
-
-	rollback = ini_get_value(iniCfg, INI_SECTION_PATCHES, ini_key);
-
-	if (rollback == NULL)
-		return;
-
-	/* examine patch file */
-	patch = find_patch_file(rollback);
-	open_file(patch, READONLY_MODE);
-
-	if (DEBUG)
-		printf("Found patch %s\n", patch->filename);
-	verify_patch_header(patch);
-
-	/* if rollback patch is applied, set it as latest applied */
-	if (is_patch_applied(patch, r->dir, FALSE))
+	/* search through list of rollback patches to find first applied */
+	rollbacks = ini_get_value_list(iniCfg, INI_SECTION_PATCHES, INI_KEY_ROLLBACKS);
+	for (i = 0; i < rollbacks->size; i++)
 	{
-		close_file(r->applied);
-		r->applied = patch;
-		r->has_upgrade = TRUE;
+		patch = find_patch_file(rollbacks->entries[i]);
+		open_file(patch, READONLY_MODE);
+
 		if (DEBUG)
-			printf("Patch to rollback: %s\n", rollback);
-	}
-	else
-	{
+			printf("examine_rollback_patches: Found rollback patch %s\n", patch->filename);
+		verify_patch_header(patch);
+
+		/* if rollback patch is applied, set it as latest applied */
+		if (is_patch_applied(patch, r->dir, DEBUG))
+		{
+			if (r->applied != NULL)
+				close_file(r->applied);
+			r->applied = patch;		/* keep reference to it & don't close it yet */
+			r->has_upgrade = TRUE;	/* flag for downgrade first */
+			if (DEBUG)
+				printf("examine_rollback_patches: Patch to rollback: %s\n", patch->filename);
+			break;
+		}
+
 		close_file(patch);
 	}
+	free_strlist(rollbacks);
 }
 
 BOOL can_patch_be_applied(PatchData *r)
@@ -301,11 +300,14 @@ BOOL can_patch_be_applied(PatchData *r)
 
 	if (firstPatch != NULL)
 	{
+		if (DEBUG)
+			printf("can_patch_be_applied: checking if patch is unapplied: %s\n", firstPatch->filename);
+
 		firstPatch = stat_file(firstPatch->filename);
 		open_file(firstPatch, READONLY_MODE);
 		verify_patch_header(firstPatch);
 
-		applyable = is_patch_unapplied(firstPatch, r->dir, FALSE);
+		applyable = is_patch_unapplied(firstPatch, r->dir, DEBUG);
 
 		close_file(firstPatch);
 	}
@@ -460,7 +462,7 @@ File * find_patch_file(const char *filename)
 
 const char * get_patch_version(const IniCfg *iniCfg, const File *patch)
 {
-	const char *iniKey = INI_KEY_NONE;		/* key to ini cfg option */
+	const char *iniKey = INI_KEY_INITIAL;	/* key to ini cfg option */
 	const char *versionStr = NULL;			/* derived patch version string */
 	
 	if (patch != NULL)
@@ -480,7 +482,7 @@ void print_readme(const char *filename)
 	int i = 0;				/* loop counter */
 
 	if (DEBUG)
-		printf("searching for readme file: %s\n", filename);
+		printf("print_readme: searching for readme file: %s\n", filename);
 	file = stat_file(filename);
 	if (! file->newfile)
 	{

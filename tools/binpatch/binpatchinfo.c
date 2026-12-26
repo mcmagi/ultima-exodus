@@ -5,10 +5,11 @@
 #include	<stdlib.h> 				/* malloc, free, exit */
 #include	<string.h>				/* strncmp, memcmp */
 
-#include	"File.h"
-#include	"gendefs.h"
 #include	"patch.h"
 #include	"binpatch.h"
+
+#include	"../common/File.h"
+#include	"../common/gendefs.h"
 
 
 int main(int argc, char *argv[])

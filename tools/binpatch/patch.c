@@ -215,7 +215,8 @@ long read_file_header(File *file, struct file_header *fz)
 	}
 	else
 	{
-		file_error(file, "Unrecognized file header version!");
+		fprintf(stderr, "%s: Unrecognized file header version '%c'!\n", file->filename, fz->ver);
+		exit(FATAL_ERROR);
 	}
 
 	return get_position_in_file(file) - start_pos;

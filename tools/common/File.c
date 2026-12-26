@@ -39,6 +39,8 @@ File * stat_file(const char *filename)
 	strcpy(file->filename, filename);
 
 	last_sep = strrchr(file->filename, '\\');
+	if (last_sep == NULL)
+		last_sep = strrchr(file->filename, '/'); /* unix paths sometimes sneak in */
 
 	if (last_sep == NULL) {
 		file->basename = file->filename;
@@ -140,7 +142,7 @@ size_t read_from_file(File *file, void *data, size_t size)
 {
 	size_t bytes;
 
-	if ((bytes = fread(data, size, 1, file->fp)) != 1 && ! end_of_file(file))
+	if ((bytes = fread(data, 1, size, file->fp)) != size && ! end_of_file(file))
 		file_error(file, "Could not read from file");
 
 	return bytes;

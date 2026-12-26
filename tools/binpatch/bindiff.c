@@ -5,12 +5,13 @@
 #include	<stdlib.h>				/* exit, atoi */
 #include	<string.h>				/* strcmp */
 
-#include	"File.h"
-#include	"gendefs.h"
 #include	"patch.h"
 #include	"patchadd.h"
 #include	"bindiff.h"
-#include	"debug.h"
+
+#include	"../common/File.h"
+#include	"../common/gendefs.h"
+#include	"../common/debug.h"
 
 
 int main(int argc, char *argv[])
@@ -39,10 +40,10 @@ int main(int argc, char *argv[])
 	/* copies diff data from old/new files to patch file */
 	num_diffs = diff(args.olddir, args.oldfile, args.newdir, args.newfile, patch, args.action, args.nodiff);
 
-	if (num_diffs > 0)
+	if (num_diffs > 0 || args.action == FA_VERIFY)
 	{
 		/* write patch header with updated size */
-		int newsize = file_size(patch);
+		long newsize = file_size(patch);
 
 		/* must reopen to write to beginning of file */
 		reopen_file(patch, READWRITE_MODE);
@@ -102,8 +103,13 @@ PatchArgs get_args(int argc, char *argv[])
 				args.action = FA_ADD;
 			else if (strcmp(argv[i], ACTION_REPLACE) == MATCH)
 				args.action = FA_REPLACE;
+			else if (strcmp(argv[i], ACTION_VERIFY) == MATCH)
+			{
+				args.action = FA_VERIFY;
+				args.nodiff = TRUE;
+			}
 			else
-				print_help_message("allowed actions: copy, copyonly, move, moveonly, add, replace");
+				print_help_message("allowed actions: copy, copyonly, move, moveonly, add, replace, verify");
 		}
 		else /* (i != argc) */
 		{
@@ -144,18 +150,18 @@ void print_help_message(const char *error)
 {
 	if (error != NULL)
 		fprintf(stderr, "ERROR: %s\n\n", error);
-	fprintf(stderr, "bindiff [-a %s|%s|%s|%s|%s] [-od <olddir>] -o <oldfile> [-nd <newdir>] -n <newfile> -p <patchfile>\n",
-			ACTION_COPY, ACTION_COPY_ONLY, ACTION_MOVE, ACTION_MOVE_ONLY, ACTION_REPLACE);
+	fprintf(stderr, "bindiff [-a %s|%s|%s|%s|%s|%s] [-od <olddir>] -o <oldfile> [-nd <newdir>] -n <newfile> -p <patchfile>\n",
+			ACTION_COPY, ACTION_COPY_ONLY, ACTION_MOVE, ACTION_MOVE_ONLY, ACTION_REPLACE, ACTION_VERIFY);
 	fprintf(stderr, "bindiff -a %s [-nd <newdir>] -n <newfile> -p <patchfile>\n\n", ACTION_ADD);
 	fprintf(stderr, "Compares <oldfile> and <newfile>, applying difference to <patchfile>.\n");
-	fprintf(stderr, "\t-a\tAction to take when applying patch: %s, %s, %s, %s, %s\n",
-			ACTION_COPY, ACTION_COPY_ONLY, ACTION_MOVE, ACTION_MOVE_ONLY, ACTION_ADD);
+	fprintf(stderr, "\t-a\tAction to take when applying patch:");
 	fprintf(stderr, "\t\t\t%s - copies oldfile to newfile, applying diff\n", ACTION_COPY);
 	fprintf(stderr, "\t\t\t%s - copies oldfile to newfile, no diff\n", ACTION_COPY_ONLY);
 	fprintf(stderr, "\t\t\t%s - moves oldfile to newfile, applying diff\n", ACTION_MOVE);
 	fprintf(stderr, "\t\t\t%s - moves oldfile to newfile, no diff\n", ACTION_MOVE_ONLY);
 	fprintf(stderr, "\t\t\t%s - replaces newfile, backing up to oldfile (does not unapply)\n", ACTION_REPLACE);
 	fprintf(stderr, "\t\t\t%s - adds newfile\n", ACTION_ADD);
+	fprintf(stderr, "\t\t\t%s - always adds file header for checksum verification\n", ACTION_VERIFY);
 	fprintf(stderr, "\t-od\tPath to location of old (or source) file\n");
 	fprintf(stderr, "\t-o\tName of old (or source) file\n");
 	fprintf(stderr, "\t-nd\tPath to location of new (or target) file\n");

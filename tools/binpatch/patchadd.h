@@ -2,9 +2,10 @@
 #define _PATCHADD_H
 
 
-#include	"gendefs.h"
-#include	"File.h"
 #include    "patch.h"
+
+#include	"../common/gendefs.h"
+#include	"../common/File.h"
 
 
 /* Function Prototypes */

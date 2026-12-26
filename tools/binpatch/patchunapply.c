@@ -53,7 +53,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 			if (file->newfile)
 			{
 				if (showmsg || DEBUG)
-					printf("is_patch_applied: missing file '%s'\n", file->filename);
+					printf("is_patch_applied: patch '%s': missing file '%s'\n", patch->basename, file->basename);
 				mismatch = TRUE;
 				break;
 			}
@@ -62,7 +62,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 				if (fz.newsize > 0 && fz.newsize != file->buf.st_size)
 				{
 					if (showmsg)
-						printf("is_patch_applied: file '%s' size %lu expected %u\n", file->filename, file->buf.st_size, fz.newsize);
+						printf("is_patch_applied: patch '%s': file '%s' size %lu expected %u\n", patch->basename, file->basename, file->buf.st_size, fz.newsize);
 					mismatch = TRUE;
 					break;
 				}
@@ -74,7 +74,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 				if (fz.newchecksum > 0 && checksum != fz.newchecksum)
 				{
 					if (showmsg)
-						printf("is_patch_applied: file '%s' checksum %d expected %u\n", file->filename, checksum, fz.newchecksum);
+						printf("is_patch_applied: patch '%s': file '%s' checksum %#x expected %#x\n", patch->basename, file->basename, checksum, fz.newchecksum);
 					mismatch = TRUE;
 					break;
 				}
@@ -102,7 +102,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 				if (mismatch)
 				{
 					if (showmsg || DEBUG)
-						printf("is_patch_applied: file '%s' unexpected data at offset %u\n", file->filename, dz.offset);
+						printf("is_patch_applied: patch '%s': file '%s' unexpected data at offset %lu\n", patch->basename, file->basename, dz.offset);
 					break;
 				}
 			}
@@ -118,7 +118,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 		}
 		else
 		{
-			printf("Unrecognized header information reading patchfile %s\n", patch->filename);
+			printf("Unrecognized header information reading patchfile %s\n", patch->basename);
 			exit(FATAL_ERROR);
 		}
 
@@ -162,6 +162,10 @@ void unapply_patch(File *patch, const char *dir)
 		/* read next file header */
 		read_file_header(patch, &fz);
 		unpatch_file_message(fz);
+
+		/* verification makes no changes */
+		if (fz.action == FA_VERIFY)
+			continue;
 
 		/* locate file */
 		concat_path(filename, dir, fz.action > FA_NONE ? fz.newname : fz.name);
@@ -380,6 +384,9 @@ void unpatch_file_message(struct file_header fz)
 			break;
 		case FA_REPLACE:
 			printf("  no change to replaced file %s\n", fz.name);
+			break;
+		case FA_VERIFY:
+			printf("  no change to file %s\n", fz.name);
 			break;
 	}
 }

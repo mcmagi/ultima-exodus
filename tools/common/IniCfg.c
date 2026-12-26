@@ -56,7 +56,7 @@ const char * ini_get_value(const IniCfg *cfg, const char *sectionName, const cha
 	{
 		entry = (IniCfgEntry *) section->entries->entries[i];
 		if (DEBUG)
-			printf("comparing '%s'='%s'->'%s'\n", upperkey, entry->key, entry->value);
+			printf("ini_get_value: comparing '%s'='%s'->'%s'\n", upperkey, entry->key, entry->value);
 		if (strcmp(upperkey, entry->key) == MATCH)
 			break;
 		else

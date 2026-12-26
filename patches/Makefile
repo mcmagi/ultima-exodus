@@ -8,6 +8,8 @@ U3PAT = ${PATCHES}/u3up-$(call stripdots,${U3VER}).pat
 U5PAT = ${PATCHES}/u5up-$(call stripdots,${U5VER}).pat
 
 # incremental patch filenames
+U2PAT_UTA = ${PATCHES}/u2-uta.pat
+U2PAT_UTX = ${PATCHES}/u2-utx.pat
 U2PAT_U16 = ${PATCHES}/u2-u16.pat
 U2PAT_UC = ${PATCHES}/u2-uc.pat
 U2PAT_MAP = ${PATCHES}/u2-map.pat
@@ -20,8 +22,8 @@ U3PAT_R2 = ${PATCHES}/u3-r2.pat
 U3PAT_R2X = ${PATCHES}/u3-r2x.pat
 U3PAT_R3 = ${PATCHES}/u3-r3.pat
 U3PAT_R3X = ${PATCHES}/u3-r3x.pat
-U3PAT_T123 = ${PATCHES}/u3-t123.pat
-U3PAT_T123X = ${PATCHES}/u3-t123x.pat
+U3PAT_UT = ${PATCHES}/u3-ut.pat
+U3PAT_UTX = ${PATCHES}/u3-utx.pat
 U3PAT_U16 = ${PATCHES}/u3-u16.pat
 
 # patch save dir
@@ -36,25 +38,38 @@ clean:
 
 patch: ${U2PAT} ${U3PAT} ${U5PAT}
 
-patch_u2: ${U2PAT_U16} ${U2PAT_UC} ${U2PAT_MAP} ${U2PAT_GOG} ${U2PAT_V11} ${U2PAT_V12} ${U2PAT}
+patch_u2: ${U2PAT_UTA} ${U2PAT_UTX} ${U2PAT_U16} ${U2PAT_UC} ${U2PAT_MAP} ${U2PAT_GOG} \
+	${U2PAT_V11} ${U2PAT_V12} ${U2PAT}
 
-patch_u3: ${U3PAT_R1X} ${U3PAT_R2} ${U3PAT_R2X} ${U3PAT_R3} ${U3PAT_R3X} ${U3PAT_T123} ${U3PAT_T123X} ${U3PAT_U16} ${U3PAT}
+patch_u3: ${U3PAT_R1X} ${U3PAT_R2} ${U3PAT_R2X} ${U3PAT_R3} ${U3PAT_R3X} \
+	${U3PAT_UT} ${U3PAT_UTX} ${U3PAT_U16} ${U3PAT}
 
 patch_u5: ${U5PAT}
 
 # --- Ultima 2 Patches ---
 
+${U2PAT_UTA}:
+	${RM} ${U2PAT_UTA}
+	# contains an alternate xor key & mask for copy protection routine
+	# otherwise the game is identical
+	${DIFF} -od ${U2UT} -nd ${U2UTA} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_UTA}
+
+${U2PAT_UTX}:
+	${RM} ${U2PAT_UTX}
+	# patch out floppy copy protection
+	${DIFF} -od ${U2UT} -nd ${U2UTX} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_UTX}
+
 ${U2PAT_U16}:
-	# the T123-to-U16 patch applies only to the Program Master
+	# the UT-to-U16 patch applies only to the Program Master
 	${RM} ${U2PAT_U16}
-	${DIFF} -od ${U2T123} -nd ${U2U16} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_U16}
+	${DIFF} -od ${U2UT} -nd ${U2U16} -o ULTIMAII.EXE -n ULTIMAII.EXE -p ${U2PAT_U16}
 	# replace galactic files with earth files from player master
 	for i in 10 15 20 30 32 40 41 45; do \
-		${DIFF} -od ${U2T123} -nd ${U2U16} -o MAPX$${i} -n MAPX$${i} -p ${U2PAT_U16}; \
-		${DIFF} -od ${U2T123} -nd ${U2U16} -o MONX$${i} -n MONX$${i} -p ${U2PAT_U16}; \
+		${DIFF} -od ${U2UT} -nd ${U2U16} -o MAPX$${i} -n MAPX$${i} -p ${U2PAT_U16}; \
+		${DIFF} -od ${U2UT} -nd ${U2U16} -o MONX$${i} -n MONX$${i} -p ${U2PAT_U16}; \
 	done
 	for i in 32 41; do \
-		${DIFF} -od ${U2T123} -nd ${U2U16} -o TLKX$${i} -n TLKX$${i} -p ${U2PAT_U16}; \
+		${DIFF} -od ${U2UT} -nd ${U2U16} -o TLKX$${i} -n TLKX$${i} -p ${U2PAT_U16}; \
 	done
 	# add earth files exclusive to player master
 	for i in 00 03 11 21 22 23 24 25 31 33 34 35; do \
@@ -143,12 +158,19 @@ ${U3PAT_R1X}:
 	# patch out floppy copy protection
 	${DIFF} -od ${U3R1} -nd ${U3R1X} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R1X}
 	${DIFF} -od ${U3R1} -nd ${U3R1X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R1X}
+	# add other binaries for checksum verification
+	${DIFF} -a verify -od ${U3R1} -nd ${U3R1X} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_R1X}
+	${DIFF} -a verify -od ${U3R1} -nd ${U3R1X} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_R1X}
 
 ${U3PAT_R2}:
 	# Jan 22, 1985
 	${RM} ${U3PAT_R2}
 	# patch bugfixes in game binary
 	${DIFF} -od ${U3R1} -nd ${U3R2} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_R2}
+	# add other binaries for checksum verification
+	${DIFF} -a verify -od ${U3R1} -nd ${U3R2} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R2}
+	${DIFF} -a verify -od ${U3R1} -nd ${U3R2} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R2}
+	${DIFF} -a verify -od ${U3R1} -nd ${U3R2} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_R2}
 
 ${U3PAT_R2X}:
 	# Jan 22, 1985
@@ -156,6 +178,9 @@ ${U3PAT_R2X}:
 	# patch out floppy copy protection
 	${DIFF} -od ${U3R2} -nd ${U3R2X} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R2X}
 	${DIFF} -od ${U3R2} -nd ${U3R2X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R2X}
+	# add other binaries for checksum verification
+	${DIFF} -a verify -od ${U3R2} -nd ${U3R2X} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_R2X}
+	${DIFF} -a verify -od ${U3R2} -nd ${U3R2X} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_R2X}
 
 ${U3PAT_R3}:
 	# Mar 8, 1985
@@ -172,46 +197,54 @@ ${U3PAT_R3X}:
 	# patch out floppy copy protection
 	${DIFF} -od ${U3R3} -nd ${U3R3X} -o COMMAND.COM -n COMMAND.COM -p ${U3PAT_R3X}
 	${DIFF} -od ${U3R3} -nd ${U3R3X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_R3X}
+	# add other binaries for checksum verification
+	${DIFF} -a verify -od ${U3R3} -nd ${U3R3X} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_R3X}
+	${DIFF} -a verify -od ${U3R3} -nd ${U3R3X} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_R3X}
 
-${U3PAT_T123}:
+${U3PAT_UT}:
 	# Mar 3, 1987
-	${RM} ${U3PAT_T123}
+	${RM} ${U3PAT_UT}
 	# patch main binary & rename
-	${DIFF} -a move -od ${U3R3} -nd ${U3T123} -o COMMAND.COM -n ULTIMA.COM -p ${U3PAT_T123}
+	${DIFF} -a move -od ${U3R3} -nd ${U3UT} -o COMMAND.COM -n ULTIMA.COM -p ${U3PAT_UT}
 	# patch other binary files
-	${DIFF} -od ${U3R3} -nd ${U3T123} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_T123}
-	${DIFF} -od ${U3R3} -nd ${U3T123} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_T123}
-	${DIFF} -od ${U3R3} -nd ${U3T123} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_T123}
+	${DIFF} -od ${U3R3} -nd ${U3UT} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_UT}
+	${DIFF} -od ${U3R3} -nd ${U3UT} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_UT}
+	${DIFF} -od ${U3R3} -nd ${U3UT} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_UT}
 	# add padding to name.dat
-	${DIFF} -od ${U3R3} -nd ${U3T123} -o NAME.DAT -n NAME.DAT -p ${U3PAT_T123}
+	${DIFF} -od ${U3R3} -nd ${U3UT} -o NAME.DAT -n NAME.DAT -p ${U3PAT_UT}
 
-${U3PAT_T123X}:
+${U3PAT_UTX}:
 	# Mar 3, 1987
-	${RM} ${U3PAT_T123X}
+	${RM} ${U3PAT_UTX}
 	# patch out floppy copy protection
-	${DIFF} -od ${U3T123} -nd ${U3T123X} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT_T123X}
-	${DIFF} -od ${U3T123} -nd ${U3T123X} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_T123X}
+	${DIFF} -od ${U3UT} -nd ${U3UTX} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT_UTX}
+	${DIFF} -od ${U3UT} -nd ${U3UTX} -o BOOTUP.COM -n BOOTUP.COM -p ${U3PAT_UTX}
+	# add other binaries for checksum verification
+	${DIFF} -a verify -od ${U3UT} -nd ${U3UTX} -o EXODUS.COM -n EXODUS.COM -p ${U3PAT_UTX}
+	${DIFF} -a verify -od ${U3UT} -nd ${U3UTX} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_UTX}
 
 ${U3PAT_U16}:
 	# Sep 30, 1991
 	${RM} ${U3PAT_U16}
 	# patch main binary
-	${DIFF} -od ${U3T123X} -nd ${U3U16} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT_U16}
+	${DIFF} -od ${U3UT} -nd ${U3U16} -o ULTIMA.COM -n ULTIMA.COM -p ${U3PAT_U16}
 	# patch other binary files & rename to .bin and
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o BOOTUP.COM -n BOOTUP.BIN -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o EXODUS.COM -n EXODUS.BIN -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o BOOTUP.COM -n BOOTUP.BIN -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o EXODUS.COM -n EXODUS.BIN -p ${U3PAT_U16}
+	# add other binaries for checksum verification
+	${DIFF} -a verify -od ${U3UT} -nd ${U3U16} -o DUNGEON.DAT -n DUNGEON.DAT -p ${U3PAT_U16}
 	# rename filenames with dashes to underscores
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o MONTOR-E.ULT -n MONTOR_E.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o MONTOR-W.ULT -n MONTOR_W.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-A.ULT -n CNFLCT_A.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-B.ULT -n CNFLCT_B.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-C.ULT -n CNFLCT_C.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-F.ULT -n CNFLCT_F.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-G.ULT -n CNFLCT_G.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-M.ULT -n CNFLCT_M.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-Q.ULT -n CNFLCT_Q.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-R.ULT -n CNFLCT_R.ULT -p ${U3PAT_U16}
-	${DIFF} -a move -od ${U3T123X} -nd ${U3U16} -o CNFLCT-S.ULT -n CNFLCT_S.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o MONTOR-E.ULT -n MONTOR_E.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o MONTOR-W.ULT -n MONTOR_W.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-A.ULT -n CNFLCT_A.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-B.ULT -n CNFLCT_B.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-C.ULT -n CNFLCT_C.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-F.ULT -n CNFLCT_F.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-G.ULT -n CNFLCT_G.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-M.ULT -n CNFLCT_M.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-Q.ULT -n CNFLCT_Q.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-R.ULT -n CNFLCT_R.ULT -p ${U3PAT_U16}
+	${DIFF} -a move -od ${U3UT} -nd ${U3U16} -o CNFLCT-S.ULT -n CNFLCT_S.ULT -p ${U3PAT_U16}
 
 ${U3PAT}:
 	${RM} ${U3PAT}
@@ -255,8 +288,8 @@ package_u3: ${U3PAT}
 	${CP} ${U3PAT_R2X} ${U3PKG_PATCHES}
 	${CP} ${U3PAT_R3} ${U3PKG_PATCHES}
 	${CP} ${U3PAT_R3X} ${U3PKG_PATCHES}
-	${CP} ${U3PAT_T123} ${U3PKG_PATCHES}
-	${CP} ${U3PAT_T123X} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_UT} ${U3PKG_PATCHES}
+	${CP} ${U3PAT_UTX} ${U3PKG_PATCHES}
 	${CP} ${U3PAT_U16} ${U3PKG_PATCHES}
 	${CP} ${U3PAT} ${U3PKG_PATCHES}
 

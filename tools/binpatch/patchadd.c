@@ -49,6 +49,15 @@ int diff(const char olddir[], const char oldfile[], const char newdir[], const c
 	/* read checksum of target file */
 	newchecksum = crc32_file(new);
 
+	/* verify: report if checksums don't match; proceed with diff anyway */
+	if (action == FA_VERIFY && checksum != newchecksum)
+	{
+		printf("WARNING: %s: source checksum %#x does not match target %#x\n; proceeding with diff",
+			oldfile, checksum, newchecksum);
+		action = FA_NONE;
+		nodiff = FALSE;
+	}
+
 	/* create file header; wait to write it until we find our first difference */
 	fz = build_file_header(oldfile, newfile, action,
 		old == NULL ? 0 : old->buf.st_size, new->buf.st_size,
@@ -61,7 +70,8 @@ int diff(const char olddir[], const char oldfile[], const char newdir[], const c
 			create_patch_file(patch, fz);
 		else
 			write_to_file(patch, &fz, sizeof(fz));
-		diffcount++;
+		if (action != FA_VERIFY)
+			diffcount++;
 	}
 
 	if (! nodiff)

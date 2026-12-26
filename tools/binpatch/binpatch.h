@@ -2,7 +2,7 @@
 #define _BINPATCH_H
 
 
-#include	"gendefs.h"
+#include	"../common/gendefs.h"
 
 
 #define HELPMSG			1

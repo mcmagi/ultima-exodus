@@ -131,7 +131,9 @@ DATA=${ROOT}/data
 DOC=${ROOT}/doc
 
 # U2 game locations
-U2T123=${ROOT}/game/u2orig.123
+U2UT=${ROOT}/game/u2orig.ut
+U2UTA=${ROOT}/game/u2orig.uta
+U2UTX=${ROOT}/game/u2orig.utx
 U2U16=${ROOT}/game/u2orig.u16
 U2UC=${ROOT}/game/u2orig.uc
 U2MAP=${ROOT}/game/u2orig.map
@@ -146,8 +148,8 @@ U3R2=${ROOT}/game/u3orig.r2
 U3R2X=${ROOT}/game/u3orig.r2x
 U3R3=${ROOT}/game/u3orig.r3
 U3R3X=${ROOT}/game/u3orig.r3x
-U3T123=${ROOT}/game/u3orig.t3
-U3T123X=${ROOT}/game/u3orig.t3x
+U3UT=${ROOT}/game/u3orig.ut
+U3UTX=${ROOT}/game/u3orig.utx
 U3U16=${ROOT}/game/u3orig
 
 # game locations (for installation & patching)
