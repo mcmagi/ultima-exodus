@@ -5,12 +5,14 @@
 #include	<stdlib.h> 				/* malloc, free, exit */
 #include	<string.h>				/* strcpy, strncmp, memcmp */
 
-#include	"File.h"
-#include	"filepath.h"
-#include	"gendefs.h"
-#include	"debug.h"
+#include	"crc32.h"
 #include	"patch.h"
 #include	"patchapply.h"
+
+#include	"../common/File.h"
+#include	"../common/filepath.h"
+#include	"../common/gendefs.h"
+#include	"../common/debug.h"
 
 
 BOOL is_patch_unapplied(File *patch, const char *dir, BOOL showmsg)
@@ -22,6 +24,7 @@ BOOL is_patch_unapplied(File *patch, const char *dir, BOOL showmsg)
 	BOOL mismatch = FALSE;				/* indicates old data mismatch */
 	long datasize;						/* size of data to skip if no file */
 	char filename[BUFSIZ] = { 0 };		/* tmp area for filename */
+	uint32_t checksum;					/* checksum of old file */
 
 
 	/* read first header */
@@ -40,7 +43,7 @@ BOOL is_patch_unapplied(File *patch, const char *dir, BOOL showmsg)
 			old = NULL;
 
 			/* read next file header */
-			read_from_file(patch, &fz, sizeof(struct file_header));
+			read_file_header(patch, &fz);
 
 			if (strlen(fz.name) > 0)
 			{
@@ -48,18 +51,28 @@ BOOL is_patch_unapplied(File *patch, const char *dir, BOOL showmsg)
 				concat_path(filename, dir, fz.name);
 				old = stat_file(filename);
 
-				if (fz.action != FA_REPLACE && fz.size != old->buf.st_size)
-				{
-					if (showmsg)
-						printf("is_patch_unapplied: file '%s' size %u expected %u\n", old->filename, old->buf.st_size, fz.size);
-					mismatch = TRUE;
-					break;
-				}
-
 				if (fz.action != FA_REPLACE)
 				{
+					if (fz.size != old->buf.st_size)
+					{
+						if (showmsg)
+							printf("is_patch_unapplied: file '%s' size %lu expected %u\n", old->filename, old->buf.st_size, fz.size);
+						mismatch = TRUE;
+						break;
+					}
+
 					/* open only old file */
 					open_file(old, READONLY_MODE);
+
+					checksum = crc32_file(old);
+					if (fz.checksum > 0 && checksum != fz.checksum)
+					{
+						if (showmsg)
+							printf("is_patch_unapplied: file '%s' checksum %d expected %u\n", old->filename, checksum, fz.checksum);
+						mismatch = TRUE;
+						break;
+					}
+
 				}
 			}
 
@@ -171,7 +184,7 @@ void apply_patch(File *patch, const char *dir)
 			new = NULL;
 
 			/* read next file header */
-			read_from_file(patch, &fz, sizeof(struct file_header));
+			read_file_header(patch, &fz);
 			patch_file_message(fz);
 
 			if (strlen(fz.name) > 0)

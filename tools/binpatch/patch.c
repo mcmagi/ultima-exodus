@@ -4,10 +4,11 @@
 #include	<string.h>          /* strcpy, strncpy, strncmp, strlen */
 #include    <stdlib.h>          /* printf, fprintf */
 
-#include	"File.h"
-#include	"List.h"
-#include	"gendefs.h"
 #include	"patch.h"
+
+#include	"../common/gendefs.h"
+#include	"../common/File.h"
+#include	"../common/List.h"
 
 
 struct patch_header build_patch_header(long size)
@@ -22,13 +23,14 @@ struct patch_header build_patch_header(long size)
 	return pz;
 }
 
-struct file_header build_file_header(const char filename[], const char newname[], int action, long size)
+struct file_header build_file_header(const char filename[], const char newname[], int action,
+	long size, long newsize, long checksum, long newchecksum)
 {
 	struct file_header fz;				/* file header */
 
 
 	strncpy(fz.hdr, FILE_HEADER_ID, HDR_SZ);
-	fz.ver = FILE_VER;
+	fz.ver = FILE_VER_2;
 
 	if (filename != NULL && strlen(filename) > 0)
 		set_filename(fz.name, filename);
@@ -42,6 +44,9 @@ struct file_header build_file_header(const char filename[], const char newname[]
 
     fz.action = (char) action;
 	fz.size = size;
+	fz.newsize = newsize;
+	fz.checksum = checksum;
+	fz.newchecksum = newchecksum;
 
 	return fz;
 }
@@ -132,8 +137,7 @@ List * build_patch_index(File *patch)
 			patch_index_add(fzIndex, pos);
 
 			/* read next file header */
-			read_from_file(patch, &fz, sizeof(struct file_header));
-			pos += sizeof(struct file_header);
+			pos += read_file_header(patch, &fz);
 		}
 		else if (strncmp(hdrtype, DATA_HEADER_ID, HDR_SZ) == MATCH)
 		{
@@ -179,4 +183,40 @@ long patch_index_get(List *fzIndex, int idx)
 {
 	long *value = (long *) fzIndex->entries[idx];
 	return *value;
+}
+
+long read_file_header(File *file, struct file_header *fz)
+{
+	long start_pos;				/* Starting position in file */
+
+	start_pos = get_position_in_file(file);
+
+	/* read each header field */
+	read_from_file(file, &fz->hdr, HDR_SZ);
+	read_from_file(file, &fz->ver, sizeof(unsigned char));
+	read_from_file(file, &fz->name, FT_NAME_SZ);
+	read_from_file(file, &fz->newname, FT_NAME_SZ);
+	read_from_file(file, &fz->action, sizeof(unsigned char));
+	read_from_file(file, &fz->size, sizeof(uint32_t));
+
+	if (fz->ver == FILE_VER_1)
+	{
+		/* initialize v2 fields */
+		fz->newsize = 0;
+		fz->checksum = 0;
+		fz->newchecksum = 0;
+	}
+	else if (fz->ver == FILE_VER_2)
+	{
+		/* read v2 fields */
+		read_from_file(file, &fz->newsize, sizeof(uint32_t));
+		read_from_file(file, &fz->checksum, sizeof(uint32_t));
+		read_from_file(file, &fz->newchecksum, sizeof(uint32_t));
+	}
+	else
+	{
+		file_error(file, "Unrecognized file header version!");
+	}
+
+	return get_position_in_file(file) - start_pos;
 }

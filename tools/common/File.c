@@ -136,12 +136,14 @@ void close_file(File *file)
 	return;
 }
 
-void read_from_file(File *file, void *data, size_t size)
+size_t read_from_file(File *file, void *data, size_t size)
 {
-	if (fread(data, size, 1, file->fp) != 1 && ! end_of_file(file))
+	size_t bytes;
+
+	if ((bytes = fread(data, size, 1, file->fp)) != 1 && ! end_of_file(file))
 		file_error(file, "Could not read from file");
 
-	return;
+	return bytes;
 }
 
 char * read_line_from_file(File *file)
@@ -199,6 +201,16 @@ void seek_through_file(File *file, long offset, int seek_type)
 		file_error(file, "Could not seek through file");
 
 	return;
+}
+
+long get_position_in_file(const File *file)
+{
+	long pos;
+
+	if ((pos = ftell(file->fp)) == FAILURE)
+		file_error(file, "Could not get current position in file");
+
+	return pos;
 }
 
 BOOL end_of_file(File *file)

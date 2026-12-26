@@ -3,14 +3,15 @@
 
 #include	<malloc.h>
 #include	<string.h>
-#include	<libgen.h>				/* basename */
 
-#include	"File.h"
-#include	"filepath.h"
-#include	"gendefs.h"
 #include	"patch.h"
 #include	"patchadd.h"
-#include	"debug.h"
+#include	"crc32.h"
+
+#include	"../common/File.h"
+#include	"../common/filepath.h"
+#include	"../common/gendefs.h"
+#include	"../common/debug.h"
 
 
 /* DIFF Functions */
@@ -26,6 +27,8 @@ int diff(const char olddir[], const char oldfile[], const char newdir[], const c
 	int diffcount = 0;					/* number of differences found */
 	char oldfilepath[BUFSIZ] = { 0 };	/* full path to old file */
 	char newfilepath[BUFSIZ] = { 0 };	/* full path to new file */
+	uint32_t checksum = 0;				/* checksum of old file */
+	uint32_t newchecksum;				/* checksum of new file */
 
 
 	/* open files */
@@ -34,14 +37,22 @@ int diff(const char olddir[], const char oldfile[], const char newdir[], const c
 		concat_path(oldfilepath, olddir, oldfile);
 		old = stat_file(oldfilepath);
 		open_file(old, READONLY_MODE);
+
+		/* read checksum of source file */
+		checksum = crc32_file(old);
 	}
 
 	concat_path(newfilepath, newdir, newfile);
 	new = stat_file(newfilepath);
 	open_file(new, READONLY_MODE);
 
+	/* read checksum of target file */
+	newchecksum = crc32_file(new);
+
 	/* create file header; wait to write it until we find our first difference */
-	fz = build_file_header(oldfile, newfile, action, old == NULL ? 0 : old->buf.st_size);
+	fz = build_file_header(oldfile, newfile, action,
+		old == NULL ? 0 : old->buf.st_size, new->buf.st_size,
+		checksum, newchecksum);
 
 	if (action > FA_NONE)
 	{

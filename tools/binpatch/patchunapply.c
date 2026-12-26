@@ -5,13 +5,15 @@
 #include	<stdlib.h> 				/* malloc, free, exit */
 #include	<string.h>				/* strncmp, memcmp */
 
-#include	"File.h"
-#include	"filepath.h"
-#include	"gendefs.h"
-#include	"debug.h"
+#include	"crc32.h"
 #include	"patch.h"
 #include	"patchunapply.h"
-#include	"List.h"
+
+#include	"../common/File.h"
+#include	"../common/filepath.h"
+#include	"../common/gendefs.h"
+#include	"../common/debug.h"
+#include	"../common/List.h"
 
 
 BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
@@ -23,6 +25,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 	BOOL mismatch = FALSE;				/* indicates new data mismatch */
 	char filename[BUFSIZ] = { 0 };		/* tmp area for filename */
 	int datasize = 0;					/* size of data to skip */
+	uint32_t checksum;					/* checksum of new file */
 
 
 	/* read first header */
@@ -41,7 +44,7 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 			file = NULL;
 
 			/* read next file header */
-			read_from_file(patch, &fz, sizeof(struct file_header));
+			read_file_header(patch, &fz);
 
 			/* locate file: check old file on change, otherwise check newfile */
 			concat_path(filename, dir, fz.action == FA_NONE ? fz.name : fz.newname);
@@ -56,8 +59,25 @@ BOOL is_patch_applied(File *patch, const char *dir, BOOL showmsg)
 			}
 			else
 			{
+				if (fz.newsize > 0 && fz.newsize != file->buf.st_size)
+				{
+					if (showmsg)
+						printf("is_patch_applied: file '%s' size %lu expected %u\n", file->filename, file->buf.st_size, fz.newsize);
+					mismatch = TRUE;
+					break;
+				}
+
 				/* open file */
 				open_file(file, READONLY_MODE);
+
+				checksum = crc32_file(file);
+				if (fz.newchecksum > 0 && checksum != fz.newchecksum)
+				{
+					if (showmsg)
+						printf("is_patch_applied: file '%s' checksum %d expected %u\n", file->filename, checksum, fz.newchecksum);
+					mismatch = TRUE;
+					break;
+				}
 			}
 		}
 		else if (strncmp(hdrtype, DATA_HEADER_ID, HDR_SZ) == MATCH)
@@ -140,7 +160,7 @@ void unapply_patch(File *patch, const char *dir)
 		seek_through_file(patch, patch_index_get(index, i), SEEK_SET);
 
 		/* read next file header */
-		read_from_file(patch, &fz, sizeof(struct file_header));
+		read_file_header(patch, &fz);
 		unpatch_file_message(fz);
 
 		/* locate file */

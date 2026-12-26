@@ -75,7 +75,7 @@ void apply_patch(File *patch)
 				close_file(new);
 
 			/* read next file header */
-			read_from_file(patch, &fz, sizeof(struct file_header));
+			read_file_header(patch, &fz);
 			printf("patching file %s%s%s\n", fz.name,
 					fz.newname_flag ? " -> " : "", fz.newname);
 

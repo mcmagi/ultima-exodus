@@ -3,7 +3,7 @@ include ${ROOT}/Makefile.include
 
 HEADERS=${COMMON}/File.h ${COMMON}/DirList.h ${COMMON}/gendefs.h ${COMMON}/option.h \
 		${COMMON}/IniCfg.h ${COMMON}/filepath.h ${COMMON}/stringutil.h ${COMMON}/debug.h \
-		${COMMON}/List.h patch.h
+		${COMMON}/List.h patch.h crc32.h
 LIBS=${COMMON_LIB}/File.o ${COMMON_LIB}/filepath.o ${COMMON_LIB}/stringutil.o \
 		${COMMON_LIB}/List.o ${COMMON_LIB}/debug.o
 
@@ -37,28 +37,32 @@ ${BINPATCH_LIB}/patchunapply.o: patchunapply.c patchunapply.h ${HEADERS} | ${BIN
 ${BINPATCH_LIB}/upgrade.o: upgrade.c upgrade.h patch.h patchapply.h patchunapply.h ${HEADERS} | ${BINPATCH_LIB}
 	$(call compile, ${BINPATCH_LIB}/upgrade.o, upgrade.c)
 
+${BINPATCH_LIB}/crc32.o: crc32.c crc32.h ${HEADERS} | ${BINPATCH_LIB}
+	$(call compile, ${BINPATCH_LIB}/crc32.o, crc32.c)
+
 # binary files
 # NOTE: Windows 7 requires Admin rights to 'binpatch.exe'. But 'binpat.exe' is okay.  (WTF?!)
 ${UTILBIN}/binpat: ${LIBS} ${BINPATCH_LIB}/binpatch.o ${BINPATCH_LIB}/patch.o \
-		${BINPATCH_LIB}/patchapply.o | ${UTILBIN}
+		${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/crc32.o | ${UTILBIN}
 	$(call link, ${UTILBIN}/binpat, ${LIBS} ${BINPATCH_LIB}/binpatch.o \
-		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o)
+		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/crc32.o)
 
 ${UTILBIN}/binunpat: ${LIBS} ${BINPATCH_LIB}/binunpatch.o ${BINPATCH_LIB}/patch.o \
-		${BINPATCH_LIB}/patchunapply.o | ${UTILBIN}
+		${BINPATCH_LIB}/patchunapply.o ${BINPATCH_LIB}/crc32.o | ${UTILBIN}
 	$(call link, ${UTILBIN}/binunpat, ${LIBS} ${BINPATCH_LIB}/binunpatch.o \
-		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchunapply.o)
+		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchunapply.o ${BINPATCH_LIB}/crc32.o)
 
 ${UTILBIN}/bindiff: ${LIBS} ${BINPATCH_LIB}/bindiff.o ${BINPATCH_LIB}/patch.o \
-		${BINPATCH_LIB}/patchadd.o | ${UTILBIN}
+		${BINPATCH_LIB}/patchadd.o ${BINPATCH_LIB}/crc32.o | ${UTILBIN}
 	$(call link, ${UTILBIN}/bindiff, ${LIBS} ${BINPATCH_LIB}/bindiff.o \
-		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchadd.o)
+		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchadd.o ${BINPATCH_LIB}/crc32.o)
 
 ${UTILBIN}/upgrade: ${LIBS} ${COMMON_LIB}/DirList.o ${BINPATCH_LIB}/upgrade.o \
-		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o ${COMMON_LIB}/IniCfg.o | ${UTILBIN}
+		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o \
+		${BINPATCH_LIB}/crc32.o ${COMMON_LIB}/IniCfg.o | ${UTILBIN}
 	$(call link, ${UTILBIN}/upgrade, ${LIBS} ${COMMON_LIB}/DirList.o \
 		${COMMON_LIB}/option.o ${COMMON_LIB}/IniCfg.o ${BINPATCH_LIB}/upgrade.o \
-		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o)
+		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o ${BINPATCH_LIB}/crc32.o)
 
 # clean
 clean:
