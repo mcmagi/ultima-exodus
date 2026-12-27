@@ -66,6 +66,12 @@ INIT_DRIVER:
     mov al,0x04
     int 0x10
 
+    ; set background to black
+    mov ah,0x0b
+    mov bh,0x00
+    mov bl,0x00
+    int 0x10
+
     ; set palette cyan-magenta-white
     mov ah,0x0b
     mov bh,0x01
