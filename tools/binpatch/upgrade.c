@@ -196,6 +196,11 @@ void examine_release_patches(PatchData *r, const IniCfg *iniCfg)
 	for (i = releases->size - 1; i >= 0; i--)
 	{
 		patch = find_patch_file(releases->entries[i]);
+		if (patch == NULL)
+		{
+			fprintf(stderr, "Aborting: patch file %s not found\n", releases->entries[i]);
+			exit(EXIT_FAILURE);
+		}
 		open_file(patch, READONLY_MODE);
 
 		if (DEBUG)
@@ -257,6 +262,11 @@ void examine_rollback_patches(PatchData *r, const IniCfg *iniCfg)
 	for (i = 0; i < rollbacks->size; i++)
 	{
 		patch = find_patch_file(rollbacks->entries[i]);
+		if (patch == NULL)
+		{
+			fprintf(stderr, "Aborting: patch file %s not found\n", rollbacks->entries[i]);
+			exit(EXIT_FAILURE);
+		}
 		open_file(patch, READONLY_MODE);
 
 		if (DEBUG)

@@ -272,6 +272,8 @@ package: package_u2 package_u3 package_u5
 
 package_u2: ${U2PAT}
 	echo "Packaging Patches for U2"
+	${CP} ${U2PAT_UTA} ${U2PKG}
+	${CP} ${U2PAT_UTX} ${U2PKG}
 	${CP} ${U2PAT_U16} ${U2PKG}
 	${CP} ${U2PAT_UC} ${U2PKG}
 	${CP} ${U2PAT_MAP} ${U2PKG}
