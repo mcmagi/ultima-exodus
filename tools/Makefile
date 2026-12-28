@@ -3,6 +3,8 @@ DIRS = common cfg tlk binpatch strtable
 PACKAGE_DIRS = cfg binpatch
 
 %: FORCE
+	# build icon resources
+	TARGET=winnt make -C resources $@ || exit 1; \
 	# compile both dos and winnt targets
 	for i in ${DIRS}; do \
 		if [ -d "$$i" ]; then \

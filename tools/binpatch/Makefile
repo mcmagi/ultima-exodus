@@ -59,10 +59,11 @@ ${UTILBIN}/bindiff: ${LIBS} ${BINPATCH_LIB}/bindiff.o ${BINPATCH_LIB}/patch.o \
 
 ${UTILBIN}/upgrade: ${LIBS} ${COMMON_LIB}/DirList.o ${BINPATCH_LIB}/upgrade.o \
 		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o \
-		${BINPATCH_LIB}/crc32.o ${COMMON_LIB}/IniCfg.o | ${UTILBIN}
+		${BINPATCH_LIB}/crc32.o ${COMMON_LIB}/IniCfg.o ${RES}/upgrade.res | ${UTILBIN}
 	$(call link, ${UTILBIN}/upgrade, ${LIBS} ${COMMON_LIB}/DirList.o \
 		${COMMON_LIB}/option.o ${COMMON_LIB}/IniCfg.o ${BINPATCH_LIB}/upgrade.o \
-		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o ${BINPATCH_LIB}/crc32.o)
+		${BINPATCH_LIB}/patch.o ${BINPATCH_LIB}/patchapply.o ${BINPATCH_LIB}/patchunapply.o \
+		${BINPATCH_LIB}/crc32.o, ${RES}/upgrade.res)
 
 # clean
 clean:

@@ -45,14 +45,14 @@ ${CFG_LIB}/video.o: video.c video.h ${CFG_HEADERS} ${HEADERS} | ${CFG_LIB}
 	$(call compile, ${CFG_LIB}/video.o, video.c)
 
 # binary files
-${U2BIN}/u2cfg: ${CFG_LIB}/u2cfg.o ${CFG_LIBS} ${LIBS} | ${U2BIN}
-	$(call link, ${U2BIN}/u2cfg, ${CFG_LIB}/u2cfg.o ${CFG_LIBS} ${LIBS})
+${U2BIN}/u2cfg: ${CFG_LIB}/u2cfg.o ${CFG_LIBS} ${LIBS} ${RES}/config.res | ${U2BIN}
+	$(call link, ${U2BIN}/u2cfg, ${CFG_LIB}/u2cfg.o ${CFG_LIBS} ${LIBS}, ${RES}/config.res)
 
-${U3BIN}/u3cfg: ${CFG_LIB}/u3cfg.o ${CFG_LIBS} ${LIBS} | ${U3BIN}
-	$(call link, ${U3BIN}/u3cfg, ${CFG_LIB}/u3cfg.o ${CFG_LIBS} ${LIBS})
+${U3BIN}/u3cfg: ${CFG_LIB}/u3cfg.o ${CFG_LIBS} ${LIBS} ${RES}/config.res | ${U3BIN}
+	$(call link, ${U3BIN}/u3cfg, ${CFG_LIB}/u3cfg.o ${CFG_LIBS} ${LIBS}, ${RES}/config.res)
 
-${U5BIN}/u5cfg: ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS} | ${U5BIN}
-	$(call link, ${U5BIN}/u5cfg, ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS})
+${U5BIN}/u5cfg: ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS} ${RES}/config.res | ${U5BIN}
+	$(call link, ${U5BIN}/u5cfg, ${CFG_LIB}/u5cfg.o ${CFG_LIBS} ${LIBS}, ${RES}/config.res)
 
 # clean
 clean:

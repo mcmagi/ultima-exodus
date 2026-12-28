@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2B3445"/>
+      <stop offset="100%" stop-color="#171D28"/>
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#FFE066"/>
+      <stop offset="55%" stop-color="#F59E0B"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+    <!-- Cut out the center hole of the gear cleanly -->
+    <mask id="gearHoleMask">
+      <rect x="-128" y="-128" width="256" height="256" fill="white"/>
+      <circle cx="0" cy="0" r="28" fill="black"/>
+    </mask>
+  </defs>
+
+  <!-- Rounded Badge Background (area outside rx="44" is completely transparent) -->
+  <rect x="12" y="12" width="232" height="232" rx="44" fill="url(#bgGrad)" stroke="#475569" stroke-width="10"/>
+
+  <!-- Large Centered 8-Tooth Settings Gear -->
+  <g transform="translate(128, 128)">
+    <g mask="url(#gearHoleMask)">
+      <!-- Gear Teeth -->
+      <g fill="url(#goldGrad)" stroke="#78350F" stroke-width="6" stroke-linejoin="round">
+        <rect x="-18" y="-96" width="36" height="30" rx="6"/>
+        <rect x="-18" y="66" width="36" height="30" rx="6"/>
+        <rect x="-96" y="-18" width="30" height="36" rx="6"/>
+        <rect x="66" y="-18" width="30" height="36" rx="6"/>
+        <g transform="rotate(45)">
+          <rect x="-18" y="-96" width="36" height="30" rx="6"/>
+          <rect x="-18" y="66" width="36" height="30" rx="6"/>
+          <rect x="-96" y="-18" width="30" height="36" rx="6"/>
+          <rect x="66" y="-18" width="30" height="36" rx="6"/>
+        </g>
+      </g>
+      <!-- Main Gear Body -->
+      <circle cx="0" cy="0" r="70" fill="url(#goldGrad)" stroke="#78350F" stroke-width="7"/>
+    </g>
+    <!-- Inner Hole Rim -->
+    <circle cx="0" cy="0" r="28" fill="none" stroke="#78350F" stroke-width="7"/>
+  </g>
+</svg>
