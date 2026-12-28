@@ -45,6 +45,7 @@ else
    	RC=${WATCOM}/binnt/wrc
    	AR=ar
    	MAGICK=magick
+   	ISCC="${INNO_SETUP}/ISCC.exe"
 
    	# compilation macros
    	dospath = $(subst /,\\,"$(strip ${1})")
@@ -55,8 +56,10 @@ else
    	arch = $(subst ${TARGET_ARCH},${1},${2})
    	res-compile = ${RC} -bt=nt -r $(call dospath,${2}) -fo=$(call dospath,${1})
    	magick = ${MAGICK} -density 384 -background none ${2} -define icon:auto-resize=256,48,32,24,16 -compress none ${1}
+   	setup-compile = ${ISCC} /OC:$(call dospath,${1}) $(call dospath,${2})
 
     export WATCOM=C:/Development/WATCOM
+    export INNO_SETUP=C:/Program Files/Inno Setup 7
 	export WLINK_LNK=${WATCOM}/binnt/wlink.lnk
 
 	ifeq (${TARGET},winnt)
@@ -135,6 +138,7 @@ PATCHES=${ROOT}/patches
 EXT=${ROOT}/ext
 DATA=${ROOT}/data
 DOC=${ROOT}/doc
+SETUP=${ROOT}/setup
 
 # U2 game locations
 U2UT=${ROOT}/game/u2orig.ut
@@ -192,6 +196,11 @@ U5PKG_MIDPAK=${U5PKG_UPGRADE}/MIDPAK
 U2PKG_ZIP=${BUILD}/u2upgrade-${U2VER}.zip
 U3PKG_ZIP=${BUILD}/u3upgrade-${U3VER}.zip
 U5PKG_ZIP=${BUILD}/u5upgrade-${U5VER}.zip
+
+# upgrade setup installers
+U2PKG_SETUP=${BUILD}/u2upgrade-${U2VER}-setup.exe
+U3PKG_SETUP=${BUILD}/u3upgrade-${U3VER}-setup.exe
+U5PKG_SETUP=${BUILD}/u5upgrade-${U5VER}-setup.exe
 
 # patcher locations
 PATCH=${BUILD}/bin/${TARGET_ARCH_WINNT}/util/binpat

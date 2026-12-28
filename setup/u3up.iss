@@ -14,9 +14,12 @@
 #define ReadmeLocation  "..\build\u3pkg\README.txt"
 #define IconLocation    "..\build\resources\upgrade.ico"
 #define UpgradeCmd      "u3up.exe"
+#define ApplyArgs       "-r -m apply"
+#define UnapplyArgs     "-r -m unapply"
 #define ConfigCmd       "u3cfg.exe"
 #define GameName        "Ultima 3"
 #define DosGameName     "ULTIMA3"
+#define GameFiles       "EXODUS.BIN|EXODUS.COM"
 #define SetupFileDir    "..\build"
 #define SetupFileName   "u3upgrade-" + MyAppVersion + "-setup"
 #define SubdirMatch1    "Ultima 3"
@@ -64,11 +67,19 @@ UninstallDisplayIcon={app}\u3up.exe,0
 SetupIconFile={#IconLocation}
 
 [InstallDelete]
-; clean up any old u3upw files
+; clean up any binaries from old versions that are incompatible
+Type: files; Name: "{app}\binpat*.*"
+Type: files; Name: "{app}\binunpat*.*"
+Type: files; Name: "{app}\u3reset*.*"
+; and old versions of windows/linux binaries
+Type: files; Name: "{app}\u3upw.exe"
+Type: files; Name: "{app}\u3cfgw.exe"
+Type: files; Name: "{app}\u3upl"
+Type: files; Name: "{app}\u3cfgl"
 
 [UninstallRun]
-; run u3up before uninstalling
-; pass params to automate patching
+; run u3up to remove patch before uninstalling
+Filename: "{app}\{#UpgradeCmd}"; Parameters: "-r -m unapply"; WorkingDir: "{app}"; RunOnceId: "UnapplyPatch"
 
 [Files]
 Source: {#FilesLocation}; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

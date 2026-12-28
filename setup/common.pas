@@ -12,7 +12,7 @@ var
   SelectedDir: string;
 
   PatchPage: TWizardPage;
-  PatchIntroLabel: TNewStaticText;
+  PatchIntroLabel, PatchCfgLabel: TNewStaticText;
   Step1IconImg, Step2IconImg: TBitmapImage;
   Step1TextLabel, Step2TextLabel: TNewStaticText;
   ApplyPatchBtn: TNewButton;
@@ -36,7 +36,6 @@ function ResolveGameFolder(BasePath: string): string;
 var
   CleanBase: string;
 begin
-  // TODO: verify presence of exodus.com or exodus.bin
   CleanBase := CleanPath(BasePath);
   if DirExists(AddBackslash(CleanBase) + '{#SubdirMatch1}') then
     Result := AddBackslash(CleanBase) + '{#SubdirMatch1}'
@@ -478,7 +477,7 @@ begin
   if not FileExists(PatcherExe) then
     Exit;
 
-  if Exec(PatcherExe, '', WorkDir, SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
+  if Exec(PatcherExe, '{#ApplyArgs}', WorkDir, SW_SHOWNORMAL, ewWaitUntilTerminated, ResultCode) and (ResultCode = 0) then
     Result := True;
 end;
 
@@ -610,7 +609,7 @@ begin
   PatchIntroLabel.WordWrap := True;
   PatchIntroLabel.Caption :=
     'Setup has copied the {#MyAppName} files to your game folder. ' +
-    'Click "Apply Patch" below to complete the following steps:';
+    'The following steps are now needed to patch the game:';
 
   // Step 1: Apply binary upgrades
   Step1IconImg := TBitmapImage.Create(PatchPage);
@@ -631,7 +630,7 @@ begin
   Step1TextLabel.Left := Step1IconImg.Left + Step1IconImg.Width + ScaleX(8);
   Step1TextLabel.Top := Step1IconImg.Top + ScaleY(1);
   Step1TextLabel.Width := PatchPage.SurfaceWidth - Step1TextLabel.Left;
-  Step1TextLabel.Caption := '  Apply binary upgrades ({#UpgradeCmd})';
+  Step1TextLabel.Caption := '  Apply binary patch ({#UpgradeCmd})';
 
   // Step 2: Update DOSBox config
   Step2IconImg := TBitmapImage.Create(PatchPage);
@@ -654,11 +653,22 @@ begin
   Step2TextLabel.Width := PatchPage.SurfaceWidth - Step2TextLabel.Left;
   Step2TextLabel.Caption := '  Update DOSBox configuration';
 
+  PatchCfgLabel := TNewStaticText.Create(PatchPage);
+  PatchCfgLabel.Parent := PatchPage.Surface;
+  PatchCfgLabel.Left := 0;
+  PatchCfgLabel.Top := Step2IconImg.Top + ScaleY(36);
+  PatchCfgLabel.Width := PatchPage.SurfaceWidth;
+  PatchCfgLabel.AutoSize := True;
+  PatchCfgLabel.WordWrap := True;
+  PatchCfgLabel.Caption :=
+    'You will first be asked to confirm applying the patch, then configure your Upgrade options. ' +
+    'Click "Apply Patch" to continue.';
+
   // Apply Patch button
   ApplyPatchBtn := TNewButton.Create(PatchPage);
   ApplyPatchBtn.Parent := PatchPage.Surface;
-  ApplyPatchBtn.Left := ScaleX(12);
-  ApplyPatchBtn.Top := Step2IconImg.Top + ScaleY(36);
+  ApplyPatchBtn.Left := 0;
+  ApplyPatchBtn.Top := PatchCfgLabel.Top + ScaleY(52);
   ApplyPatchBtn.Width := ScaleX(115);
   ApplyPatchBtn.Height := ScaleY(26);
   ApplyPatchBtn.Caption := 'Apply Patch';
@@ -669,13 +679,66 @@ begin
   SetStepVisual(2, 0);
 end;
 
+function IsUpgradeAlreadyInstalled(GameDir: string): Boolean;
+var
+  TargetDir: string;
+begin
+  TargetDir := FormatTargetDir(GameDir);
+  // Check for a signature file created by your upgrade package
+  Result := FileExists(AddBackslash(TargetDir) + '{#UpgradeCmd}');
+end;
+
+function IsValidGameDir(const Dir, ExpectedFiles: string): Boolean;
+var
+  BaseDir, FileName: string;
+  Files: TArrayOfString;
+  I: Integer;
+begin
+  Result := False;
+  BaseDir := AddBackslash(Trim(Dir));
+  if (BaseDir = '\') or (Trim(ExpectedFiles) = '') then
+  Exit;
+
+  Files := StringSplit(ExpectedFiles, ['|'], stExcludeEmpty);
+  for I := 0 to GetArrayLength(Files) - 1 do
+  begin
+    FileName := Trim(Files[I]);
+    if (FileName <> '') and FileExists(BaseDir + FileName) then
+    begin
+      Result := True;
+      Exit;
+    end;
+  end;
+end;
+
+function FormatExpectedFiles(const ExpectedFiles: string): string;
+var
+  Files: TArrayOfString;
+  I: Integer;
+begin
+  Result := '';
+  Files := StringSplit(ExpectedFiles, ['|'], stExcludeEmpty);
+  for I := 0 to GetArrayLength(Files) - 1 do
+  begin
+    if I > 0 then
+    begin
+      if I = GetArrayLength(Files) - 1 then
+      Result := Result + ' or '
+      else
+      Result := Result + ', ';
+    end;
+    Result := Result + Trim(Files[I]);
+  end;
+end;
+
 function NextButtonClick(CurPageID: Integer): Boolean;
 var
-  ChosenBase, FinalTarget: string;
+  ChosenBase, Expected, FinalTarget: string;
 begin
   Result := True;
   if CurPageID = TargetPage.ID then
   begin
+    // confirm target directory exists
     ChosenBase := CleanPath(DirEdit.Text);
     if (ChosenBase = '') or (not DirExists(ChosenBase)) then
     begin
@@ -683,6 +746,33 @@ begin
       Result := False;
       Exit;
     end;
+
+    // confirm game is installed there
+    Expected := '{#GameFiles}';
+    if not IsValidGameDir(ChosenBase, Expected) then
+    begin
+      MsgBox(
+          'The selected folder does not appear to contain {#GameName} ' +
+          '(' + FormatExpectedFiles(Expected) + ' not found).' + #13#10#13#10 +
+          'Please select the folder where the game is installed.',
+          mbError, MB_OK
+      );
+      Result := False;
+    end;
+
+    // check if upgrade was already installed
+    if IsUpgradeAlreadyInstalled(ChosenBase) then
+    begin
+      if MsgBox('{#MyAppName} appears to already be installed in:' + #13#10 +
+      FormatTargetDir(ChosenBase) + #13#10#13#10 +
+      'Do you want to continue and overwrite/re-apply the upgrade?',
+          mbConfirmation, MB_YESNO) = IDNO then
+      begin
+        Result := False;
+        Exit;
+      end;
+    end;
+
     SelectedDir := ChosenBase;
     FinalTarget := FormatTargetDir(SelectedDir);
     WizardForm.DirEdit.Text := FinalTarget;
@@ -715,6 +805,7 @@ begin
       WizardForm.FinishedHeadingLabel.Caption := '{#MyAppName} Installation Complete';
       WizardForm.FinishedLabel.Caption :=
         'All upgrade files were installed, game binaries were patched successfully, and your DOSBox configuration has been updated.' + #13#10#13#10 +
+        'You may change upgrade options by running "Configure {#MyAppName}" in Windows or "{#ConfigCmd}" from game folder.' + #13#10#13#10 +
         'Click Finish to exit Setup.';
     end
     else
@@ -724,7 +815,11 @@ begin
       if not BinaryPatchOK then
         SummaryText := SummaryText + '• Binary upgrades ({#UpgradeCmd}) did not complete successfully.' + #13#10;
       if not DosboxConfigOK then
-        SummaryText := SummaryText + '• DOSBox configuration could not be updated.' + #13#10;
+        SummaryText := SummaryText + '• DOSBox configuration could not be updated. Please see the README for recommended DOSBox settings.' + #13#10;
+      if BinaryPatchOK then
+        SummaryText := SummaryText +
+          'You may change upgrade options by running "Configure {#MyAppName}" in Windows or "{#ConfigCmd}" from game folder.' + #13#10#13#10 +
+          'Click Finish to exit Setup.';
       WizardForm.FinishedLabel.Caption := SummaryText;
     end;
   end;

@@ -42,9 +42,12 @@ int main(int argc, const char ** argv)
 	/* load ini file */
 	iniCfg = load_upgrade_ini(args.upgrade_type);
 
-	readme = ini_get_value(iniCfg, NULL, INI_KEY_README);
-	if (! args.yes && readme != NULL)
-		print_readme(readme);
+	if (! args.no_readme)
+	{
+		readme = ini_get_value(iniCfg, NULL, INI_KEY_README);
+		if (! args.yes && readme != NULL)
+			print_readme(readme);
+	}
 
 	data = create_patchdata(CURRENT_DIR);
 
@@ -82,23 +85,38 @@ int main(int argc, const char ** argv)
 		printf("Upgrade aborted! -- Game version could not be identified.\n");
 		printf("Please contact The Exodus Project for support.\n");
 		press_enter();
+		exit(FAILURE);
+	}
+	else if (unapply && args.mode == MODE_APPLY_ONLY)
+	{
+		/* don't unapply if in apply-only mode */
+		printf("Latest patch is already applied.\n");
+		if (! args.yes)
+			press_enter();
 	}
 	else if (unapply)
 	{
+		/* prompt to unapply latest patch */
 		printf("Latest patch is already applied.\n");
-		printf("Unapply? (Y/N): %s", args.yes ? "Y\n" : "");
-		if (args.yes || get_yesno())
+		if (get_yesno("Unapply?", args.yes))
 		{
 			do_downgrade(iniCfg, data);
 			if (! args.yes)
 				press_enter();
 		}
 	}
+	else if (args.mode == MODE_UNAPPLY_ONLY)
+	{
+		/* don't apply if in unapply-only mode */
+		printf("Upgrade patch has not been applied.\n");
+		if (! args.yes)
+			press_enter();
+	}
 	else
 	{
+		/* prompt to apply latest patch */
 		printf("Upgrading to latest version.\n");
-		printf("Continue? (Y/N): %s", args.yes ? "Y\n" : "");
-		if (args.yes || get_yesno())
+		if (get_yesno("Continue?", args.yes))
 		{
 			do_upgrade(iniCfg, data);
 			if (! args.yes)
@@ -425,9 +443,26 @@ void downgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 	unapply_patch(patch, dir);
 }
 
-BOOL get_yesno()
+BOOL get_yesno(const char *message, const BOOL yes)
 {
-	return get_valid_option("YN") == 'Y';
+	int option;
+	BOOL valid_option;
+
+	do
+	{
+		printf("%s (Y/N): %s", message, yes ? "Y\n" : "");
+		if (! yes)
+			option = get_option();
+		else
+			option = OPTION_YES;
+
+		valid_option = option == OPTION_YES || option == OPTION_NO;
+		if (! valid_option)
+			printf("Invalid option. Please choose Y/N\n");
+	}
+	while (! valid_option);
+
+	return option == OPTION_YES;
 }
 
 IniCfg * load_upgrade_ini(const char *upgrade_type)
@@ -536,9 +571,9 @@ UpgradeArgs parse_args(int argc, const char **argv)
 	int i;					/* loop counter */
 
 	/* initialize struct */
-	args.upgrade_type = NULL;
 	args.yes = FALSE;
 	args.debug = FALSE;
+	args.no_readme = FALSE;
 
 	/* This is a bit hacky, but we determine the upgrade type from the first four
 	 * characters of the upgrade tool called.  So if we're invoked as './u2upw' then we
@@ -546,6 +581,7 @@ UpgradeArgs parse_args(int argc, const char **argv)
 	 */
 	fp = split_filename(argv[0]);
 	args.upgrade_type = substring(fp->name, 0, 4);
+	args.mode = MODE_BOTH;
 
 	for (i = 1; i < argc; i++)
 	{
@@ -553,8 +589,30 @@ UpgradeArgs parse_args(int argc, const char **argv)
 			print_help_message(fp->name);
 		if (strcmp(argv[i], "-v") == MATCH)
 			args.debug = TRUE;
-		else if (strcmp(argv[i], "-y") == MATCH)
+		if (strcmp(argv[i], "-y") == MATCH)
 			args.yes = TRUE;
+		if (strcmp(argv[i], "-r") == MATCH)
+			args.no_readme = TRUE;
+		if (strcmp(argv[i], "-m") == MATCH)
+		{
+			/* get next argument and make sure we're not out of bounds */
+			if (++i >= argc)
+				args.mode = MODE_ERROR;
+			else if (strcmp(argv[i], "both") == MATCH)
+				args.mode = MODE_BOTH;
+			else if (strcmp(argv[i], "apply") == MATCH)
+				args.mode = MODE_APPLY_ONLY;
+			else if (strcmp(argv[i], "unapply") == MATCH)
+				args.mode = MODE_UNAPPLY_ONLY;
+			else
+				args.mode = MODE_ERROR;
+
+			if (args.mode == MODE_ERROR)
+			{
+				fprintf(stderr, "Please specify a valid mode.\n\n");
+				print_help_message(fp->name);
+			}
+		}
 	}
 
 	free(fp);
@@ -564,9 +622,14 @@ UpgradeArgs parse_args(int argc, const char **argv)
 
 void print_help_message(const char *name)
 {
-	fprintf(stderr, "%s [-v] [-y]\n", name);
+	fprintf(stderr, "%s [-v] [-y] [-r] [-m <mode>]\n", name);
 	fprintf(stderr, "Determines an upgrade plan and applies patches to the current directory.\n");
 	fprintf(stderr, "\t-v\tVerbose (debug)\n");
 	fprintf(stderr, "\t-y\tAutomatically say 'yes' (scripted install)\n");
-	exit(HELPMSG);
+	fprintf(stderr, "\t-r\tHide readme\n");
+	fprintf(stderr, "\t-m\tMode, one of:\n");
+	fprintf(stderr, "\t\t\tboth - apply or unapply patch\n");
+	fprintf(stderr, "\t\t\tapply - restrict actions to apply only\n");
+	fprintf(stderr, "\t\t\tunapply - restrict actions to unapply only\n");
+	exit(EXIT_HELPMSG);
 }

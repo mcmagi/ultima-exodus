@@ -1,16 +1,22 @@
 #ifndef _UPGRADE_H
 #define _UPGRADE_H
 
-#include "gendefs.h"
-
+#include "../common/gendefs.h"
 #include "../common/IniCfg.h"
 
-#define EXIT_NO_PATCH_FILES 1
-#define EXIT_UNEXPECTED_VERSION 1
-#define HELPMSG			1
-#define CURRENT_DIR	"."
-#define UPGRADE_DIR	"UPGRADE"
-#define PATCH_DIR	"UPGRADE\\PATCHES"
+#define EXIT_NO_PATCH_FILES		1
+#define EXIT_UNEXPECTED_VERSION	1
+#define EXIT_HELPMSG			1
+#define CURRENT_DIR				"."
+#define UPGRADE_DIR				"UPGRADE"
+#define PATCH_DIR				"UPGRADE\\PATCHES"
+
+#define OPTION_YES				'Y'
+#define OPTION_NO				'N'
+#define MODE_BOTH				0
+#define MODE_APPLY_ONLY			1
+#define MODE_UNAPPLY_ONLY		2
+#define MODE_ERROR				(-1)
 
 #define INI_SECTION_PATCHES	"patches"
 #define INI_KEY_INITIAL		"initial"
@@ -25,9 +31,11 @@
 
 
 typedef struct {
-	BOOL yes;
-	BOOL debug;
-	char *upgrade_type;
+	BOOL yes;				/* auto-accepts yes at prompts */
+	BOOL no_readme;			/* hide readme */
+	BOOL debug;				/* shows debug messages */
+	char *upgrade_type;		/* upgrade type (u2up, u3up, etc) */
+	int mode;				/* both (default) / apply only / unapply only */
 } UpgradeArgs;
 
 typedef struct {
@@ -51,7 +59,7 @@ void do_upgrade(IniCfg *iniCfg, PatchData *data);
 void do_downgrade(IniCfg *iniCfg, PatchData *data);
 void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir);
 void downgrade_patch(IniCfg *iniCfg, File *patch, const char *dir);
-BOOL get_yesno();
+BOOL get_yesno(const char *message, BOOL yes);
 IniCfg * load_upgrade_ini(const char *upgrade_type);
 File * find_ini_file(const char *filename);
 File * find_patch_file(const char *filename);

@@ -46,7 +46,7 @@ package: package_u2 package_u3 package_u5
 
 package_u2: package_clean_u2 ${U2PKG_ZIP}
 
-package_u3: package_clean_u3 ${U3PKG_ZIP}
+package_u3: package_clean_u3 ${U3PKG_ZIP} ${U3PKG_SETUP}
 
 package_u5: package_clean_u5 ${U5PKG_ZIP}
 
@@ -56,7 +56,7 @@ package_clean_u2:
 	${RMDIR} ${U2PKG} ${U2PKG_ZIP}
 
 package_clean_u3:
-	${RMDIR} ${U3PKG} ${U3PKG_ZIP}
+	${RMDIR} ${U3PKG} ${U3PKG_ZIP} ${U3PKG_SETUP}
 
 package_clean_u5:
 	${RMDIR} ${U5PKG} ${U5PKG_ZIP}
@@ -101,6 +101,20 @@ ${U3PKG_ZIP}: ${U3PKG}
 ${U5PKG_ZIP}: ${U5PKG}
 	### creating U5 Upgrade zip
 	pushd ${U5PKG}; ${ZIP} -r ../../${U5PKG_ZIP} .; popd
+
+${U2PKG_SETUP}:
+	### creating U2 Upgrade setup wizard
+	make -C ${SETUP} package_u2
+
+### install build targets ###
+${U3PKG_SETUP}:
+	### creating U3 Upgrade setup wizard
+	make -C ${SETUP} package_u3
+
+### install build targets ###
+${U5PKG_SETUP}:
+	### creating U5 Upgrade setup wizard
+	make -C ${SETUP} package_u5
 
 ### install build targets ###
 
