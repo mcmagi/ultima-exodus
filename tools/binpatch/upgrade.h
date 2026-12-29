@@ -33,6 +33,8 @@
 typedef struct {
 	BOOL yes;				/* auto-accepts yes at prompts */
 	BOOL no_readme;			/* hide readme */
+	BOOL no_pause;			/* no pauses / press enter requests */
+	BOOL no_config;			/* hide config */
 	BOOL debug;				/* shows debug messages */
 	char *upgrade_type;		/* upgrade type (u2up, u3up, etc) */
 	int mode;				/* both (default) / apply only / unapply only */

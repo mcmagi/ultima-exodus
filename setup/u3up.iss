@@ -14,8 +14,8 @@
 #define ReadmeLocation  "..\build\u3pkg\README.txt"
 #define IconLocation    "..\build\resources\upgrade.ico"
 #define UpgradeCmd      "u3up.exe"
-#define ApplyArgs       "-r -m apply"
-#define UnapplyArgs     "-r -m unapply"
+#define ApplyArgs       "-sr -m apply"
+#define UnapplyArgs     "-sy -sr -m unapply"
 #define ConfigCmd       "u3cfg.exe"
 #define GameName        "Ultima 3"
 #define DosGameName     "ULTIMA3"
@@ -24,6 +24,8 @@
 #define SetupFileName   "u3upgrade-" + MyAppVersion + "-setup"
 #define SubdirMatch1    "Ultima 3"
 #define SubdirMatch2    "Ultima3"
+#define DosboxConfFiles "dosboxULTIMA3.conf|dosbox.conf|DOSBOX\dosbox.conf"
+#define OrigBackupSuffix ".upgrade.orig"
 
 ; Storefront Registry Identifiers
 #define GOG_GameID      "1207662613"
@@ -79,7 +81,7 @@ Type: files; Name: "{app}\u3cfgl"
 
 [UninstallRun]
 ; run u3up to remove patch before uninstalling
-Filename: "{app}\{#UpgradeCmd}"; Parameters: "-r -m unapply"; WorkingDir: "{app}"; RunOnceId: "UnapplyPatch"
+Filename: "{app}\{#UpgradeCmd}"; Parameters: "{#UnapplyArgs}"; WorkingDir: "{app}"; RunOnceId: "UnapplyPatch"
 
 [Files]
 Source: {#FilesLocation}; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs

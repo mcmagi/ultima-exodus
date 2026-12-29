@@ -66,7 +66,7 @@ else
     	TARGET_ARCH := ${TARGET_ARCH_WINNT}
 
     	# compilation programs
-    	CC=${WATCOM}/binnt/wcc386 -q -i=$(call dospath,${WATCOM}/h) -i=. -i=$(call dospath,${COMMON}) -bt=nt -5 -dTARGET_ID=2
+    	CC=${WATCOM}/binnt/wcc386 -q -i=$(call dospath,${WATCOM}/h) -i=$(call dospath,${WATCOM}/h/nt) -i=. -i=$(call dospath,${COMMON}) -bt=nt -5 -dTARGET_ID=2
     	LD=${WATCOM}/binnt/wlink system nt
 
     	# also link in dos binary as stub, so the same exe can run dos & winnt

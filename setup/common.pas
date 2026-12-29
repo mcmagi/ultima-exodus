@@ -93,27 +93,17 @@ end;
 
 function MatchesAnyPattern(Text, PipePatterns: string): Boolean;
 var
-  LowerText, Remaining, Token: string;
-  SepPos: Integer;
+  LowerText, Token: string;
+  Tokens: TArrayOfString;
+  I: Integer;
 begin
   Result := False;
   LowerText := Lowercase(Text);
-  Remaining := Lowercase(Trim(PipePatterns));
+  Tokens := StringSplit(Lowercase(PipePatterns), ['|'], stExcludeEmpty);
 
-  while Remaining <> '' do
+  for I := 0 to GetArrayLength(Tokens) - 1 do
   begin
-    SepPos := Pos('|', Remaining);
-    if SepPos > 0 then
-    begin
-      Token := Trim(Copy(Remaining, 1, SepPos - 1));
-      Delete(Remaining, 1, SepPos);
-    end
-    else
-    begin
-      Token := Trim(Remaining);
-      Remaining := '';
-    end;
-
+    Token := Trim(Tokens[I]);
     if (Token <> '') and (Pos(Token, LowerText) > 0) then
     begin
       Result := True;
@@ -367,9 +357,13 @@ begin
   if not FileExists(ConfPath) then
     Exit;
 
-  BackupPath := ConfPath + '.bak';
-  if not CopyFile(ConfPath, BackupPath, False) then
-    Exit;
+  BackupPath := ConfPath + '{#OrigBackupSuffix}';
+  // Only create the backup if one doesn't already exist, preserving the true original on reinstalls
+  if not FileExists(BackupPath) then
+  begin
+    if not FileCopy(ConfPath, BackupPath, False) then
+      Exit;
+  end;
 
   if not LoadStringsFromFile(ConfPath, Lines) then
     Exit;
@@ -439,30 +433,76 @@ begin
   Result := SaveStringsToFile(ConfPath, Lines, False);
 end;
 
-function ModifyDosboxConfigs: Boolean;
-var
-  GameRoot: string;
+function GetGameRootFromApp: string;
 begin
   if '{#SubfolderName}' = '.' then
-    GameRoot := ExpandConstant('{app}')
+  Result := ExpandConstant('{app}')
   else
-    GameRoot := ExtractFileDir(ExpandConstant('{app}'));
+  Result := ExtractFileDir(ExpandConstant('{app}'));
+end;
 
+function ModifyDosboxConfigs: Boolean;
+var
+  GameRoot, RelConf: string;
+  ConfList: TArrayOfString;
+  I: Integer;
+begin
+  GameRoot := GetGameRootFromApp;
   Result := False;
+  ConfList := StringSplit('{#DosboxConfFiles}', ['|'], stExcludeEmpty);
 
-  // for GOG and steam
-  if PatchSingleConfFile(AddBackslash(GameRoot) + 'dosbox{#DosGameName}.conf') then
+  for I := 0 to GetArrayLength(ConfList) - 1 do
+  begin
+    RelConf := Trim(ConfList[I]);
+    if (RelConf <> '') and PatchSingleConfFile(AddBackslash(GameRoot) + RelConf) then
     Result := True;
-  if PatchSingleConfFile(AddBackslash(GameRoot) + 'dosbox{#DosGameName}_single.conf') then
-    Result := True;
+  end;
+end;
 
-  // for EA
-  if PatchSingleConfFile(AddBackslash(GameRoot) + 'DOSBOX\dosbox.conf') then
-    Result := True;
+procedure RestoreOriginalDosboxConfigs;
+var
+  GameRoot, RelConf, ConfPath, OrigPath: string;
+  ConfList: TArrayOfString;
+  I: Integer;
+  HasAnyBackup: Boolean;
+begin
+  GameRoot := GetGameRootFromApp;
+  ConfList := StringSplit('{#DosboxConfFiles}', ['|'], stExcludeEmpty);
+  HasAnyBackup := False;
 
-  // general purpose
-  if PatchSingleConfFile(AddBackslash(GameRoot) + 'dosbox.conf') then
-    Result := True;
+  // First pass: check if any .upgrade.orig backups exist
+  for I := 0 to GetArrayLength(ConfList) - 1 do
+  begin
+    RelConf := Trim(ConfList[I]);
+    if (RelConf <> '') and FileExists(AddBackslash(GameRoot) + RelConf + '{#OrigBackupSuffix}') then
+    begin
+      HasAnyBackup := True;
+      Break;
+    end;
+  end;
+
+  if not HasAnyBackup then
+  Exit;
+
+  if MsgBox('Would you like to restore the original DOSBox configuration file(s) backed up before installing {#MyAppName}?',
+      mbConfirmation, MB_YESNO) = IDNO then
+  Exit;
+
+  // Second pass: restore each .upgrade.orig over the active .conf and delete the backup
+  for I := 0 to GetArrayLength(ConfList) - 1 do
+  begin
+    RelConf := Trim(ConfList[I]);
+    if RelConf <> '' then
+    begin
+      ConfPath := AddBackslash(GameRoot) + RelConf;
+      OrigPath := ConfPath + '{#OrigBackupSuffix}';
+      if FileExists(OrigPath) then
+      begin
+        if FileCopy(OrigPath, ConfPath, False) then
+        DeleteFile(OrigPath);
+      end;
+    end;
+  end;
 end;
 
 function RunBinaryPatcher: Boolean;
@@ -758,6 +798,7 @@ begin
           mbError, MB_OK
       );
       Result := False;
+      Exit;
     end;
 
     // check if upgrade was already installed
@@ -805,7 +846,7 @@ begin
       WizardForm.FinishedHeadingLabel.Caption := '{#MyAppName} Installation Complete';
       WizardForm.FinishedLabel.Caption :=
         'All upgrade files were installed, game binaries were patched successfully, and your DOSBox configuration has been updated.' + #13#10#13#10 +
-        'You may change upgrade options by running "Configure {#MyAppName}" in Windows or "{#ConfigCmd}" from game folder.' + #13#10#13#10 +
+        'You may change upgrade options by running "Configure {#MyAppName}" in Windows or "{#ConfigCmd}" from the game folder.' + #13#10#13#10 +
         'Click Finish to exit Setup.';
     end
     else
@@ -822,5 +863,19 @@ begin
           'Click Finish to exit Setup.';
       WizardForm.FinishedLabel.Caption := SummaryText;
     end;
+  end;
+end;
+
+procedure ShowUnapplyMessage;
+begin
+  MsgBox('A popup window will appear and unpatch the game binaries now. Click OK to continue.', mbInformation, MB_OK);
+end;
+
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep = usUninstall then
+  begin
+    RestoreOriginalDosboxConfigs;
+    ShowUnapplyMessage;
   end;
 end;

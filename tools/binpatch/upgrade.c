@@ -23,6 +23,7 @@
 #include "../common/stringutil.h"
 #include "../common/debug.h"
 
+static BOOL no_pause;
 
 /*
  * 
@@ -38,6 +39,8 @@ int main(int argc, const char ** argv)
 
 	UpgradeArgs args = parse_args(argc, argv);
 	DEBUG = args.debug;
+	/* save in global so we avoid passing it everywhere */
+	no_pause = args.no_pause;
 
 	/* load ini file */
 	iniCfg = load_upgrade_ini(args.upgrade_type);
@@ -84,24 +87,25 @@ int main(int argc, const char ** argv)
 	{
 		printf("Upgrade aborted! -- Game version could not be identified.\n");
 		printf("Please contact The Exodus Project for support.\n");
-		press_enter();
+		if (! args.no_pause)
+			press_enter();
 		exit(FAILURE);
 	}
 	else if (unapply && args.mode == MODE_APPLY_ONLY)
 	{
 		/* don't unapply if in apply-only mode */
 		printf("Latest patch is already applied.\n");
-		if (! args.yes)
+		if (! args.no_pause)
 			press_enter();
 	}
 	else if (unapply)
 	{
 		/* prompt to unapply latest patch */
-		printf("Latest patch is already applied.\n");
+		printf("Latest patch is applied.\n");
 		if (get_yesno("Unapply?", args.yes))
 		{
 			do_downgrade(iniCfg, data);
-			if (! args.yes)
+			if (! args.no_pause)
 				press_enter();
 		}
 	}
@@ -109,7 +113,7 @@ int main(int argc, const char ** argv)
 	{
 		/* don't apply if in unapply-only mode */
 		printf("Upgrade patch has not been applied.\n");
-		if (! args.yes)
+		if (! args.no_pause)
 			press_enter();
 	}
 	else
@@ -119,11 +123,10 @@ int main(int argc, const char ** argv)
 		if (get_yesno("Continue?", args.yes))
 		{
 			do_upgrade(iniCfg, data);
-			if (! args.yes)
-			{
+			if (! args.no_pause)
 				press_enter();
+			if (! args.no_config)
 				invoke_config(iniCfg);
-			}
 		}
 	}
 
@@ -430,7 +433,8 @@ void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 	{
 		printf("Cannot apply patch! Missing or unexpected version of binaries found.\n");
 		printf("You will need to reinstall the game before re-applying the patch.\n");
-		press_enter();
+		if (! no_pause)
+			press_enter();
 		exit(EXIT_UNEXPECTED_VERSION);
 	}
 }
@@ -537,7 +541,7 @@ void print_readme(const char *filename)
 			line = read_line_from_file(file);
 
 			/* pause on page break */
-			if (strcmp(line, README_PAGE_BREAK) == MATCH)
+			if (! no_pause && strcmp(line, README_PAGE_BREAK) == MATCH)
 				press_enter();
 
 			printf("%s\n", line);
@@ -571,9 +575,11 @@ UpgradeArgs parse_args(int argc, const char **argv)
 	int i;					/* loop counter */
 
 	/* initialize struct */
-	args.yes = FALSE;
 	args.debug = FALSE;
+	args.yes = FALSE;
 	args.no_readme = FALSE;
+	args.no_pause = FALSE;
+	args.no_config = FALSE;
 
 	/* This is a bit hacky, but we determine the upgrade type from the first four
 	 * characters of the upgrade tool called.  So if we're invoked as './u2upw' then we
@@ -589,10 +595,21 @@ UpgradeArgs parse_args(int argc, const char **argv)
 			print_help_message(fp->name);
 		if (strcmp(argv[i], "-v") == MATCH)
 			args.debug = TRUE;
-		if (strcmp(argv[i], "-y") == MATCH)
+		if (strcmp(argv[i], "-s") == MATCH)
+		{
 			args.yes = TRUE;
-		if (strcmp(argv[i], "-r") == MATCH)
 			args.no_readme = TRUE;
+			args.no_pause = TRUE;
+			args.no_config = TRUE;
+		}
+		if (strcmp(argv[i], "-sy") == MATCH)
+			args.yes = TRUE;
+		if (strcmp(argv[i], "-sr") == MATCH)
+			args.no_readme = TRUE;
+		if (strcmp(argv[i], "-sp") == MATCH)
+			args.no_pause = TRUE;
+		if (strcmp(argv[i], "-sc") == MATCH)
+			args.no_config = TRUE;
 		if (strcmp(argv[i], "-m") == MATCH)
 		{
 			/* get next argument and make sure we're not out of bounds */
@@ -622,11 +639,14 @@ UpgradeArgs parse_args(int argc, const char **argv)
 
 void print_help_message(const char *name)
 {
-	fprintf(stderr, "%s [-v] [-y] [-r] [-m <mode>]\n", name);
+	fprintf(stderr, "%s [-v] [-s] [-sy] [-sr] [-sp] [-sc] [-m <mode>]\n", name);
 	fprintf(stderr, "Determines an upgrade plan and applies patches to the current directory.\n");
 	fprintf(stderr, "\t-v\tVerbose (debug)\n");
-	fprintf(stderr, "\t-y\tAutomatically say 'yes' (scripted install)\n");
-	fprintf(stderr, "\t-r\tHide readme\n");
+	fprintf(stderr, "\t-s\tEnable all scripted install flags\n");
+	fprintf(stderr, "\t-sy\tAutomatically say 'yes' (scripted install)\n");
+	fprintf(stderr, "\t-sr\tHide readme (scripted install)\n");
+	fprintf(stderr, "\t-sp\tBypass pauses / enter presses (scripted install)\n");
+	fprintf(stderr, "\t-sc\tBypass configuration (scripted install)\n");
 	fprintf(stderr, "\t-m\tMode, one of:\n");
 	fprintf(stderr, "\t\t\tboth - apply or unapply patch\n");
 	fprintf(stderr, "\t\t\tapply - restrict actions to apply only\n");
