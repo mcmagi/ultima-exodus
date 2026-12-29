@@ -7,8 +7,10 @@
 
 /* Directories */
 #define GOG_CLOUD_SAVES_DIR 		"cloud_saves"
+#define GOG_INFO_PREFIX				"goggame-"
+#define GOG_INFO_SUFFIX				".info"
+#define EA_DOSBOX_PAR				"dosbox/dosbox.par"
 #define STEAM_DIR					"steamapps"
-#define EA_DIR						"EA Games"
 #define CURRENT_DIR					"."
 
 /* cloud provider strings */

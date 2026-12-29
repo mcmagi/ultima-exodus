@@ -84,7 +84,9 @@ BOOL has_suffix(const char *filename, const char *suffix)
 	suffix_idx = strlen(filename_upper) - strlen(suffix);
 
 	/* compare file extension */
-	return strcmp(&filename_upper[suffix_idx], suffix_upper) == MATCH;
+	return suffix_idx >= 0
+		? strcmp(&filename_upper[suffix_idx], suffix_upper) == MATCH
+		: FALSE;
 }
 
 void str_to_upper(char *dest, const char *src)

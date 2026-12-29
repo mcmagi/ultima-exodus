@@ -340,7 +340,7 @@ void make_directory(const char *path)
 
 const char * get_cwd()
 {
-	char cwd[BUFSIZ];		/* stores cwd, owned */
+	static char cwd[BUFSIZ];		/* stores cwd, owned */
 
 	if (getcwd(cwd, sizeof(cwd)) == NULL)
 		filename_error(".", "cannot get cwd");

@@ -6,6 +6,7 @@
 #include "gendefs.h"		/* general use defs */
 #include "File.h"			/* file handling */
 #include "debug.h"
+#include "DirList.h"
 
 
 /*
@@ -18,6 +19,67 @@ BOOL has_cloud_saves()
 	return cloudType == CLOUD_TYPE_GOG || cloudType == CLOUD_TYPE_STEAM;
 }
 
+static BOOL is_steam_install()
+{
+	const char *cwd;								/* current working dir (reference) */
+
+	/* check if we are under steamapps dir */
+	cwd = get_cwd();
+	if (DEBUG)
+		printf("steam install check: cwd: %s\n", cwd);
+
+	return strstr(cwd, STEAM_DIR) != NULL;
+}
+
+static BOOL is_gog_install()
+{
+	static BOOL result = FALSE;					/* remember result so we don't keep rechecking */
+	File *f;									/* cloud save dir reference (owned, freed) */
+	DirList *dirList;
+	int i;
+
+	/* check if goggame-*.info file exists */
+	f = stat_file(CURRENT_DIR);
+	dirList = list_dir(f, GOG_INFO_SUFFIX);
+
+	for (i = 0; i < dirList->size; i++)
+	{
+		if (DEBUG)
+			printf("gog install check: info file: %s\n", dirList->entries[i]->basename);
+
+		if (strstr(dirList->entries[i]->basename, GOG_INFO_PREFIX) != NULL)
+		{
+			result = TRUE;
+			break;
+		}
+	}
+
+	free_dirlist(dirList);
+	close_file(f);
+
+	return result;
+}
+
+static BOOL is_ea_install()
+{
+	static BOOL result = FALSE;					/* remember result so we don't keep rechecking */
+	File *f;									/* cloud save dir reference (owned, freed) */
+
+	/* check if EA-specific dosbox.par exists */
+	f = stat_file(EA_DOSBOX_PAR);
+	if (f->exists)
+		result = TRUE;
+	if (DEBUG)
+	{
+		printf("EA install check: %s, exists: %s\n",
+			EA_DOSBOX_PAR,
+			f->exists ? "yes" : "no");
+	}
+	close_file(f);
+
+	return result;
+}
+
 CloudType get_cloud_provider()
 {
 #ifdef __DOS__
@@ -26,35 +88,16 @@ CloudType get_cloud_provider()
 #else
 	static BOOL checked = FALSE;					/* remember result so we don't keep rechecking */
 	static CloudType cloudType = CLOUD_TYPE_NONE;	/* cloud type result */
-	File *f;										/* cloud save dir reference (owned, freed) */
-	const char *cwd;								/* current working dir (reference) */
 
 	if (! checked)
 	{
-		cwd = get_cwd();
-
-		if (DEBUG)
-			printf("steam/ea cloud saves check: cwd: %s\n", cwd);
-
-		if (strstr(cwd, STEAM_DIR) != NULL)
+		if (is_steam_install())
 			cloudType = CLOUD_TYPE_STEAM;
-		else if (strstr(cwd, EA_DIR) != NULL)
+		else if (is_ea_install())
 			cloudType = CLOUD_TYPE_EA;
-		else
-		{
-			/* check if cloud saves dir exists */
-			f = stat_file(GOG_CLOUD_SAVES_DIR);
-			if (f->exists && f->dir)
-				cloudType = CLOUD_TYPE_GOG;
-			if (DEBUG)
-			{
-				printf("gog cloud saves check: %s, exists: %s, dir: %s\n",
-					GOG_CLOUD_SAVES_DIR,
-					f->exists ? "yes" : "no",
-					f->dir ? "yes" : "no");
-			}
-			close_file(f);
-		}
+		else if (is_gog_install())
+			cloudType = CLOUD_TYPE_GOG;
+
 		checked = TRUE;
 	}
 
@@ -75,7 +118,7 @@ const char * get_cloud_provider_str()
 File * find_cloud_file(const char *filename)
 {
 	const char *searchdirs[] = {GOG_CLOUD_SAVES_DIR, CURRENT_DIR};
-	File *f;				/* file (owned, moved) */
+	File *f = NULL;				/* file (owned, moved) */
 
 	if (get_cloud_provider() == CLOUD_TYPE_GOG)
 	{
@@ -83,10 +126,10 @@ File * find_cloud_file(const char *filename)
 		 * then fallback to current dir */
 		f = find_file(filename, searchdirs, 2);
 	}
-	else
-	{
+
+	/* if no file was found, stat local file */
+	if (f == NULL)
 		f = stat_file(filename);
-	}
 
 	if (DEBUG)
 		printf("find_cloud_file: %s\n", f->filename);
