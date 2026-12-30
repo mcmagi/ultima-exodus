@@ -126,16 +126,16 @@ STR_HEALER              db 0x0a,"Doctor Kildare's",0x0a,"Operations:",0x0a," 1-C
 STR_WEAPON_SHOP         db 0x0a,"Willie's World",0x0a,"of Weaponry!!",0x0a,0x0a,"List? ",0
 STR_ARMOUR_SHOP         db 0x0a,"Dave's Armoury",0x0a,"            ",0x0a,0x0a,"List? ",0
 STR_ORACLE              db 0x0a,"    Seer of the Soul",0x0a,0
-STR_ORACLE_1            db "My knowledge",0x0a,"spans time,",0x0a,"space and",0x0a,"Eldritch Magic!",0x0a,0
-STR_ORACLE_2            db "The mighty one",0x0a,"holds Sosaria in",0x0a,"his grasp! He",0x0a,"has power!",0x0a,0
-STR_ORACLE_3            db "This power is in",0x0a,"the form of the",0x0a,"evil one,EXODUS!",0x0a,0
-STR_ORACLE_4            db "Go to the place",0x0a,"of fire and get",0x0a,"the Mark of",0x0a,"Force",0x0a,0
-STR_ORACLE_5            db "Only one dungeon",0x0a,"has the rod of",0x0a,"Force in its",0x0a,"hall!",0x0a,0
-STR_ORACLE_6            db "It is said that",0x0a,"Maxman can leave",0x0a,"his body!!",0x0a,0
-STR_ORACLE_7            db "The cards still",0x0a,"will deprogram",0x0a,"the might EXODUS",0x0a,",in shrines!",0x0a,0
-STR_ORACLE_8            db "Cordon Bleu",0x0a,"will appear when",0x0a,"the moons rise",0x0a,"new!!",0x0a,0
-STR_ORACLE_9            db "Look for it in",0x0a,"southern forests",0x0a,"at mountainouse",0x0a,"places!!!",0x0a,0
-STR_ORACLE_10           db "In EXODUS's",0x0a,"Castle, the rule",0x0a,"is do the",0x0a,"opposite!!!",0x0a,0
+STR_ORACLE_0            db "My knowledge",0x0a,"spans time,",0x0a,"space and",0x0a,"Eldritch Magic!",0x0a,0
+STR_ORACLE_1            db "The mighty one",0x0a,"holds Sosaria in",0x0a,"his grasp! He",0x0a,"has power!",0x0a,0
+STR_ORACLE_2            db "This power is in",0x0a,"the form of the",0x0a,"evil one,EXODUS!",0x0a,0
+STR_ORACLE_3            db "Go to the place",0x0a,"of fire and get",0x0a,"the Mark of",0x0a,"Force",0x0a,0
+STR_ORACLE_4            db "Only one dungeon",0x0a,"has the rod of",0x0a,"Force in its",0x0a,"hall!",0x0a,0
+STR_ORACLE_5            db "It is said that",0x0a,"Maxman can leave",0x0a,"his body!!",0x0a,0
+STR_ORACLE_6            db "The cards still",0x0a,"will deprogram",0x0a,"the might EXODUS",0x0a,",in shrines!",0x0a,0
+STR_ORACLE_7            db "Cordon Bleu",0x0a,"will appear when",0x0a,"the moons rise",0x0a,"new!!",0x0a,0
+STR_ORACLE_8            db "Look for it in",0x0a,"southern forests",0x0a,"at mountainouse",0x0a,"places!!!",0x0a,0
+STR_ORACLE_9            db "In EXODUS's",0x0a,"Castle, the rule",0x0a,"is do the",0x0a,"opposite!!!",0x0a,0
 STR_STABLES             db 0x0a,0x0a,"Big Al's Horses:",0x0a,0x0a,0
 STR_COMPLETION_1        db 0x0a,"Congratulations!",0x0a,"   Thou hast",0x0a,"   compleated",0x0a,"A World Divided ",0x0a,"       in",0x0a,0
 STR_COMPLETION_2        db "was vanquished again",0
@@ -157,16 +157,16 @@ STRING_TABLE            dw  0x96a7,STR_PUB
                         dw  0x9c25,STR_WEAPON_SHOP
                         dw  0x9e3b,STR_ARMOUR_SHOP
                         dw  0x9edf,STR_ORACLE
-                        dw  0x9f22,STR_ORACLE_1
-                        dw  0x9f5e,STR_ORACLE_2
-                        dw  0x9f9c,STR_ORACLE_3
-                        dw  0x9fda,STR_ORACLE_4
-                        dw  0xa019,STR_ORACLE_5
-                        dw  0xa052,STR_ORACLE_6
-                        dw  0xa089,STR_ORACLE_7
-                        dw  0xa0cd,STR_ORACLE_8
-                        dw  0xa105,STR_ORACLE_9
-                        dw  0xa144,STR_ORACLE_10
+                        dw  0x9f22,STR_ORACLE_0
+                        dw  0x9f5e,STR_ORACLE_1
+                        dw  0x9f9c,STR_ORACLE_2
+                        dw  0x9fda,STR_ORACLE_3
+                        dw  0xa019,STR_ORACLE_4
+                        dw  0xa052,STR_ORACLE_5
+                        dw  0xa089,STR_ORACLE_6
+                        dw  0xa0cd,STR_ORACLE_7
+                        dw  0xa105,STR_ORACLE_8
+                        dw  0xa144,STR_ORACLE_9
                         dw  0xa1c4,STR_STABLES
                         dw  0xa252,STR_COMPLETION_1
                         dw  0xa2fd,STR_COMPLETION_2
