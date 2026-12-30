@@ -125,7 +125,7 @@ STR_HALL_OF_ANUBIS      db "Moons hide the",0x0a,"Great Hall of",0x0a,"Anubis en
 STR_GROCER              db "Rameses Grub",0x0a,"House Food!",0x0a,0x0a,"Rations:",0x0a,"1 g.p. each.",0x0a,"How many would",0x0a,"you like? ",0
 STR_HEALER              db 0x0a,"Temple of RA",0x0a,"Holy Healings:",0x0a," 1-Curing,",0x0a," 2-Healing,",0x0a," 3-Resurrection,",0x0a," 4-Recallings.",0x0a,"Your needs: ",0
 STR_WEAPON_SHOP         db 0x0a,"Nile Weaponry",0x0a,"House!!",0x0a,0x0a,"List? ",0
-STR_ARMOUR_SHOP         db 0x0a,"Seti's Armours",0x0a",for Sale!!!",0x0a,0x0a,"List? ",0
+STR_ARMOUR_SHOP         db 0x0a,"Seti's Armours",0x0a,"for Sale!!!",0x0a,0x0a,"List? ",0
 STR_ORACLE              db 0x0a,"Isis: Goddess",0x0a,"of Aid!!",0x0a,0
 STR_ORACLE_0            db "I am Isis and",0x0a,"I can tell you",0x0a,"what is and",0x0a,"what will be.",0x0a,0
 STR_ORACLE_1            db "You'll need to",0x0a,"pay attention so",0x0a,"you'll know what",0x0a,"to see.",0x0a,0

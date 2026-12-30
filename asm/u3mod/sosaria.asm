@@ -13,7 +13,7 @@ include 'modjmp.asm'
 
 MOD_DIR                 equ "UPGRADE\SOSARIA\"
 
-MOD_NAME                db "U3 Sosaria Mod: Lands of Lord British",0
+MOD_NAME                db "U3 Sosaria: The Lands of Lord British",0
 MOD_DEFAULT             db  0x00
 
 ; save files

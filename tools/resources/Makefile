@@ -7,10 +7,10 @@ ${RES}:
 	${MKDIR} ${RES}
 
 # transform svgs into icons
-${RES}/config.ico: config.svg
+${RES}/config.ico: config.svg | ${RES}
 	$(call magick, ${RES}/config.ico, config.svg)
 
-${RES}/upgrade.ico: upgrade.svg
+${RES}/upgrade.ico: upgrade.svg | ${RES}
 	$(call magick, ${RES}/upgrade.ico, upgrade.svg)
 
 # resource files: includes icons for linkage
