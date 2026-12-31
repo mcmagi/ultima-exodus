@@ -46,6 +46,9 @@ const char * ini_get_value(const IniCfg *cfg, const char *sectionName, const cha
 	const IniCfgSection *section;
 	IniCfgEntry *entry = NULL;
 
+	if (cfg == NULL || key == NULL)
+		return NULL;
+
 	/* lookup section */
 	section = ini_get_section(cfg, sectionName);
 	if (section == NULL) return NULL;
@@ -154,13 +157,15 @@ IniCfg * ini_load(File *f)
 			else if (line[i] == '=')
 			{
 				/* end of key found, look ahead for rest of value */
-				for (j = i+1; j < linelen; j++)
+				/*for (j = i+1; j < linelen; j++)
 				{
 					if (line[j] == '#' || line[j] == ';')
 					{
 						break;
 					}
-				}
+				}*/
+				/* we've decided NOT to comment-terminate ini values */
+				j = linelen;
 
 				/* create entry */
 				entry = (IniCfgEntry *) malloc(sizeof(IniCfgEntry));

@@ -50,7 +50,7 @@ MainMenuOption * create_main_menu_option(int option, const char *name, const cha
 	return o;
 }
 
-MenuOption * create_menu_option(const OptionValue value, const char *name)
+MenuOption * create_menu_option(const OptionValue value, const char *name, const char *description)
 {
 	MenuOption *o;					/* option (owned, returned) */
 
@@ -61,6 +61,10 @@ MenuOption * create_menu_option(const OptionValue value, const char *name)
 		o->value.data.num = value.data.num;
 	else
 		o->value.data.str = strclone(value.data.str);
+	if (description != NULL)
+		o->description = strclone(description);
+	else
+		o->description = NULL;
 	return o;
 }
 
@@ -126,11 +130,12 @@ int main_menu(const List *list, const char *menuName)
 
 const OptionValue option_menu(const List *list, const OptionValue selected, const char *menuName, const char *subMenuName)
 {
-	int i;							/* loop counter */
+	int i, j;						/* loop counters */
 	int option;						/* inputted option */
 	BOOL option_valid;				/* option validation result */
 	const MenuOption *o;			/* option entry (reference) */
 	BOOL isSelected;				/* option selected */
+	StrList *strlist;				/* split description (owned, freed) */
 
 	do
 	{
@@ -150,6 +155,14 @@ const OptionValue option_menu(const List *list, const OptionValue selected, cons
 			printf("%s %d - %s\n",
 				isSelected ? SELECTED_CHAR : UNSELECTED_CHAR,
 				i+1, o->name);
+
+			if (o->description != NULL)
+			{
+				strlist = split(o->description, '/', TRUE);
+				for (j = 0; j < strlist->size; j++)
+					printf("      * %s\n", strlist->entries[j]);
+				free_strlist(strlist);
+			}
 		}
 		printf("\n  %c - %s\n", MAIN_MENU_OPT, MENU_MAIN_MENU_STR);
 		printf("\n  %s ", MENU_OPTION_STR);
@@ -217,6 +230,7 @@ void free_menu_options(List *list)
 		free(o->name);
 		if (! o->value.numeric)
 			free(o->value.data.str);
+		free(o->description);
 	}
 
 	list_free(list);

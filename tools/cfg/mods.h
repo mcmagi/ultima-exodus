@@ -22,12 +22,20 @@
 List * get_mod_options(const IniCfg *iniCfg);
 
 /**
- * Returns the mod name/description for the specified mod key.
+ * Returns the mod name for the specified mod key.
  * @param iniCfg Ini config
  * @param modKey Mod key
- * @return Mod name/description
+ * @return Mod name (reference)
  */
 const char * get_mod_name(const IniCfg *iniCfg, const char *modKey);
+
+/**
+ * Returns the mod name for the specified mod key.
+ * @param iniCfg Ini config
+ * @param modKey Mod key
+ * @return Mod description or NULL (reference)
+ */
+const char * get_mod_description(const IniCfg *iniCfg, const char *modKey);
 
 /**
  * Returns the default mod name.

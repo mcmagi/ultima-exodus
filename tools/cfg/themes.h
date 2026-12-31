@@ -8,8 +8,8 @@
 #ifndef _THEMES_H
 #define _THEMES_H
 
-#include "IniCfg.h"             /* IniCfg */
-#include "List.h"				/* List */
+#include "../common/IniCfg.h"             /* IniCfg */
+#include "../common/List.h"				/* List */
 
 
 /* function prototypes */
@@ -34,9 +34,17 @@ const char * get_theme_prefix(int video);
  * Gets the theme name from the ini for the given file.
  * @param iniCfg Ini config
  * @param filename Theme directory filename
- * @return Theme name (reference)
+ * @return Theme name or NULL (reference)
  */
 const char * get_theme_name(const IniCfg *iniCfg, const char *filename);
+
+/**
+ * Gets the theme description from the ini for the given file.
+ * @param iniCfg Ini config
+ * @param filename Theme directory filename
+ * @return Theme description (reference)
+ */
+const char * get_theme_description(const IniCfg *iniCfg, const char *filename);
 
 /**
  * Returns a file list matching the specified prefix.

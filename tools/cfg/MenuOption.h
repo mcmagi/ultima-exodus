@@ -23,6 +23,7 @@ typedef struct {
 typedef struct {
 	OptionValue value;
 	char *name;
+	char *description;
 } MenuOption;
 
 typedef struct {
@@ -56,9 +57,10 @@ MainMenuOption * create_main_menu_option(int option, const char *name, const cha
  * Creates and returns a new MenuOption with the specified name/value.
  * @param value Option value
  * @param name Option name
+ * @param description Option details / description (null for none)
  * @return New MenuOption (moved)
  */
-MenuOption * create_menu_option(const OptionValue value, const char *name);
+MenuOption * create_menu_option(const OptionValue value, const char *name, const char *description);
 
 /**
  * Prints a main menu for the specified list.

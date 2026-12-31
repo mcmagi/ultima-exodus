@@ -8,10 +8,11 @@
 #ifndef _VIDEO_H
 #define _VIDEO_H
 
-#include "IniCfg.h"             /* IniCfg */
-#include "List.h"				/* List */
+#include "../common/IniCfg.h"             /* IniCfg */
+#include "../common/List.h"				/* List */
 
 /* video mode status values */
+#define VIDEO_INVALID_OPTION    (-1)
 #define VIDEO_CGA               0
 #define VIDEO_CGA_COMP          1
 #define VIDEO_EGA               2

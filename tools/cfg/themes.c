@@ -9,17 +9,20 @@
 #include <string.h>				/* strncasecmp, strlen */
 
 #include "themes.h"
-#include "gendefs.h"
-#include "video.h"				/* video mode values */
 #include "MenuOption.h"         /* Option */
-#include "IniCfg.h"             /* IniCfg */
-#include "DirList.h"			/* directory handling */
-#include "File.h"			    /* file handling */
-#include "List.h"               /* List */
-#include "stringutil.h"			/* strclone */
-#include "filepath.h"			/* FileParts */
+#include "video.h"				/* video mode values */
 
-#define INI_SECTION_THEMES	"themes"
+#include "../common/gendefs.h"
+#include "../common/IniCfg.h"           /* IniCfg */
+#include "../common/DirList.h"			/* directory handling */
+#include "../common/File.h"			    /* file handling */
+#include "../common/List.h"             /* List */
+#include "../common/stringutil.h"		/* strclone, strconcat */
+#include "../common/filepath.h"			/* FileParts */
+
+#define INI_SECTION_THEMES			"themes"
+#define INI_KEY_SUFFIX_DESC			".description"
+#define INI_KEY_DESC_SZ				30
 
 List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 {
@@ -37,7 +40,7 @@ List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 	optionList = list_create();
 
 	/* create default option entry */
-	o = create_menu_option(as_str_option(""), get_theme_name(iniCfg, themePrefix));
+	o = create_menu_option(as_str_option(""), get_theme_name(iniCfg, themePrefix), get_theme_description(iniCfg, themePrefix));
 	list_add(optionList, o);
 
 	for (i = 0; i < fileList->size; i++)
@@ -48,7 +51,7 @@ List * get_theme_options(const IniCfg *iniCfg, const char *dataPath, int video)
 		if (fileparts->ext != NULL)
 		{
 			/* create option entry */
-			o = create_menu_option(as_str_option(fileparts->ext), get_theme_name(iniCfg, themeFilename));
+			o = create_menu_option(as_str_option(fileparts->ext), get_theme_name(iniCfg, themeFilename), get_theme_description(iniCfg, themeFilename));
 			list_add(optionList, o);
 		}
 
@@ -71,12 +74,21 @@ const char * get_theme_name(const IniCfg *iniCfg, const char *filename)
 {
 	const char *name = NULL;			/* theme name (reference) */
 
-	if (iniCfg != NULL)
-		name = ini_get_value(iniCfg, INI_SECTION_THEMES, filename);
+	name = ini_get_value(iniCfg, INI_SECTION_THEMES, filename);
 
 	return name != NULL ? name : filename;
 }
 
+const char * get_theme_description(const IniCfg *iniCfg, const char *filename)
+{
+	const char *desc = NULL;			/* theme description (reference) */
+	char descKey[INI_KEY_DESC_SZ];		/* theme description ini key */
+
+	strcpy(descKey, filename);
+	strcat(descKey, INI_KEY_SUFFIX_DESC);
+
+	return ini_get_value(iniCfg, INI_SECTION_THEMES, descKey);
+}
 
 List * filter_dirlist(const char *dirname, const char *prefix)
 {

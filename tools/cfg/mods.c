@@ -26,11 +26,14 @@
 #define INI_KEY_SAVE_FILES			"save_files"
 #define MOD_SUFFIX					".mod"
 #define MOD_BASENAME_SZ				13
+#define INI_KEY_DESC_SZ				30
+#define INI_KEY_SUFFIX_DESC			".description"
 
 List * get_mod_options(const IniCfg *iniCfg)
 {
 	StrList *modList;						/* list of mods (owned & free) */
 	const char *modKey;						/* mod key (reference) */
+	const char *name;						/* mod name (reference) */
 	const char *description;				/* mod description (reference) */
 	List *optionList;						/* option list (owned & returned) */
 	MenuOption *o = NULL;					/* option (owned & returned) */
@@ -44,12 +47,13 @@ List * get_mod_options(const IniCfg *iniCfg)
 	{
 		/* get mod basename & lookup in ini */
 		modKey = modList->entries[i];
-		description = get_mod_name(iniCfg, modKey);
+		name = get_mod_name(iniCfg, modKey);
+		description = get_mod_description(iniCfg, modKey);
 
-		if (description != NULL)
+		if (name != NULL)
 		{
 			/* create option entry */
-			o = create_menu_option(as_str_option(modKey), description);
+			o = create_menu_option(as_str_option(modKey), name, description);
 			list_add(optionList, o);
 		}
 	}
@@ -68,6 +72,18 @@ const char * get_mod_name(const IniCfg *iniCfg, const char *modKey)
 
 	/* lookup basename -> description in ini */
 	return ini_get_value(iniCfg, INI_SECTION_MODS, modBasename);
+}
+
+const char * get_mod_description(const IniCfg *iniCfg, const char *modKey)
+{
+	char descKey[INI_KEY_DESC_SZ];		/* mod description ini key */
+
+	strcpy(descKey, modKey);
+	strcat(descKey, MOD_SUFFIX);
+	strcat(descKey, INI_KEY_SUFFIX_DESC);
+
+	/* lookup basename -> description in ini */
+	return ini_get_value(iniCfg, INI_SECTION_MODS, descKey);
 }
 
 const char * get_default_mod(const IniCfg *iniCfg)

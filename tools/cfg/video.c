@@ -9,11 +9,12 @@
 #include <string.h>				/* strcmp */
 
 #include "video.h"
-#include "gendefs.h"			/* MATCH */
 #include "MenuOption.h"         /* MenuOption */
-#include "IniCfg.h"             /* IniCfg */
-#include "List.h"               /* List */
-#include "stringutil.h"         /* StrList */
+
+#include "../common/gendefs.h"			/* MATCH */
+#include "../common/IniCfg.h"           /* IniCfg */
+#include "../common/List.h"             /* List */
+#include "../common/stringutil.h"       /* StrList */
 
 #define INI_SECTION_VIDEO	"video"
 #define INI_KEY_DRVLIST 	"list"
@@ -33,8 +34,8 @@ List * get_video_options(const IniCfg *iniCfg)
 	for (i = 0; i < drvList->size; i++)
 	{
 		video = get_video_mode(drvList->entries[i]);
-		if (video != -1)
-			list_add(list, create_menu_option(as_int_option(video), get_video_str(video)));
+		if (video != VIDEO_INVALID_OPTION)
+			list_add(list, create_menu_option(as_int_option(video), get_video_str(video), NULL));
 	}
 
 	free_strlist(drvList);
@@ -45,13 +46,13 @@ int get_video_mode(const char *videoKey)
 {
 	if (strcmp(videoKey, VIDEO_CGA_KEY) == MATCH)
 		return VIDEO_CGA;
-	else if (strcmp(videoKey, VIDEO_CGA_COMP_KEY) == MATCH)
+	if (strcmp(videoKey, VIDEO_CGA_COMP_KEY) == MATCH)
 		return VIDEO_CGA_COMP;
-	else if (strcmp(videoKey, VIDEO_EGA_KEY) == MATCH)
+	if (strcmp(videoKey, VIDEO_EGA_KEY) == MATCH)
 		return VIDEO_EGA;
-	else if (strcmp(videoKey, VIDEO_VGA_KEY) == MATCH)
+	if (strcmp(videoKey, VIDEO_VGA_KEY) == MATCH)
 		return VIDEO_VGA;
-	return -1;
+	return VIDEO_INVALID_OPTION;
 }
 
 const char * get_video_str(int video)
