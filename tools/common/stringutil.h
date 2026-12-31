@@ -6,6 +6,8 @@
 #ifndef _STRINGUTIL_H
 #define _STRINGUTIL_H
 
+#include "gendefs.h"
+
 typedef struct {
 	char size;
 	char **entries;
@@ -31,7 +33,7 @@ char * substring_chomp(const char *line, int start, int end);
 
 int strpos(const char *line, char c);
 int strrpos(const char *line, char c);
-StrList * split(const char *line);
+StrList * split(const char *line, char delim, BOOL trim);
 void free_strlist(StrList *strlist);
 
 /**

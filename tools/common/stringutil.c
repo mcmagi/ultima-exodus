@@ -68,7 +68,7 @@ int strrpos(const char *line, char c)
 	return -1;
 }
 
-StrList * split(const char *line)
+StrList * split(const char *line, const char delim, BOOL trim)
 {
 	int startIdx = 0, endIdx = 0;
 	StrList *list;
@@ -82,7 +82,7 @@ StrList * split(const char *line)
 	do
 	{
 		/* get end index */
-		endIdx = strpos(&line[startIdx], ',');
+		endIdx = strpos(&line[startIdx], delim);
 		if (endIdx < 0)
 			endIdx = strlen(&line[startIdx]);
 		endIdx += startIdx;
@@ -95,7 +95,9 @@ StrList * split(const char *line)
 		}
 
 		/* add entry */
-		list->entries[list->size++] = substring(line, startIdx, endIdx);
+		list->entries[list->size++] = trim
+			? substring_chomp(line, startIdx, endIdx)
+			: substring(line, startIdx, endIdx);
 
 		startIdx = endIdx + 1;
 	}

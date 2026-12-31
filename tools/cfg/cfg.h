@@ -61,7 +61,7 @@
 #define MENU_U2_GAMEPLAY_STR    "Stat Boost Fix:"
 #define MENU_U3_GAMEPLAY_STR    "Gameplay Fixes:"
 #define MENU_U3_MOON_PHASE_STR  "Moon Phases:"
-#define MENU_MODS_STR           "Scenario Mods:"
+#define MENU_MODS_STR           "Scenario Mod:"
 #define MENU_SAVE_FOLDER_STR    "Main Save Folder:"
 #define MENU_MOD_SAVE_FOLDER_STR "Mod Save Folder:"
 #define MENU_SAVE_QUIT_STR      "Save & Quit"

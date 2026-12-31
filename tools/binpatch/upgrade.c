@@ -76,8 +76,9 @@ int main(int argc, const char ** argv)
 		applyable = can_patch_be_applied(data);
 
 	/* Print game versions */
-	printf("  Current Game Version:  %s\n", applyable ? get_patch_version(iniCfg, data->applied) : "(unknown version)");
-	printf("Latest Upgrade Version:  %s\n\n", get_patch_version(iniCfg, data->latest));
+	print_patch_version("  Current Game Version: ", applyable ? get_patch_version(iniCfg, data->applied) : "(unknown version)");
+	print_patch_version("Latest Upgrade Version: ", get_patch_version(iniCfg, data->latest));
+	printf("\n");
 
 	/* check if latest/applied filenames match, switch to unapply mode */
 	unapply = data->applied != NULL && strcmp(data->applied->filename, data->latest->filename) == MATCH;
@@ -421,7 +422,7 @@ void do_downgrade(IniCfg *iniCfg, PatchData *data)
 
 void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 {
-	printf("\nApplying patch: %s\n", get_patch_version(iniCfg, patch));
+	print_patch_version("\nApplying patch: ", get_patch_version(iniCfg, patch));
 	open_file(patch, READONLY_MODE);
 	verify_patch_header(patch);
 	if (is_patch_unapplied(patch, dir, TRUE))
@@ -441,7 +442,7 @@ void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 
 void downgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 {
-	printf("\nUnapplying patch: %s\n", get_patch_version(iniCfg, patch));
+	print_patch_version("\nUnapplying patch: ", get_patch_version(iniCfg, patch));
 	open_file(patch, READONLY_MODE);
 	verify_patch_header(patch);
 	unapply_patch(patch, dir);
@@ -522,6 +523,28 @@ const char * get_patch_version(const IniCfg *iniCfg, const File *patch)
 
 	/* if can't find version string, default to iniKey value */
 	return versionStr == NULL ? iniKey : versionStr;
+}
+
+void print_patch_version(const char *label, const char *version)
+{
+	int i, len;
+	char spaces[SPACE_BUFSIZ+1];
+	StrList *strlist;				/* description list */
+	strlist = split(version, '/', TRUE);
+
+	printf("%s %s\n", label, strlist->entries[0]);
+
+	/* build array of spaces to match label size */
+	len = strlen(label);
+	for (i = 0; i < len && i < SPACE_BUFSIZ; i++)
+		spaces[i] = ' ';
+	spaces[i] = '\0';
+
+	/* print additional / descriptive text */
+	for (i = 1; i < strlist->size; i++)
+		printf("%s %s\n", spaces, strlist->entries[i]);
+
+	free(strlist);
 }
 
 void print_readme(const char *filename)

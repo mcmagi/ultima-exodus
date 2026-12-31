@@ -28,6 +28,7 @@
 #define INI_KEY_CONFIG		"config"
 
 #define README_PAGE_BREAK	"---"
+#define SPACE_BUFSIZ		80
 
 
 typedef struct {
@@ -66,6 +67,7 @@ IniCfg * load_upgrade_ini(const char *upgrade_type);
 File * find_ini_file(const char *filename);
 File * find_patch_file(const char *filename);
 const char * get_patch_version(const IniCfg *iniCfg, const File *patch);
+void print_patch_version(const char *label, const char *version);
 void print_readme(const char *filename);
 void press_enter();
 void invoke_config(IniCfg *iniCfg);

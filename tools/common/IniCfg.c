@@ -76,7 +76,7 @@ StrList * ini_get_value_list(const IniCfg *cfg, const char *sectionName, const c
 	value = ini_get_value(cfg, sectionName, key);
 
 	/* return string as StrList */
-	return value == NULL ? NULL : split(value);
+	return value == NULL ? NULL : split(value, ',', TRUE);
 }
 
 IniCfg * ini_load_file(const char *filename)

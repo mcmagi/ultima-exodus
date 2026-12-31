@@ -361,7 +361,7 @@ begin
   // Only create the backup if one doesn't already exist, preserving the true original on reinstalls
   if not FileExists(BackupPath) then
   begin
-    if not FileCopy(ConfPath, BackupPath, False) then
+    if not CopyFile(ConfPath, BackupPath, False) then
       Exit;
   end;
 
@@ -498,7 +498,7 @@ begin
       OrigPath := ConfPath + '{#OrigBackupSuffix}';
       if FileExists(OrigPath) then
       begin
-        if FileCopy(OrigPath, ConfPath, False) then
+        if CopyFile(OrigPath, ConfPath, False) then
         DeleteFile(OrigPath);
       end;
     end;
