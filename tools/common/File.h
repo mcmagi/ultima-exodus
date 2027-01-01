@@ -9,6 +9,13 @@
 
 #include	"gendefs.h"
 
+#if defined(__GNUC__) || defined(__LINUX__)
+#define PATH_SEP '/'
+#define PATH_SEP_STR "/"
+#else
+#define PATH_SEP '\\'
+#define PATH_SEP_STR "\\"
+#endif
 
 /* file data structure */
 typedef struct

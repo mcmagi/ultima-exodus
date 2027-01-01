@@ -45,11 +45,19 @@ int main(int argc, const char ** argv)
 	/* load ini file */
 	iniCfg = load_upgrade_ini(args.upgrade_type);
 
+	printf("\n> Ultima Upgrade Patcher <\n");
+
 	if (! args.no_readme)
 	{
 		readme = ini_get_value(iniCfg, NULL, INI_KEY_README);
 		if (! args.yes && readme != NULL)
-			print_readme(readme);
+		{
+			printf("\nThe readme contains important information.\n");
+			if (get_yesno("Read it now?", FALSE))
+			{
+				print_readme(readme);
+			}
+		}
 	}
 
 	data = create_patchdata(CURRENT_DIR);
@@ -76,6 +84,7 @@ int main(int argc, const char ** argv)
 		applyable = can_patch_be_applied(data);
 
 	/* Print game versions */
+	printf("\n");
 	print_patch_version("  Current Game Version: ", applyable ? get_patch_version(iniCfg, data->applied) : "(unknown version)");
 	print_patch_version("Latest Upgrade Version: ", get_patch_version(iniCfg, data->latest));
 	printf("\n");
@@ -156,6 +165,9 @@ void examine_upgrade_patches(PatchData *r, const char *dirname, const char *upgr
 	/* get list of patch files */
 	dirList = list_dir(dir, "pat");
 	close_file(dir);
+
+	if (DEBUG)
+		printf("examine_upgrade_patches: searching %s -> %d files\n", dirname, dirList->size);
 
 	/* examine patch files in reverse listing order (usually alpha sorted) */
 	for (i = dirList->size - 1; i >= 0; i--)
@@ -422,7 +434,8 @@ void do_downgrade(IniCfg *iniCfg, PatchData *data)
 
 void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 {
-	print_patch_version("\nApplying patch: ", get_patch_version(iniCfg, patch));
+	printf("\n");
+	print_patch_version("Applying patch: ", get_patch_version(iniCfg, patch));
 	open_file(patch, READONLY_MODE);
 	verify_patch_header(patch);
 	if (is_patch_unapplied(patch, dir, TRUE))
@@ -442,7 +455,8 @@ void upgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 
 void downgrade_patch(IniCfg *iniCfg, File *patch, const char *dir)
 {
-	print_patch_version("\nUnapplying patch: ", get_patch_version(iniCfg, patch));
+	printf("\n");
+	print_patch_version("Unapplying patch: ", get_patch_version(iniCfg, patch));
 	open_file(patch, READONLY_MODE);
 	verify_patch_header(patch);
 	unapply_patch(patch, dir);

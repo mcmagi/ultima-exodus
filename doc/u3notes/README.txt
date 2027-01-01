@@ -1,41 +1,85 @@
 
-                        **** The Exodus Project: ****
-                        *    Ultima III Upgrade     *
-                        *  http://exodus.voyd.net/  *
-                        *****************************
+                        ***** The Exodus Project: ****
+                        *     Ultima III Upgrade     *
+                        *        Version 3.4         *
+                        *  https://exodus.voyd.net/  *
+                        ******************************
 
-Installation:
+### Overview ###
 
-    1) Run the following program to patch the game:
-        * u3up    (Can be launched directly from explorer or within DOSBOX)
-    2) Edit dosbox.conf (dosboxULTIMA3.conf for GOG/Steam) and change these values:
+The Ultima 3 Upgrade is a patch for Ultima III with the following features:
+    *) The ability to switch between four video modes with new tile sets:
+        * VGA 256-color mode
+        * EGA 16-color mode
+        * Simulated CGA Composite 16-color artifacting
+        * CGA 4-color mode
+    *) Themeable tilesets, including:
+        * Standard CGA/EGA/VGA themes
+        * Dungy's Alternate EGA theme
+        * C64 theme
+        * Ultima IV & V themes
+    *) Enhanced MIDI Music from the C64 and Apple II versions
+    *) Several new scenario mods, including:
+        * Sosaria: The Lands of Lord British
+        * Ultimore: A World Divided
+        * Ultimore: Egypt
+---
+    *) And many others:
+        * New hotkeys: Restore (ALT-R), Exit (ALT-X), and Main Menu (ALT-M)
+        * Replaces the 0-7 numeric moon phases with actual moon icons
+        * A Frame Limiter that ensures the game runs at a consistent rate
+        * Ability to enable/disable the AutoSave feature
+        * A Start a New Game menu option
+        * Gameplay balance fixes to monster generation and food consumption
+        * Properly timed PC speaker sound effects
+
+### Installation & Configuration ###
+
+Windows Installation:
+    1) Download and run the setup wizard.
+    2) Choose the game location, then let it patch and configure the game.
+
+Manual Installation:
+    1) Run the following program to patch and configure the game:
+        * Windows/DOS:  u3up
+        * Linux:        ./u3up
+---
+    2) Edit your dosbox.conf or dosboxULTIMA3.conf and change these values:
         * machine=svga_s3
         * cycles=10000      (or greater)
         * cputype=auto
-    3) Run ULTIMA.COM from DOSBOX to start the game.
-        * No change needed to GOG/Steam/EA dosbox confing for this
+    3) Run ULTIMA.COM (or ULTIMA3.COM) from DOSBox to start the game.
+        * No change needed to GOG/Steam/EA DOSBox config
 
-Optional Steps:
+To change game configuration:
+    *) If using the setup wizard:
+        * Run 'Configure Ultima 3 Upgrade'
+    *) Or navigate to the game folder and run:
+        * Windows/DOS:  u3cfg
+        * Linux:        ./u3cfg
 
-    *) Run the following program to change the default configuration:
-        * u3cfg   (Can be launched directly from explorer)
+General MIDI is preselected, but to choose a different music device:
+    1) Mount the game folder in DOSBox
+    2) Run `cd UPGRADE\MIDPAK` then `SETM`
 
+To play any of the scenario mods:
+    1) Change game configuration (as detailed above)
+    2) Choose 'Scenario Mods' and pick a different mod
+    3) See also the mod-specific documentation in the 'Upgrade Docs' folder
 ---
 
+### Notes For Upgrading ###
+
 If upgrading from U3 Upgrade v3.3 or earlier:
-
-    *) Do NOT use platform-specific 'u3cfgw', 'u3upw', 'u3cfgl', or 'u3upl'. These
-       tools are now obsolete and incompatible with the Upgrade patch.
-    *) Fiddling with the dosbox.conf autoexec is no longer necessary.
-       If you changed this for earlier versions, then change it back.
-       Just run ULTIMA.COM as before, which GOG/Steam/EA should already do.
-
-If upgrading from U3 Upgrade v3.2 or earlier:
-
-    *) Do NOT use 'u3reset' from earlier versions.  This tool is now obsolete
-       and incompatible with the Upgrade patch.
-    *) DPMI is no longer needed to run the Upgrade tools.
+    *) DO NOT use platform-specific 'u3cfgw', 'u3upw', 'u3cfgl', or 'u3upl'.
+       These tools are now obsolete and incompatible with the Upgrade patch.
+    *) DO NOT use 'u3reset' from earlier versions. To reset your saved game
+       select 'Start a New Game' in the game's main menu.
+    *) You DO NOT need to change the [autoexec] in dosbox.conf.
+       The game will now run with either ULTIMA.COM or ULTIMA3.COM.
+    *) You DO NOT need DPMI to run the Upgrade tools.
 
 If upgrading from floppy releases:
-
-    *) Please copy the contents of all disks to the hard drive.
+    *) Please copy the contents of all disks to the hard drive before applying
+       the patch.
+---

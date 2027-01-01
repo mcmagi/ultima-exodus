@@ -15,14 +15,25 @@ ifeq ($(findstring cmd.exe,$(SHELL)),cmd.exe)
     CP := copy /y
     CPDIR := xcopy /e /y
     SEP := \\
+
+    CPDIR_BIN := ${CPDIR}
+    CP_BIN := ${CP}
 else
-    # Cygwin / Unix-like shell
+    # Unix-like shell
     RM := rm -f
     MKDIR := mkdir -p
     RMDIR := rm -rf
     CP := cp -fp
     CPDIR := cp -rfp
     SEP := /
+
+    CPDIR_BIN := ${CPDIR}
+    CP_BIN := ${CP}
+    ifneq (,$(findstring CYGWIN,$(shell uname -s)))
+        # cygwin overrides
+        CPDIR_BIN := cmd /c xcopy /e /y
+        CP_BIN := cmd /c copy /y
+    endif
 endif
 
 ifeq (${TARGET},local)
@@ -57,6 +68,7 @@ else
    	res-compile = ${RC} -bt=nt -r $(call dospath,${2}) -fo=$(call dospath,${1})
    	magick = ${MAGICK} -density 384 -background none ${2} -define icon:auto-resize=256,48,32,24,16 -compress none ${1}
    	setup-compile = ${ISCC} /OC:$(call dospath,${1}) $(call dospath,${2})
+   	copydir = ${CPDIR_BIN} $(call dospath,${1}) $(call dospath,${2})
 
     export WATCOM=C:/Development/WATCOM
     export INNO_SETUP=C:/Program Files/Inno Setup 7
@@ -75,7 +87,7 @@ else
    	        $(if $(strip ${3}),resource $(call dospath,${3})) \
    	        file $(foreach file,${2},$(call dospath,${file}),)
 
-		BINSUFFIX=
+		BINSUFFIX=.exe
 	else ifeq (${TARGET},linux)
     	TARGET_ARCH := ${TARGET_ARCH_LINUX}
 
@@ -83,7 +95,8 @@ else
     	CC=${WATCOM}/binnt/wcc386 -q -i=$(call dospath,${WATCOM}/lh) -i=. -i=$(call dospath,${COMMON}) -bt=linux -5 -dTARGET_ID=3
     	LD=${WATCOM}/binnt/wlink system linux option noextension
 
-		BINSUFFIX=l
+   	    copydir = ${CPDIR} ${1} ${2}
+		BINSUFFIX=
 	else
     	# dos is default target
     	TARGET_ARCH := ${TARGET_ARCH_DOS}
@@ -92,7 +105,8 @@ else
     	CC=${WATCOM}/binnt/wcc -q -i=$(call dospath,${WATCOM}/h) -i=. -i=$(call dospath,${COMMON}) -bt=DOS -3 -dTARGET_ID=1
     	LD=${WATCOM}/binnt/wlink system dos
 	
-		BINSUFFIX=16
+   	    buildpath = $(dospath ${1})
+		BINSUFFIX=.exe
 	endif
 endif
 
@@ -191,6 +205,7 @@ U3PKG_MIDPAK=${U3PKG_UPGRADE}/MIDPAK
 U3PKG_ULTIMORE_AWD=${U3PKG_UPGRADE}/UMOREA
 U3PKG_ULTIMORE_E=${U3PKG_UPGRADE}/UMOREE
 U5PKG_MIDPAK=${U5PKG_UPGRADE}/MIDPAK
+U3PKG_DOCS="${U3PKG}/Upgrade Docs"
 
 # upgrade packages
 U2PKG_ZIP=${BUILD}/u2upgrade-${U2VER}.zip

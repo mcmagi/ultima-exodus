@@ -9,13 +9,15 @@
 #include	<string.h>		/* strlen, strcpy */
 #include	<malloc.h>		/* malloc, free */
 #include	<limits.h>		/* PATH_MAX */
-#ifndef __GNUC__
+#include	<errno.h>		/* errno, ENOENT */
+#if !defined(__GNUC__) && !defined(__LINUX__)
 #include	<direct.h>		/* mkdir, _getcwd */
 #define		getcwd		_getcwd
 #endif
 
 #include	"gendefs.h"		/* general use defs */
 #include	"File.h"		/* file handling */
+#include	"debug.h"
 
 #include <stdio.h>
 #include <unistd.h>
@@ -23,6 +25,43 @@
 /*
  * file handling functions
  */
+
+#ifdef __LINUX__
+/* OpenWatcom's 32-bit stat() uses legacy SYS_stat (106), which fails with
+ * EOVERFLOW on modern filesystems (e.g. WSL/drvfs, XFS, ext4) with 64-bit
+ * inode numbers. Call stat64() and copy into struct stat so callers keep the
+ * same struct layout and printf format specifiers. */
+static int stat_compat(const char *path, struct stat *buf)
+{
+	struct stat64 buf64;
+	int rc;
+
+	rc = stat64(path, &buf64);
+	if (rc == SUCCESS)
+	{
+		memset(buf, 0, sizeof(*buf));
+		buf->st_dev = (unsigned long) buf64.st_dev;
+		buf->st_ino = (unsigned long) buf64.st_ino;
+		buf->st_mode = (unsigned short) buf64.st_mode;
+		buf->st_nlink = (unsigned short) buf64.st_nlink;
+		buf->st_uid = (unsigned short) buf64.st_uid;
+		buf->st_gid = (unsigned short) buf64.st_gid;
+		buf->st_rdev = (unsigned long) buf64.st_rdev;
+		buf->st_size = (unsigned long) buf64.st_size;
+		buf->st_blksize = (unsigned long) buf64.st_blksize;
+		buf->st_blocks = (unsigned long) buf64.st_blocks;
+		buf->st_atime = buf64.st_atime;
+		buf->st_atime_nsec = buf64.st_atime_nsec;
+		buf->st_mtime = buf64.st_mtime;
+		buf->st_mtime_nsec = buf64.st_mtime_nsec;
+		buf->st_ctime = buf64.st_ctime;
+		buf->st_ctime_nsec = buf64.st_ctime_nsec;
+	}
+	return rc;
+}
+#else
+#define stat_compat stat
+#endif
 
 /* stat the File */
 File * stat_file(const char *filename)
@@ -52,8 +91,10 @@ File * stat_file(const char *filename)
 	file->fp = NULL;
 
 	/* stat the file */
-	if (stat(file->filename, &(file->buf)) == FAILURE)
+	if (stat_compat(file->filename, &(file->buf)) == FAILURE)
 	{
+		if (errno != ENOENT)
+			perror(file->filename);
 		/* file does not yet exist; it will be new */
 		file->exists = FALSE;
 		file->newfile = TRUE;
@@ -83,9 +124,9 @@ File * find_file(const char *filename, const char *searchdirs[], int count)
 
 	for (i = 0; i < count; i++)
 	{
-		sprintf(filepath, "%s\\%s", searchdirs[i], filename);
+		sprintf(filepath, "%s%c%s", searchdirs[i], PATH_SEP, filename);
 		file = stat_file(filepath);
-		if (! file->newfile)
+		if (file->exists)
 		{
 			return file;
 		}
@@ -102,7 +143,7 @@ void open_file(File *file, const char open_mode[])
 		file_error(file, "Could not open file");
 
 	/* restat file */
-	stat(file->filename, &(file->buf));
+	stat_compat(file->filename, &(file->buf));
 
 	return;
 }
@@ -290,7 +331,7 @@ long file_size(File *file)
 
 void truncate_file(File *file, long offset)
 {
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__LINUX__)
 	if (ftruncate(fileno(file->fp), offset) != SUCCESS)
 		file_error(file, "Could not truncate file");
 #else
@@ -331,7 +372,7 @@ void truncate_file(File *file, long offset)
 
 void make_directory(const char *path)
 {
-#ifdef __GNUC__
+#if defined(__GNUC__) || defined(__LINUX__)
 	mkdir(path, 0775);
 #else
 	mkdir(path);

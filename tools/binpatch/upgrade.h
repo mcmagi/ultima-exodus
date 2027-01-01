@@ -2,6 +2,7 @@
 #define _UPGRADE_H
 
 #include "../common/gendefs.h"
+#include "../common/File.h"
 #include "../common/IniCfg.h"
 
 #define EXIT_NO_PATCH_FILES		1
@@ -9,7 +10,7 @@
 #define EXIT_HELPMSG			1
 #define CURRENT_DIR				"."
 #define UPGRADE_DIR				"UPGRADE"
-#define PATCH_DIR				"UPGRADE\\PATCHES"
+#define PATCH_DIR				"UPGRADE" PATH_SEP_STR "PATCHES"
 
 #define OPTION_YES				'Y'
 #define OPTION_NO				'N'

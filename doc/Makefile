@@ -8,14 +8,16 @@ all: package
 
 package: package_u2 package_u3 package_u5
 
-package_u2: ${U2PKG}
+package_u2: FORCE
 	echo "Packaging Documentation for U2"
-	${CP} ${DOC}/u2notes/* ${U2PKG}
+	${CPDIR} ${DOC}/u2notes/* ${U2PKG}
 
-package_u3: ${U3PKG}
+package_u3: FORCE
 	echo "Packaging Documentation for U3"
-	${CP} ${DOC}/u3notes/* ${U3PKG}
+	${CPDIR} ${DOC}/u3notes/* ${U3PKG}
 
-package_u5: ${U5PKG}
+package_u5: FORCE
 	echo "Packaging Documentation for U5"
-	${CP} ${DOC}/u5notes/* ${U5PKG}
+	${CPDIR} ${DOC}/u5notes/* ${U5PKG}
+
+FORCE: ;

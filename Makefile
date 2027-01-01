@@ -66,7 +66,7 @@ ${U2PKG}:
 	${MKDIR} ${U2PKG}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
-			make -C "$$i" package_u2; \
+			make -C "$$i" package_u2 || exit 1; \
 		fi \
 	done
 	#make -C "${TOOLS}" gen_config_u2
@@ -76,7 +76,7 @@ ${U3PKG}:
 	${MKDIR} ${U3PKG} ${U3PKG_UPGRADE}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
-			make -C "$$i" package_u3; \
+			make -C "$$i" package_u3 || exit 1; \
 		fi \
 	done; \
 	#make -C "${TOOLS}" gen_config_u3
@@ -86,7 +86,7 @@ ${U5PKG}:
 	${MKDIR} ${U5PKG}
 	for i in ${PACKAGE_DIRS}; do \
 		if [ -d "$$i" ]; then \
-			make -C "$$i" package_u5; \
+			make -C "$$i" package_u5 || exit 1; \
 		fi \
 	done
 
@@ -122,24 +122,24 @@ install: install_u2 install_u3 install_u5
 
 install_u2: ${U2UPGRADE}
 	### Installing U2 upgrade
-	${CPDIR} ${U2PKG}/* ${U2UPGRADE}
+	$(call copydir, ${U2PKG}/*, ${U2UPGRADE})
 
 install_u3: ${U3UPGRADE}
 	### Installing U3 upgrade
-	${CPDIR} ${U3PKG}/* ${U3UPGRADE}
+	$(call copydir, ${U3PKG}/*, ${U3UPGRADE})
 
 install_u5: ${U5UPGRADE}
 	### Installing U5 upgrade
-	${CPDIR} ${U5PKG}/* ${U5UPGRADE}
+	$(call copydir, ${U5PKG}/*, ${U5UPGRADE})
 
 ${U2UPGRADE}:
-	${CPDIR} ${U2ORIGINAL} ${U2UPGRADE}
+	$(call copydir, ${CPDIR}, ${U2ORIGINAL}, ${U2UPGRADE})
 	make apply_patch_u2
 
 ${U3UPGRADE}:
-	${CPDIR} ${U3ORIGINAL} ${U3UPGRADE}
+	$(call copydir, ${CPDIR}, ${U3ORIGINAL}, ${U3UPGRADE})
 	make apply_patch_u3
 
 ${U5UPGRADE}:
-	${CPDIR} ${U5ORIGINAL} ${U5UPGRADE}
+	$(call copydir, ${CPDIR}, ${U5ORIGINAL}, ${U5UPGRADE})
 	make apply_patch_u5
