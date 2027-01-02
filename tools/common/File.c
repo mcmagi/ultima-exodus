@@ -13,6 +13,9 @@
 #if !defined(__GNUC__) && !defined(__LINUX__)
 #include	<direct.h>		/* mkdir, _getcwd */
 #define		getcwd		_getcwd
+#else
+#include <strings.h>
+#include <dirent.h>
 #endif
 
 #include	"gendefs.h"		/* general use defs */
@@ -59,6 +62,42 @@ static int stat_compat(const char *path, struct stat *buf)
 	}
 	return rc;
 }
+
+/* DOS patch filenames may differ in case from files shipped by GOG. */
+static void resolve_filename(File *file)
+{
+	char *path, *slash, *base;
+	DIR *dir;
+
+	if (access(file->filename, F_OK) == 0)
+	{
+		return;
+	}
+
+	path = malloc(strlen(file->filename) + 1);
+	strcpy(path, file->filename);
+	slash = strrchr(path, PATH_SEP_LINUX);
+	base = slash == NULL ? file->filename : file->filename + (slash - path) + 1;
+
+	if (slash != NULL)
+	{
+		*slash = '\0';
+	}
+
+	dir = opendir(slash == NULL ? "." : (path[0] == '\0' ? "/" : path));
+	if (dir != NULL)
+	{
+		struct dirent *entry;
+		while ((entry = readdir(dir)) != NULL)
+			if (strcasecmp(base, entry->d_name) == 0)
+			{
+				strcpy(base, entry->d_name);
+				break;
+			}
+		closedir(dir);
+	}
+	free(path);
+}
 #else
 #define stat_compat stat
 #endif
@@ -77,9 +116,14 @@ File * stat_file(const char *filename)
 	file->filename = (char *) malloc(sizeof(char) * (strlen(filename) + 1));
 	strcpy(file->filename, filename);
 
-	last_sep = strrchr(file->filename, '\\');
+#ifdef __LINUX__
+	resolve_filename(file);
+#endif
+
+	/* handle both windows and unix path seps */
+	last_sep = strrchr(file->filename, PATH_SEP_WINDOWS);
 	if (last_sep == NULL)
-		last_sep = strrchr(file->filename, '/'); /* unix paths sometimes sneak in */
+		last_sep = strrchr(file->filename, PATH_SEP_LINUX);
 
 	if (last_sep == NULL) {
 		file->basename = file->filename;

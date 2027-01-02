@@ -42,7 +42,7 @@ Windows Installation:
 Manual Installation:
     1) Run the following program to patch and configure the game:
         * Windows/DOS:  u3up
-        * Linux:        ./u3up
+        * Linux:        ./u3up.sh
 ---
     2) Edit your dosbox.conf or dosboxULTIMA3.conf and change these values:
         * machine=svga_s3
@@ -56,7 +56,7 @@ To change game configuration:
         * Run 'Configure Ultima 3 Upgrade'
     *) Or navigate to the game folder and run:
         * Windows/DOS:  u3cfg
-        * Linux:        ./u3cfg
+        * Linux:        ./u3cfg.sh
 
 General MIDI is preselected, but to choose a different music device:
     1) Mount the game folder in DOSBox

@@ -6,6 +6,8 @@
 
 #include "gendefs.h"
 #include "filepath.h"
+
+#include "File.h"
 #include "stringutil.h"		/* strpos, strrpos, substring */
 
 /* concatenates two path elements */
@@ -21,8 +23,8 @@ void concat_path(char *fullpath, const char *path1, const char *path2)
         /* insert directory separator if both paths are specified */
         if (path2 != NULL && strlen(path2) > 0)
         {
-            if (fullpath[i] != '/' || fullpath[i] != '\\')
-                fullpath[i++] = '/';
+            if (fullpath[i] != PATH_SEP_LINUX || fullpath[i] != PATH_SEP_WINDOWS)
+                fullpath[i++] = PATH_SEP;
         }
     }
 
@@ -35,15 +37,15 @@ FileParts * split_filename(const char *filename)
 	int pathIdx, dotIdx;
 	FileParts *fp;
 
-	fp = malloc(sizeof(FileParts));
+	fp = (FileParts *) malloc(sizeof(FileParts));
 	fp->dir = NULL;
 	fp->name = NULL;
 	fp->ext = NULL;
 	
 	/* extract dirname component */
-	pathIdx = strrpos(filename, '/');
+	pathIdx = strrpos(filename, PATH_SEP_LINUX);
 	if (pathIdx < 0)
-		pathIdx = strrpos(filename, '\\');
+		pathIdx = strrpos(filename, PATH_SEP_WINDOWS);
 	if (pathIdx >= 0)
 		fp->dir = substring(filename, 0, pathIdx);
 

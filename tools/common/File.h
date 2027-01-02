@@ -9,12 +9,17 @@
 
 #include	"gendefs.h"
 
+#define PATH_SEP_LINUX			'/'
+#define PATH_SEP_LINUX_STR		"/"
+#define PATH_SEP_WINDOWS		'\\'
+#define PATH_SEP_WINDOWS_STR	"\\"
+
 #if defined(__GNUC__) || defined(__LINUX__)
-#define PATH_SEP '/'
-#define PATH_SEP_STR "/"
+#define PATH_SEP				PATH_SEP_LINUX
+#define PATH_SEP_STR			PATH_SEP_LINUX_STR
 #else
-#define PATH_SEP '\\'
-#define PATH_SEP_STR "\\"
+#define PATH_SEP				PATH_SEP_WINDOWS
+#define PATH_SEP_STR			PATH_SEP_WINDOWS_STR
 #endif
 
 /* file data structure */

@@ -306,7 +306,7 @@ const char * strip_path(const char *path, int strip)
 	/* count slash characters */
 	for (i = 0; stripcnt < strip && path[i] != '\0'; i++)
 	{
-		if ((path[i] == '/' || path[i] == '\\') && i != 0)
+		if ((path[i] == PATH_SEP_LINUX || path[i] == PATH_SEP_WINDOWS) && i != 0)
 			stripcnt++;
 	}
 

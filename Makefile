@@ -93,14 +93,17 @@ ${U5PKG}:
 ${U2PKG_ZIP}: ${U2PKG}
 	### creating U2 Upgrade zip
 	pushd ${U2PKG}; ${ZIP} -r ../../${U2PKG_ZIP} .; popd
+	${PYTHON} set_zip_perms.py -zipfile ${U2PKG_ZIP} -execlist "*.sh,*.exe,UPGRADE/BIN/*"
 
 ${U3PKG_ZIP}: ${U3PKG}
 	### creating U3 Upgrade zip
 	pushd ${U3PKG}; ${ZIP} -r ../../${U3PKG_ZIP} .; popd
+	${PYTHON} set_zip_perms.py -zipfile ${U3PKG_ZIP} -execlist "*.sh,*.exe,UPGRADE/BIN/*"
 
 ${U5PKG_ZIP}: ${U5PKG}
 	### creating U5 Upgrade zip
 	pushd ${U5PKG}; ${ZIP} -r ../../${U5PKG_ZIP} .; popd
+	${PYTHON} set_zip_perms.py -zipfile ${U5PKG_ZIP} -execlist "*.sh,*.exe,UPGRADE/BIN/*"
 
 ${U2PKG_SETUP}:
 	### creating U2 Upgrade setup wizard

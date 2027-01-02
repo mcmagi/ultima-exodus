@@ -77,10 +77,19 @@ clean:
 package: package_u2 package_u3 package_u5
 
 package_u2: ${UTILBIN}/upgrade
-	${CP} ${UTILBIN}/upgrade ${U2PKG}/u2up${BINSUFFIX}
+	${CP} ${UTILBIN}/upgrade ${U2PKG_BIN}/u2up${BINSUFFIX}
 
 package_u3: ${UTILBIN}/upgrade
-	${CP} ${UTILBIN}/upgrade ${U3PKG}/u3up${BINSUFFIX}
+	${CP} ${UTILBIN}/upgrade ${U3PKG_BIN}/u3up${BINSUFFIX}
 
 package_u5: ${UTILBIN}/upgrade
-	${CP} ${UTILBIN}/upgrade ${U5PKG}/u5up${BINSUFFIX}
+	${CP} ${UTILBIN}/upgrade ${U5PKG_BIN}/u5up${BINSUFFIX}
+
+${U2PKG_BIN}:
+	${MKDIR} ${U2PKG_BIN}
+
+${U3PKG_BIN}:
+	${MKDIR} ${U3PKG_BIN}
+
+${U5PKG_BIN}:
+	${MKDIR} ${U5PKG_BIN}

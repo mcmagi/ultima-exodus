@@ -57,6 +57,8 @@ else
    	AR=ar
    	MAGICK=magick
    	ISCC="${INNO_SETUP}/ISCC.exe"
+	BINDIR=.
+	BINSUFFIX=.exe
 
    	# compilation macros
    	dospath = $(subst /,\\,"$(strip ${1})")
@@ -69,44 +71,50 @@ else
    	magick = ${MAGICK} -density 384 -background none ${2} -define icon:auto-resize=256,48,32,24,16 -compress none ${1}
    	setup-compile = ${ISCC} /OC:$(call dospath,${1}) $(call dospath,${2})
    	copydir = ${CPDIR_BIN} $(call dospath,${1}) $(call dospath,${2})
+    replace = sed -e 's/$(strip ${1})/$(strip ${2})/' ${3} > ${4}
 
     export WATCOM=C:/Development/WATCOM
     export INNO_SETUP=C:/Program Files/Inno Setup 7
 	export WLINK_LNK=${WATCOM}/binnt/wlink.lnk
 
+	WATCOM_BIN=${WATCOM}/binnt
+    ifeq ($(shell uname -s),Linux)
+        export WATCOM=/opt/watcom
+        WATCOM_BIN=${WATCOM}/binl64
+        dospath = "$(strip ${1})"
+    endif
+    export WLINK_LNK=${WATCOM_BIN}/wlink.lnk
+
 	ifeq (${TARGET},winnt)
     	TARGET_ARCH := ${TARGET_ARCH_WINNT}
 
     	# compilation programs
-    	CC=${WATCOM}/binnt/wcc386 -q -i=$(call dospath,${WATCOM}/h) -i=$(call dospath,${WATCOM}/h/nt) -i=. -i=$(call dospath,${COMMON}) -bt=nt -5 -dTARGET_ID=2
-    	LD=${WATCOM}/binnt/wlink system nt
+    	CC=${WATCOM_BIN}/wcc386 -q -i=$(call dospath,${WATCOM}/h) -i=$(call dospath,${WATCOM}/h/nt) -i=. -i=$(call dospath,${COMMON}) -bt=nt -5 -dTARGET_ID=2
+    	LD=${WATCOM_BIN}/wlink system nt
 
     	# also link in dos binary as stub, so the same exe can run dos & winnt
    	    link = ${LD} name $(call dospath,${1}) \
    	        option stub=$(call dospath,$(call arch,${TARGET_ARCH_DOS},${1})) \
    	        $(if $(strip ${3}),resource $(call dospath,${3})) \
    	        file $(foreach file,${2},$(call dospath,${file}),)
-
-		BINSUFFIX=.exe
 	else ifeq (${TARGET},linux)
     	TARGET_ARCH := ${TARGET_ARCH_LINUX}
 
     	# compilation programs
-    	CC=${WATCOM}/binnt/wcc386 -q -i=$(call dospath,${WATCOM}/lh) -i=. -i=$(call dospath,${COMMON}) -bt=linux -5 -dTARGET_ID=3
-    	LD=${WATCOM}/binnt/wlink system linux option noextension
+    	CC=${WATCOM_BIN}/wcc386 -q -i=$(call dospath,${WATCOM}/lh) -i=. -i=$(call dospath,${COMMON}) -bt=linux -5 -dTARGET_ID=3
+    	LD=${WATCOM_BIN}/wlink system linux option noextension
 
+   	    # Linux target overrides
    	    copydir = ${CPDIR} ${1} ${2}
-		BINSUFFIX=
+		BINSUFFIX=-linux
+		BINDIR=UPGRADE/BIN
 	else
     	# dos is default target
     	TARGET_ARCH := ${TARGET_ARCH_DOS}
 	
     	# compilation programs
-    	CC=${WATCOM}/binnt/wcc -q -i=$(call dospath,${WATCOM}/h) -i=. -i=$(call dospath,${COMMON}) -bt=DOS -3 -dTARGET_ID=1
-    	LD=${WATCOM}/binnt/wlink system dos
-	
-   	    buildpath = $(dospath ${1})
-		BINSUFFIX=.exe
+    	CC=${WATCOM_BIN}/wcc -q -i=$(call dospath,${WATCOM}/h) -i=. -i=$(call dospath,${COMMON}) -bt=DOS -3 -dTARGET_ID=1
+    	LD=${WATCOM_BIN}/wlink system dos
 	endif
 endif
 
@@ -115,6 +123,7 @@ stripdots = $(subst .,,$(strip ${1}))
 ASM=C:/Development/fasm/fasm
 ZIP=zip
 UNZIP=unzip
+PYTHON=python
 
 # source locations
 ASMSRC=${ROOT}/asm
@@ -206,6 +215,9 @@ U3PKG_ULTIMORE_AWD=${U3PKG_UPGRADE}/UMOREA
 U3PKG_ULTIMORE_E=${U3PKG_UPGRADE}/UMOREE
 U5PKG_MIDPAK=${U5PKG_UPGRADE}/MIDPAK
 U3PKG_DOCS="${U3PKG}/Upgrade Docs"
+U2PKG_BIN=${U2PKG}/${BINDIR}
+U3PKG_BIN=${U3PKG}/${BINDIR}
+U5PKG_BIN=${U5PKG}/${BINDIR}
 
 # upgrade packages
 U2PKG_ZIP=${BUILD}/u2upgrade-${U2VER}.zip

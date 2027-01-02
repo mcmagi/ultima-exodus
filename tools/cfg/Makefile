@@ -64,14 +64,23 @@ clean:
 # package
 package: package_u2 package_u3 package_u5
 
-package_u2: ${U2BIN}/u2cfg
-	${CP} ${U2BIN}/u2cfg ${U2PKG}/u2cfg${BINSUFFIX}
+package_u2: ${U2BIN}/u2cfg | ${U2PKG_BIN}
+	${CP} ${U2BIN}/u2cfg ${U2PKG_BIN}/u2cfg${BINSUFFIX}
 
-package_u3: ${U3BIN}/u3cfg
-	${CP} ${U3BIN}/u3cfg ${U3PKG}/u3cfg${BINSUFFIX}
+package_u3: ${U3BIN}/u3cfg | ${U3PKG_BIN}
+	${CP} ${U3BIN}/u3cfg ${U3PKG_BIN}/u3cfg${BINSUFFIX}
 
-package_u5: ${U5BIN}/u5cfg
-	${CP} ${U5BIN}/u5cfg ${U5PKG}/u5cfg${BINSUFFIX}
+package_u5: ${U5BIN}/u5cfg | ${U5PKG_BIN}
+	${CP} ${U5BIN}/u5cfg ${U5PKG_BIN}/u5cfg${BINSUFFIX}
+
+${U2PKG_BIN}:
+	${MKDIR} ${U2PKG_BIN}
+
+${U3PKG_BIN}:
+	${MKDIR} ${U3PKG_BIN}
+
+${U5PKG_BIN}:
+	${MKDIR} ${U5PKG_BIN}
 
 # generate default config file
 gen_config_u2:
