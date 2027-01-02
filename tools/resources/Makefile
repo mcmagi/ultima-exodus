@@ -19,3 +19,7 @@ ${RES}/config.res: config.rc ${RES}/config.ico | ${RES}
 
 ${RES}/upgrade.res: upgrade.rc ${RES}/upgrade.ico | ${RES}
 	$(call res-compile, ${RES}/upgrade.res, upgrade.rc)
+
+clean:
+	${RM} ${RES}/config.res ${RES}/upgrade.res
+	${RM} ${RES}/config.ico ${RES}/upgrade.ico

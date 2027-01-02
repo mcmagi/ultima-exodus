@@ -5,116 +5,153 @@
 TARGET_ARCH_DOS := i386-dos
 TARGET_ARCH_WINNT := i586-winnt
 TARGET_ARCH_LINUX := i586-linux
+TARGET_ARCH_LINUX_ARM := arm-linux-musleabihf
+TARGET_ARCH_LINUX_ARM64 := aarch64-linux-musl
+TARGET_ARCH_MACOS := x86_64-macos
+TARGET_ARCH_MACOS_ARM64 := aarch64-macos
 TARGET_ARCH_LOCAL := $(shell gcc -dumpmachine)
 
 ifeq ($(findstring cmd.exe,$(SHELL)),cmd.exe)
-    # Windows Batch (cmd.exe)
-    RM := del /q
-    MKDIR := mkdir
-    RMDIR := rmdir /s /q
-    CP := copy /y
-    CPDIR := xcopy /e /y
-    SEP := \\
+	# Windows Batch (cmd.exe)
+	RM := del /q
+	MKDIR := mkdir
+	RMDIR := rmdir /s /q
+	CP := copy /y
+	CPDIR := xcopy /e /y
+	SEP := \\
 
-    CPDIR_BIN := ${CPDIR}
-    CP_BIN := ${CP}
+	CPDIR_BIN := ${CPDIR}
+	CP_BIN := ${CP}
 else
-    # Unix-like shell
-    RM := rm -f
-    MKDIR := mkdir -p
-    RMDIR := rm -rf
-    CP := cp -fp
-    CPDIR := cp -rfp
-    SEP := /
+	# Unix-like shell
+	RM := rm -f
+	MKDIR := mkdir -p
+	RMDIR := rm -rf
+	CP := cp -fp
+	CPDIR := cp -rfp
+	SEP := /
 
-    CPDIR_BIN := ${CPDIR}
-    CP_BIN := ${CP}
-    ifneq (,$(findstring CYGWIN,$(shell uname -s)))
-        # cygwin overrides
-        CPDIR_BIN := cmd /c xcopy /e /y
-        CP_BIN := cmd /c copy /y
-    endif
+	CPDIR_BIN := ${CPDIR}
+	CP_BIN := ${CP}
+	ifneq (,$(findstring CYGWIN,$(shell uname -s)))
+		# cygwin overrides
+		CPDIR_BIN := cmd /c xcopy /e /y
+		CP_BIN := cmd /c copy /y
+	endif
 endif
 
 ifeq (${TARGET},local)
-    TARGET_ARCH := ${TARGET_ARCH_LOCAL}
+	TARGET_ARCH := ${TARGET_ARCH_LOCAL}
 
-    # compilation programs
-    CC=gcc -c -std=c90 -I. -I${COMMON} -D TARGET_ID=0
-    AR=ar
-    LD=gcc -Wl,-s
-    ASM=C:/Development/fasm/fasm
+	# compilation programs
+	CC=gcc -c -std=c90 -I. -I${COMMON} -D TARGET_ID=0
+	AR=ar
+	LD=gcc -Wl,-s
 
-    # compilation macros
-    compile = ${CC} -o ${1} ${2}
-    archive = ${AR} -r ${1} ${2}
-    link = ${LD} -o ${1} ${2}
+	# compilation macros
+	compile = ${CC} -o ${1} ${2}
+	archive = ${AR} -r ${1} ${2}
+	link = ${LD} -o ${1} ${2}
 
 	BINSUFFIX=
 else
-    # compilation programs
+	# compilation programs
    	RC=${WATCOM}/binnt/wrc
-   	AR=ar
+   	AR=${WATCOM}/binnt/wlib
    	MAGICK=magick
    	ISCC="${INNO_SETUP}/ISCC.exe"
 	BINDIR=.
 	BINSUFFIX=.exe
 
-   	# compilation macros
+   	# utility macros
    	dospath = $(subst /,\\,"$(strip ${1})")
-   	compile = ${CC} -fo=$(call dospath,${1}) ${2}
-   	#compile = ${CC} -fo=$(call dospath,${1}) $(foreach file,${2},$(call dospath,$file))
-   	archive = ${AR} -r ${1} ${2}
-   	link = ${LD} name $(call dospath,${1}) file $(foreach file,${2},$(call dospath,${file}),)
    	arch = $(subst ${TARGET_ARCH},${1},${2})
+   	copydir = ${CPDIR_BIN} $(call dospath,${1}) $(call dospath,${2})
+	replace = sed -e 's/$(strip ${1})/$(strip ${2})/' ${3} > ${4}
+	dos2unix = dos2unix ${1}
+
+   	# compilation macros
+   	compile = ${CC} -fo=$(call dospath,${1}) ${2}
+   	archive = ${AR} -n -b $(call dospath,${1}) $(foreach file,${2},+$(call dospath,${file}))
+   	link = ${LD} name $(call dospath,${1}) file $(foreach file,${2},$(call dospath,${file}),)
    	res-compile = ${RC} -bt=nt -r $(call dospath,${2}) -fo=$(call dospath,${1})
    	magick = ${MAGICK} -density 384 -background none ${2} -define icon:auto-resize=256,48,32,24,16 -compress none ${1}
    	setup-compile = ${ISCC} /OC:$(call dospath,${1}) $(call dospath,${2})
-   	copydir = ${CPDIR_BIN} $(call dospath,${1}) $(call dospath,${2})
-    replace = sed -e 's/$(strip ${1})/$(strip ${2})/' ${3} > ${4}
 
-    export WATCOM=C:/Development/WATCOM
-    export INNO_SETUP=C:/Program Files/Inno Setup 7
+	export WATCOM=C:/Development/WATCOM
+	export INNO_SETUP=C:/Program Files/Inno Setup 7
 	export WLINK_LNK=${WATCOM}/binnt/wlink.lnk
 
 	WATCOM_BIN=${WATCOM}/binnt
-    ifeq ($(shell uname -s),Linux)
-        export WATCOM=/opt/watcom
-        WATCOM_BIN=${WATCOM}/binl64
-        dospath = "$(strip ${1})"
-    endif
-    export WLINK_LNK=${WATCOM_BIN}/wlink.lnk
+	ifeq ($(shell uname -s),Linux)
+		export WATCOM=/opt/watcom
+		WATCOM_BIN=${WATCOM}/binl64
+		dospath = "$(strip ${1})"
+	endif
+	export WLINK_LNK=${WATCOM_BIN}/wlink.lnk
 
 	ifeq (${TARGET},winnt)
-    	TARGET_ARCH := ${TARGET_ARCH_WINNT}
+		TARGET_ARCH := ${TARGET_ARCH_WINNT}
 
-    	# compilation programs
-    	CC=${WATCOM_BIN}/wcc386 -q -i=$(call dospath,${WATCOM}/h) -i=$(call dospath,${WATCOM}/h/nt) -i=. -i=$(call dospath,${COMMON}) -bt=nt -5 -dTARGET_ID=2
-    	LD=${WATCOM_BIN}/wlink system nt
+		# compilation programs
+		CC=${WATCOM_BIN}/wcc386 -q -i=$(call dospath,${WATCOM}/h) -i=$(call dospath,${WATCOM}/h/nt) -i=. -i=$(call dospath,${COMMON}) -bt=nt -5 -dTARGET_ID=2
+		LD=${WATCOM_BIN}/wlink system nt
 
-    	# also link in dos binary as stub, so the same exe can run dos & winnt
-   	    link = ${LD} name $(call dospath,${1}) \
-   	        option stub=$(call dospath,$(call arch,${TARGET_ARCH_DOS},${1})) \
-   	        $(if $(strip ${3}),resource $(call dospath,${3})) \
-   	        file $(foreach file,${2},$(call dospath,${file}),)
+		# also link in dos binary as stub, so the same exe can run dos & winnt
+   		link = ${LD} name $(call dospath,${1}) \
+   			option stub=$(call dospath,$(call arch,${TARGET_ARCH_DOS},${1})) \
+   			$(if $(strip ${3}),resource $(call dospath,${3})) \
+   			file $(foreach file,${2},$(call dospath,${file}),)
 	else ifeq (${TARGET},linux)
-    	TARGET_ARCH := ${TARGET_ARCH_LINUX}
+		TARGET_ARCH := ${TARGET_ARCH_LINUX}
 
-    	# compilation programs
-    	CC=${WATCOM_BIN}/wcc386 -q -i=$(call dospath,${WATCOM}/lh) -i=. -i=$(call dospath,${COMMON}) -bt=linux -5 -dTARGET_ID=3
-    	LD=${WATCOM_BIN}/wlink system linux option noextension
+		# compilation programs
+		CC=${WATCOM_BIN}/wcc386 -q -i=$(call dospath,${WATCOM}/lh) -i=. -i=$(call dospath,${COMMON}) -bt=linux -5 -dTARGET_ID=3
+		LD=${WATCOM_BIN}/wlink system linux option noextension
 
-   	    # Linux target overrides
-   	    copydir = ${CPDIR} ${1} ${2}
-		BINSUFFIX=-linux
+   		# Linux target overrides
+   		#copydir = ${CPDIR} ${1} ${2}
+		BINSUFFIX=-${TARGET}
+		BINDIR=UPGRADE/BIN
+	else ifneq (,$(filter ${TARGET},linux-arm linux-arm64 macos macos-arm64))
+		# compilation programs
+		CC=${ZIG} cc -target ${TARGET_ARCH} -c -Os -std=c90 -I. -I${COMMON} -D TARGET_ID=${TARGET_ID}
+		AR=${ZIG} ar
+		LD=${ZIG} cc -target ${TARGET_ARCH} ${LDFLAGS_EXTRA}
+
+		# compilation macros
+		compile = ${CC} -o ${1} ${2}
+		archive = ${AR} -r ${1} ${2}
+		link = ${LD} -o ${1} ${2}
+
+		LDFLAGS_EXTRA=
+		ifeq (${TARGET},linux-arm)
+			TARGET_ARCH := ${TARGET_ARCH_LINUX_ARM}
+			TARGET_ID=4
+			LDFLAGS_EXTRA=-static -Wl,-s
+		else ifeq (${TARGET},linux-arm64)
+			TARGET_ARCH := ${TARGET_ARCH_LINUX_ARM64}
+			TARGET_ID=5
+			LDFLAGS_EXTRA=-static -Wl,-s
+		else ifeq (${TARGET},macos)
+			TARGET_ARCH := ${TARGET_ARCH_MACOS}
+			TARGET_ID=6
+			LDFLAGS_EXTRA=-Wl,-S
+		else # macos-arm64
+			TARGET_ARCH := ${TARGET_ARCH_MACOS_ARM64}
+			TARGET_ID=7
+			LDFLAGS_EXTRA=-Wl,-S
+		endif
+
+		BINSUFFIX=-${TARGET}
 		BINDIR=UPGRADE/BIN
 	else
-    	# dos is default target
-    	TARGET_ARCH := ${TARGET_ARCH_DOS}
+		# dos is default target
+		TARGET_ARCH := ${TARGET_ARCH_DOS}
 	
-    	# compilation programs
-    	CC=${WATCOM_BIN}/wcc -q -i=$(call dospath,${WATCOM}/h) -i=. -i=$(call dospath,${COMMON}) -bt=DOS -3 -dTARGET_ID=1
-    	LD=${WATCOM_BIN}/wlink system dos
+		# compilation programs
+		CC=${WATCOM_BIN}/wcc -q -i=$(call dospath,${WATCOM}/h) -i=. -i=$(call dospath,${COMMON}) -bt=DOS -3 -dTARGET_ID=1
+		LD=${WATCOM_BIN}/wlink system dos
 	endif
 endif
 
@@ -124,6 +161,7 @@ ASM=C:/Development/fasm/fasm
 ZIP=zip
 UNZIP=unzip
 PYTHON=python
+ZIG=C:/Development/zig/zig
 
 # source locations
 ASMSRC=${ROOT}/asm

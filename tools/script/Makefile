@@ -6,21 +6,27 @@ compile: ${UTILBIN}/u2cfg.sh ${UTILBIN}/u3cfg.sh ${UTILBIN}/u5cfg.sh \
 
 ${UTILBIN}/u2cfg.sh: template.sh | ${UTILBIN}
 	$(call replace, __TOOL__, u2cfg, template.sh, ${UTILBIN}/u2cfg.sh)
+	$(call dos2unix, ${UTILBIN}/u2cfg.sh)
 
 ${UTILBIN}/u3cfg.sh: template.sh | ${UTILBIN}
 	$(call replace, __TOOL__, u3cfg, template.sh, ${UTILBIN}/u3cfg.sh)
+	$(call dos2unix, ${UTILBIN}/u3cfg.sh)
 
 ${UTILBIN}/u5cfg.sh: template.sh | ${UTILBIN}
 	$(call replace, __TOOL__, u5cfg, template.sh, ${UTILBIN}/u5cfg.sh)
+	$(call dos2unix, ${UTILBIN}/u5cfg.sh)
 
 ${UTILBIN}/u2up.sh: template.sh | ${UTILBIN}
 	$(call replace, __TOOL__, u2up, template.sh, ${UTILBIN}/u2up.sh)
+	$(call dos2unix, ${UTILBIN}/u2up.sh)
 
 ${UTILBIN}/u3up.sh: template.sh | ${UTILBIN}
 	$(call replace, __TOOL__, u3up, template.sh, ${UTILBIN}/u3up.sh)
+	$(call dos2unix, ${UTILBIN}/u3up.sh)
 
 ${UTILBIN}/u5up.sh: template.sh | ${UTILBIN}
 	$(call replace, __TOOL__, u5up, template.sh, ${UTILBIN}/u5up.sh)
+	$(call dos2unix, ${UTILBIN}/u5up.sh)
 
 clean:
 	${RM} ${UTILBIN}/u2cfg.sh

@@ -1,7 +1,7 @@
 /* u2tlk.c */
 
 
-#include	<malloc.h>
+#include	<stdlib.h>
 
 #include	"tlklib.h"
 

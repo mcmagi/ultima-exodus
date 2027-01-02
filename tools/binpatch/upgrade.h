@@ -87,6 +87,14 @@ void print_help_message(const char *name);
 #define TARGET "win"
 #elif TARGET_ID == 3
 #define TARGET "linux"
+#elif TARGET_ID == 4
+#define TARGET "linux-arm"
+#elif TARGET_ID == 5
+#define TARGET "linux-arm64"
+#elif TARGET_ID == 6
+#define TARGET "macos"
+#elif TARGET_ID == 7
+#define TARGET "macos-arm"
 #else
 #define TARGET "unknown"
 #endif

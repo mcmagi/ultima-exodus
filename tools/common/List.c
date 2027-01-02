@@ -1,7 +1,7 @@
 /* List.c */
 
 #include <stdio.h>			/* NULL */
-#include <malloc.h>			/* malloc, realloc, free */
+#include <stdlib.h>			/* malloc, realloc, free */
 #include "List.h"
 
 List * list_create()

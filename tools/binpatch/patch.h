@@ -2,6 +2,8 @@
 #define _PATCH_H
 
 
+#include	<stdint.h>			/* uint8_t, uint32_t */
+
 #include	"../common/gendefs.h"
 #include	"../common/File.h"
 #include	"../common/List.h"

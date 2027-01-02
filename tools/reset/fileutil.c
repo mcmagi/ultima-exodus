@@ -1,7 +1,7 @@
 /* fileutil.c */
 
 
-#include    <malloc.h>      /* malloc, free */
+#include    <stdlib.h>      /* malloc, free */
 #include	"FileUtil.h"
 
 

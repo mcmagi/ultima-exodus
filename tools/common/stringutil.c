@@ -1,7 +1,7 @@
 /* stringutil.c */
 
 #include <stdio.h>		/* printf */
-#include <malloc.h>		/* malloc, realloc, free */
+#include <stdlib.h>		/* malloc, realloc, free */
 #include <string.h>		/* strncpy, strcpy, strlen */
 #include <ctype.h>		/* toupper */
 

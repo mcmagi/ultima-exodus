@@ -4,10 +4,9 @@
 							 * fseek, rewind, ftell, fclose, feof, fileno,
 							 * freopen, rename, sprintf */
 #include	<unistd.h>		/* ftruncate, getcwd */
-#include	<stdlib.h>		/* exit */
+#include	<stdlib.h>		/* exit, malloc, free */
 #include	<sys/stat.h>	/* stat, mkdir(gnu) */
 #include	<string.h>		/* strlen, strcpy */
-#include	<malloc.h>		/* malloc, free */
 #include	<limits.h>		/* PATH_MAX */
 #include	<errno.h>		/* errno, ENOENT */
 #if !defined(__GNUC__) && !defined(__LINUX__)

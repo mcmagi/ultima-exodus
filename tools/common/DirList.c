@@ -12,7 +12,7 @@
 #include	<direct.h>		/* struct dirent, opendir, readdir, rewinddir, closedir */
 #endif
 #include	<ctype.h>		/* toupper */
-#include	<malloc.h>		/* malloc, free */
+#include	<stdlib.h>		/* malloc, free */
 #include	<string.h>		/* strlen, strcpy */
 
 #include	"gendefs.h"		/* general use defs */

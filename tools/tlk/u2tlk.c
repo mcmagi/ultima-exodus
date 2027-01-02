@@ -2,8 +2,7 @@
 
 
 #include	<stdio.h>				/* fprintf */
-#include	<stdlib.h>			/* exit */
-#include	<malloc.h>			/* malloc, free */
+#include	<stdlib.h>			/* exit, malloc, free */
 
 #include	"gendefs.h"
 #include	"File.h"
